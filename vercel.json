@@ -17,6 +17,10 @@
       "destination": "/api/articles?page=:id"
     },
     {
+      "source": "/r/:id",
+      "destination": "/api/radio?page=:id"
+    },
+    {
       "source": "/d/:date",
       "destination": "/api/articles?ecoute=:date"
     },

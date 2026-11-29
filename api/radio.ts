@@ -1,8 +1,9 @@
 import { adminAuth, adminDb, isAdmin, pushToUser } from './_lib/admin.js';
 import { fetchMeta } from './_lib/radioMeta.js';
+import { radioPage } from './_lib/radioPage.js';
 import { cleanReco, cleanComment, isReaction, RadioItem, RadioComment } from '../utils/radio.js';
 
-// /api/radio — Radio CK : les podcasts et vidéos que Christian recommande. Comptes CKMoney seulement
+// /api/radio — Radio CK : les podcasts et vidéos que Christian recommande. GET ?page=ID : page publique (/r/ID). Sinon comptes CKMoney seulement
 // (pas les invités des jeux). La collection Firestore « radio » reste fermée : tout passe par ici.
 //  list                          les recos, du plus récent au plus ancien, avec les réactions
 //  get {id}                      une reco et ses commentaires
@@ -34,6 +35,15 @@ const pushAll = async (msg: { title: string; body: string; url: string; tag: str
 };
 
 export default async function handler(req: any, res: any) {
+  // Page publique d'une reco (/r/ID, 29/11) : sans connexion, pour le partage par lien
+  if (req.method === 'GET' && req.query?.page) {
+    const id = String(req.query.page).slice(0, 80);
+    const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host || 'ck-money.vercel.app'}`;
+    const snap = /^[\w-]+$/.test(id) ? await col().doc(id).get().catch(() => null) : null;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    return res.status(snap?.exists ? 200 : 404).send(radioPage(origin, id, snap?.exists ? snap.data() : null));
+  }
   if (req.method !== 'POST') return res.status(405).end();
   let who: any;
   try { who = await adminAuth.verifyIdToken((req.headers.authorization || '').replace(/^Bearer /, '')); }

@@ -4,6 +4,9 @@ import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Fiel
 import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment } from '../../services/radioService';
 import { RadioItem, RadioComment, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
 
+/** Lien public d'une reco (page /r/ID, sans compte). */
+const recoUrl = (id: string) => `${window.location.origin}/r/${encodeURIComponent(id)}`;
+
 // Radio CK : les podcasts et vidéos que Christian recommande. On écoute dans l'appli (lecteur officiel
 // de la plateforme, chargé seulement quand on appuie sur lecture), puis on réagit et on commente.
 
@@ -85,6 +88,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
   const [error, setError] = useState<string | null>(null);
   const [remove, setRemove] = useState<RadioComment | null>(null);
   const [dropReco, setDropReco] = useState(false);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
   useEffect(() => { window.scrollTo(0, 0); getRadio(id).then(setData).catch(() => setFailed(true)); }, [id]);
 
   if (failed) return <Screen><TopBar onBack={onBack} /><div className="px-5"><Note tone="warn">Cette reco n'est plus en ligne.</Note></div></Screen>;
@@ -125,18 +129,33 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
       <div className="px-5 pt-1"><Player item={r} /></div>
       <div className="px-6 pt-4">
         <div className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>{KIND_LABEL[r.kind]} · {PLATFORM_LABEL[r.platform]}</div>
-        <h1 className="serif text-[25px] font-semibold leading-[1.18] mt-1.5">{r.title}</h1>
+        <h1 className="text-[24px] font-extrabold leading-[1.22] mt-1.5">{r.title}</h1>
         {r.show && <div className="text-[15px] mt-1.5" style={{ color: C.text2 }}>{r.show}</div>}
-        <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-semibold mt-3" style={{ color: C.ink }}>
-          Ouvrir dans {PLATFORM_LABEL[r.platform]} <Icon name="arrow" size={16} />
-        </a>
+        <div className="flex items-center gap-2 mt-3 flex-wrap">
+          <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-semibold mr-auto" style={{ color: C.ink }}>
+            Ouvrir dans {PLATFORM_LABEL[r.platform]} <Icon name="arrow" size={16} />
+          </a>
+          {/* Partager la reco (29/11) : le lien /r/ID s'ouvre sans compte, avec l'aperçu WhatsApp */}
+          <a href={`https://wa.me/?text=${encodeURIComponent(recoUrl(r.id))}`} target="_blank" rel="noopener noreferrer" aria-label="Partager sur WhatsApp"
+            className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#25D366', color: '#fff' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+          </a>
+          <button onClick={async () => {
+            const url = recoUrl(r.id);
+            try { if (navigator.share) { await navigator.share({ url }); return; } } catch (e: any) { if (e?.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(url); setShareMsg('Lien copié'); } catch { setShareMsg(url); }
+          }} aria-label="Partager le lien" className="h-10 px-3.5 rounded-full inline-flex items-center gap-1.5 text-[13.5px] font-bold" style={{ background: C.ink, color: '#fff' }}>
+            <Icon name="share" size={16} /> Partager
+          </button>
+        </div>
       </div>
+      <Toast text={shareMsg} onDone={() => setShareMsg(null)} />
 
       {r.comment && (
         <div className="px-5 pt-5">
           <div className="rounded-2xl p-5" style={{ background: C.ochreSoft }}>
             <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>Pourquoi {r.by || 'Christian'} le recommande</div>
-            {r.comment.split(/\n+/).map((p, i) => <p key={i} className="serif text-[17px] leading-[1.6] mt-2" style={{ color: '#22263A' }}>{p}</p>)}
+            {r.comment.split(/\n+/).map((p, i) => <p key={i} className="text-[16.5px] leading-[1.65] mt-2" style={{ color: '#22263A' }}>{p}</p>)}
           </div>
         </div>
       )}
