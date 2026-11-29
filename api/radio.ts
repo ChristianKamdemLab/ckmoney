@@ -93,7 +93,7 @@ export default async function handler(req: any, res: any) {
         const x = c.data();
         const name = author || x.uid === who.uid ? x.name : alias(x.uid) || x.name;
         return { id: c.id, name, text: x.text, at: x.at, mine: x.uid === who.uid, canDelete: x.uid === who.uid || author,
-          ...(x.parentId ? { parentId: x.parentId } : {}), ...(x.mentions?.length ? { mentions: x.mentions } : {}) };
+          ...(x.parentId ? { parentId: x.parentId } : {}), ...(author && x.mentions?.length ? { mentions: x.mentions } : {}) };
       });
       return res.status(200).json({ item: toItem(id, d, who.uid, author), comments });
     }
@@ -114,7 +114,7 @@ export default async function handler(req: any, res: any) {
     }
 
     if (body.action === 'comment') {
-      let text = cleanComment(body.text);
+      const text = cleanComment(body.text);
       if (!ref || !text) return res.status(400).json({ error: 'texte' });
       const d = (await ref.get()).data();
       if (!d) return res.status(404).json({ error: 'introuvable' });
@@ -141,7 +141,8 @@ export default async function handler(req: any, res: any) {
         if (!parent) return res.status(404).json({ error: 'parent' });
       }
       // Identifications (29/11) : la liste des membres reste secrète (anonymat) ; on tape le @prénom exact et il
-      // n'est reconnu que s'il désigne un seul membre. Christian, qui voit la liste, choisit dans les suggestions.
+      // n'est reconnu que s'il désigne un seul membre. Rien ne montre à l'ami si le prénom a été reconnu :
+      // tous les @mots s'affichent pareil et la réponse ne le dit pas. Christian choisit dans les suggestions.
       const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const typed = [...new Set([...text.matchAll(/@([\p{L}-]{2,30})/gu)].map(m => norm(m[1])))];
       const mentions: RadioMember[] = [];
@@ -151,8 +152,6 @@ export default async function handler(req: any, res: any) {
           const same = people.filter((m: RadioMember) => norm(m.name) === t);
           if (same.length === 1) mentions.push(same[0]);
         }
-        // Le prénom reconnu est réécrit tel qu'il est dans le profil (« @christian » devient « @Christian »)
-        text = text.replace(/@([\p{L}-]{2,30})/gu, (all, w) => { const m = mentions.find(x => norm(x.name) === norm(w)); return m ? `@${m.name}` : all; });
         if (author) for (const u of body.mentions.map(cleanId)) {
           const m = people.find((x: RadioMember) => x.uid === u);
           if (m && text.includes(`@${m.name}`) && !mentions.some(x => x.uid === u)) mentions.push(m);
@@ -173,7 +172,8 @@ export default async function handler(req: any, res: any) {
       await tell(d.authorUid, `${name} sur Radio CK`);                         // Christian voit les prénoms
       for (const m of mentions) await tell(m.uid, 'Quelqu’un t’a cité dans Radio CK');
       if (parent) await tell(parent.uid, 'Quelqu’un a répondu à ton commentaire');
-      const c: RadioComment = { id: cref.id, name, text, at: now, mine: true, canDelete: true, ...(parentId ? { parentId } : {}), ...(mentions.length ? { mentions } : {}) };
+      // Qui a été reconnu n'est dit qu'à Christian : un ami ne peut pas savoir si un prénom tapé est inscrit (29/11)
+      const c: RadioComment = { id: cref.id, name, text, at: now, mine: true, canDelete: true, ...(parentId ? { parentId } : {}), ...(author && mentions.length ? { mentions } : {}) };
       return res.status(200).json({ comment: c });
     }
 
