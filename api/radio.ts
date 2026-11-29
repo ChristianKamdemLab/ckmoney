@@ -11,7 +11,7 @@ import { cleanReco, cleanComment, isReaction, RadioItem, RadioComment, RadioMemb
 //  comment {id, text, parentId?, mentions?}  commenter ou répondre (30 par jour au plus) ; Christian, l'auteur du
 //                                commentaire auquel on répond et les personnes identifiées (@prénom) sont prévenus
 //  uncomment {id, commentId}     retirer son commentaire et ses réponses (Christian peut retirer n'importe lequel)
-//  members                       prénoms des membres, pour identifier quelqu'un (@prénom)
+//  members                       prénoms des membres, pour les suggestions @ : Christian seulement
 // Anonymat (choix de Christian, 29/11) : les amis voient « Membre 1, 2… » (numérotés par reco, dans l'ordre
 // d'arrivée) ; seul Christian voit les prénoms. L'auteur de la reco apparaît sous son prénom.
 //  preview {url} · save {item, notify} · delete {id}      Christian seulement
@@ -73,6 +73,7 @@ export default async function handler(req: any, res: any) {
     }
 
     if (body.action === 'members') {
+      if (!author) return res.status(403).json({ error: 'not_author' }); // la liste des membres : Christian seulement (29/11)
       const snap = await adminDb.collection('profiles').get();
       const members: RadioMember[] = snap.docs.filter((p: any) => p.id !== who.uid)
         .map((p: any) => ({ uid: p.id, name: firstName(p.data().fullName) })).filter((m: RadioMember) => m.name)
@@ -113,7 +114,7 @@ export default async function handler(req: any, res: any) {
     }
 
     if (body.action === 'comment') {
-      const text = cleanComment(body.text);
+      let text = cleanComment(body.text);
       if (!ref || !text) return res.status(400).json({ error: 'texte' });
       const d = (await ref.get()).data();
       if (!d) return res.status(404).json({ error: 'introuvable' });
@@ -139,12 +140,24 @@ export default async function handler(req: any, res: any) {
         parent = parentId === p.id ? p.data() : (await ref.collection('comments').doc(parentId).get()).data();
         if (!parent) return res.status(404).json({ error: 'parent' });
       }
-      // Identifications : seulement des membres qui existent, et dont le @prénom est bien dans le texte
-      const asked = Array.isArray(body.mentions) ? [...new Set(body.mentions.map(cleanId).filter((u: string) => u && u !== who.uid))].slice(0, MAX_MENTIONS) as string[] : [];
+      // Identifications (29/11) : la liste des membres reste secrète (anonymat) ; on tape le @prénom exact et il
+      // n'est reconnu que s'il désigne un seul membre. Christian, qui voit la liste, choisit dans les suggestions.
+      const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const typed = [...new Set([...text.matchAll(/@([\p{L}-]{2,30})/gu)].map(m => norm(m[1])))];
       const mentions: RadioMember[] = [];
-      for (const u of asked) {
-        const n = firstName((await adminDb.collection('profiles').doc(u).get()).data()?.fullName);
-        if (n && text.includes(`@${n}`)) mentions.push({ uid: u, name: n });
+      if (typed.length || (author && Array.isArray(body.mentions))) {
+        const people = (await adminDb.collection('profiles').get()).docs.map((p: any) => ({ uid: p.id, name: firstName(p.data().fullName) })).filter((m: RadioMember) => m.name && m.uid !== who.uid);
+        for (const t of typed) {
+          const same = people.filter((m: RadioMember) => norm(m.name) === t);
+          if (same.length === 1) mentions.push(same[0]);
+        }
+        // Le prénom reconnu est réécrit tel qu'il est dans le profil (« @christian » devient « @Christian »)
+        text = text.replace(/@([\p{L}-]{2,30})/gu, (all, w) => { const m = mentions.find(x => norm(x.name) === norm(w)); return m ? `@${m.name}` : all; });
+        if (author) for (const u of body.mentions.map(cleanId)) {
+          const m = people.find((x: RadioMember) => x.uid === u);
+          if (m && text.includes(`@${m.name}`) && !mentions.some(x => x.uid === u)) mentions.push(m);
+        }
+        mentions.splice(MAX_MENTIONS);
       }
       const cref = await ref.collection('comments').add({ uid: who.uid, name, text, at: now, ...(parentId ? { parentId } : {}), ...(mentions.length ? { mentions } : {}) });
       await adminDb.runTransaction(async (tx: any) => {

@@ -183,27 +183,35 @@ describe('api/radio', () => {
     store.set('profiles/pm', { fullName: 'Paul Martin' });
     const PM = { ...AMI, uid: 'pm', email: 'pm@x.fr' };
     const { id } = await publish(false);
-    const members = (await call(AMI, { action: 'members' })).json.members;
-    expect(members.map((m: any) => m.name)).toEqual(['Christian', 'Paul']); // pas soi-même
+    // La liste des membres : Christian seulement (anonymat, 29/11)
+    expect((await call(AMI, { action: 'members' })).status).toBe(403);
+    expect((await call(CHRIS, { action: 'members' })).json.members.map((m: any) => m.name)).toEqual(['Awa', 'Paul']);
     const a = (await call(AMI, { action: 'comment', id, text: 'Le passage sur la diaspora !' })).json.comment;
     pushed.length = 0;
-    const b = (await call(PM, { action: 'comment', id, text: 'Grave @Christian', parentId: a.id, mentions: ['chris', 'inconnu'] })).json.comment;
-    expect(b).toMatchObject({ parentId: a.id, mentions: [{ uid: 'chris', name: 'Christian' }] });
+    // Un ami tape le @prénom exact (sans liste) ; les identifiants envoyés par un ami sont ignorés
+    const b = (await call(PM, { action: 'comment', id, text: 'Grave @christian', parentId: a.id, mentions: ['ami'] })).json.comment;
+    expect(b).toMatchObject({ text: 'Grave @Christian', parentId: a.id, mentions: [{ uid: 'chris', name: 'Christian' }] });
+    // Deux membres du même prénom : personne n'est identifié (pas de mauvaise personne prévenue)
+    store.set('profiles/p2', { fullName: 'Paul Durand' });
     expect(pushed.map(p => [p.uid, p.msg.title])).toEqual([['chris', 'Paul sur Radio CK'], ['ami', 'Quelqu’un a répondu à ton commentaire']]);
     // Réponse à une réponse : rattachée au commentaire de départ ; @prénom absent du texte = pas d'identification
     pushed.length = 0;
-    const c = (await call(AMI, { action: 'comment', id, text: 'Oui', parentId: b.id, mentions: ['pm'] })).json.comment;
+    const c = (await call(AMI, { action: 'comment', id, text: 'Oui', parentId: b.id })).json.comment;
     expect(c.parentId).toBe(a.id);
     expect(c.mentions).toBeUndefined();
     expect(pushed.map(p => p.msg.title)).toEqual(['Awa sur Radio CK']);
     // Un membre identifié dans un nouveau commentaire est prévenu
     pushed.length = 0;
-    await call(AMI, { action: 'comment', id, text: 'Tu as écouté @Paul ?', mentions: ['pm'] });
+    await call(AMI, { action: 'comment', id, text: 'Tu as écouté @Paul ?' });
+    expect(pushed.map(p => p.uid)).not.toContain('pm');
+    store.delete('profiles/p2');
+    pushed.length = 0;
+    await call(AMI, { action: 'comment', id, text: 'Et toi @Paul ?' });
     expect(pushed.map(p => [p.uid, p.msg.title])).toContainEqual(['pm', 'Quelqu’un t’a cité dans Radio CK']);
     // Retirer le commentaire de départ retire ses réponses
     expect((await call(CHRIS, { action: 'uncomment', id, commentId: a.id })).status).toBe(200);
     const left = (await call(AMI, { action: 'get', id })).json;
-    expect(left.comments.map((x: any) => x.text)).toEqual(['Tu as écouté @Paul ?']);
-    expect(left.item.commentCount).toBe(1);
+    expect(left.comments.map((x: any) => x.text)).toEqual(['Tu as écouté @Paul ?', 'Et toi @Paul ?']);
+    expect(left.item.commentCount).toBe(2);
   });
 });

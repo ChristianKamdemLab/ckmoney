@@ -143,7 +143,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
     setTagged(t => t.some(x => x.uid === m.uid) ? t : [...t, m]);
     requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.setSelectionRange(before.length, before.length); });
   };
-  const onType = (v: string) => { setText(v); if (v.includes('@') && !members.length) radioMembers().then(setMembers).catch(() => undefined); };
+  const onType = (v: string) => { setText(v); if (isAuthor && v.includes('@') && !members.length) radioMembers().then(setMembers).catch(() => undefined); };
   const answer = (c: RadioComment) => { setReplyTo(c); requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); };
   const roots = comments.filter(c => !c.parentId || !comments.some(x => x.id === c.parentId));
   const repliesOf = (id: string) => comments.filter(c => c.parentId === id);
@@ -254,7 +254,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
             className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} />
           {text.trim() && <Button busy={busy === 'send'} onClick={send}>Envoyer</Button>}
           {error && <Note tone="danger">{error}</Note>}
-          <div className="text-[12px] px-1" style={{ color: C.mute }}>{isAuthor ? 'Tu vois les prénoms ; tes amis voient « Membre 1, 2… ».' : 'Tes commentaires sont anonymes : les autres voient « Membre 1, 2… ».'}</div>
+          <div className="text-[12px] px-1" style={{ color: C.mute }}>{isAuthor ? 'Tu vois les prénoms ; tes amis voient « Membre 1, 2… ».' : 'Tes commentaires sont anonymes : les autres voient « Membre 1, 2… ». Pour citer quelqu’un, écris @ suivi de son prénom.'}</div>
         </div>
         {isAuthor && <div className="mt-8"><Button variant="danger" onClick={() => setDropReco(true)}>Supprimer la reco</Button></div>}
       </div>
