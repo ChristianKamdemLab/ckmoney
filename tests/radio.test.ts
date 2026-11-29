@@ -190,7 +190,11 @@ describe('api/radio', () => {
     pushed.length = 0;
     // Un ami tape le @prénom exact (sans liste) ; les identifiants envoyés par un ami sont ignorés
     const b = (await call(PM, { action: 'comment', id, text: 'Grave @christian', parentId: a.id, mentions: ['ami'] })).json.comment;
-    expect(b).toMatchObject({ text: 'Grave @Christian', parentId: a.id, mentions: [{ uid: 'chris', name: 'Christian' }] });
+    // Rien ne dit à l'ami que « @christian » a été reconnu (texte inchangé, pas de liste des identifiés)
+    expect(b).toMatchObject({ text: 'Grave @christian', parentId: a.id });
+    expect(b.mentions).toBeUndefined();
+    expect((await call(PM, { action: 'get', id })).json.comments[1].mentions).toBeUndefined();
+    expect((await call(CHRIS, { action: 'get', id })).json.comments[1].mentions).toEqual([{ uid: 'chris', name: 'Christian' }]);
     // Deux membres du même prénom : personne n'est identifié (pas de mauvaise personne prévenue)
     store.set('profiles/p2', { fullName: 'Paul Durand' });
     expect(pushed.map(p => [p.uid, p.msg.title])).toEqual([['chris', 'Paul sur Radio CK'], ['ami', 'Quelqu’un a répondu à ton commentaire']]);

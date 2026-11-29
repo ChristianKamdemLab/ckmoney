@@ -147,13 +147,8 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
   const answer = (c: RadioComment) => { setReplyTo(c); requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); };
   const roots = comments.filter(c => !c.parentId || !comments.some(x => x.id === c.parentId));
   const repliesOf = (id: string) => comments.filter(c => c.parentId === id);
-  /** Le texte, avec les @prénoms identifiés en couleur. */
-  const withTags = (c: RadioComment) => {
-    const names = (c.mentions || []).map(m => m.name);
-    if (!names.length) return c.text;
-    const re = new RegExp(`(@(?:${names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))`, 'g');
-    return c.text.split(re).map((part, i) => names.some(n => part === `@${n}`) ? <b key={i} style={{ color: C.ochreText }}>{part}</b> : part);
-  };
+  /** Le texte, avec chaque @mot en couleur, reconnu ou non : on ne peut pas deviner qui est inscrit (29/11). */
+  const withTags = (c: RadioComment) => c.text.split(/(@[\p{L}-]{2,30})/u).map((part, i) => i % 2 ? <b key={i} style={{ color: C.ochreText }}>{part}</b> : part);
   const Bubble: React.FC<{ c: RadioComment; reply?: boolean }> = ({ c, reply }) => (
     <div className={reply ? 'pl-4 ml-1 mt-2.5' : ''} style={reply ? { borderLeft: `2px solid ${C.line}` } : undefined}>
       <div className="flex items-center gap-2 text-[13px]">
