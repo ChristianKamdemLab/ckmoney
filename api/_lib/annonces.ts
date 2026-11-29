@@ -5,7 +5,7 @@ import type { Place } from '../../utils/vendredi.js';
 import { sendMail } from './mail.js';
 import { importEvents, SeedEvent, SALONS_2026_2027 } from './salons.js';
 import { pageImage } from './radioMeta.js';
-import { importRadio, RadioSeed, RADIO_LANCEMENT, RADIO_2026_11_19, RADIO_2026_11_19_SOIR, RADIO_2026_11_20_ARTE, RADIO_2026_11_21_MEDIAS, LOGEMENT_POURQUOI, fillRadioComments, HEURE_DU_MONDE_POURQUOI, RADIO_2026_11_27_HDM } from './radioSeed.js';
+import { importRadio, RadioSeed, RADIO_LANCEMENT, RADIO_2026_11_19, RADIO_2026_11_19_SOIR, RADIO_2026_11_20_ARTE, RADIO_2026_11_21_MEDIAS, LOGEMENT_POURQUOI, fillRadioComments, HEURE_DU_MONDE_POURQUOI, RADIO_2026_11_27_HDM, RADIO_2026_11_29_JOLY } from './radioSeed.js';
 
 // Annonces : une notification et/ou un e-mail envoyés une seule fois, à l'heure prévue.
 //  - notification : à tous les appareils inscrits (l'appli installée avec les notifications) ;
@@ -106,6 +106,16 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-11-29-radio-joly',
+    sendAt: '2026-11-29T12:10:00.000Z', // recommandé par Christian à 13 h 09, texte validé à 13 h 11, avec notification
+    radio: RADIO_2026_11_29_JOLY,
+    push: {
+      title: 'Nouveau podcast dans Radio CK',
+      body: 'L’Heure du Monde avec l’historien Laurent Joly : « L’extrême droite française a-t-elle vraiment changé ? »',
+      url: '/?radio',
+    },
+  },
   {
     id: '2026-11-28-serpent-photo',
     sendAt: '2026-11-28T11:25:00.000Z', // photo du bar du sous-sol prise par Christian (recadrée, sans le barman, sans métadonnées)
