@@ -1,21 +1,33 @@
 import { adminAuth, adminDb, isAdmin, pushToUser } from './_lib/admin.js';
 import { fetchMeta } from './_lib/radioMeta.js';
 import { radioPage } from './_lib/radioPage.js';
-import { cleanReco, cleanComment, isReaction, RadioItem, RadioComment } from '../utils/radio.js';
+import { cleanReco, cleanComment, isReaction, RadioItem, RadioComment, RadioMember } from '../utils/radio.js';
 
 // /api/radio — Radio CK : les podcasts et vidéos que Christian recommande. GET ?page=ID : page publique (/r/ID). Sinon comptes CKMoney seulement
 // (pas les invités des jeux). La collection Firestore « radio » reste fermée : tout passe par ici.
 //  list                          les recos, du plus récent au plus ancien, avec les réactions
 //  get {id}                      une reco et ses commentaires
 //  react {id, emoji|null}        une réaction par personne (on peut la changer ou l'enlever)
-//  comment {id, text}            commenter (30 par jour au plus) ; Christian est prévenu
-//  uncomment {id, commentId}     retirer son commentaire (Christian peut retirer n'importe lequel)
+//  comment {id, text, parentId?, mentions?}  commenter ou répondre (30 par jour au plus) ; Christian, l'auteur du
+//                                commentaire auquel on répond et les personnes identifiées (@prénom) sont prévenus
+//  uncomment {id, commentId}     retirer son commentaire et ses réponses (Christian peut retirer n'importe lequel)
+//  members                       prénoms des membres, pour identifier quelqu'un (@prénom)
+// Anonymat (choix de Christian, 29/11) : les amis voient « Membre 1, 2… » (numérotés par reco, dans l'ordre
+// d'arrivée) ; seul Christian voit les prénoms. L'auteur de la reco apparaît sous son prénom.
 //  preview {url} · save {item, notify} · delete {id}      Christian seulement
 
 const col = () => adminDb.collection('radio');
 const cleanId = (v: unknown) => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
 const firstName = (s: unknown) => String(s || '').trim().split(/\s+/)[0].replace(/[<>]/g, '').slice(0, 30);
 const MAX_PER_DAY = 30;
+const MAX_MENTIONS = 5;
+
+/** Nom affiché d'un commentaire : le prénom pour Christian (ou pour soi), « Membre n » pour les autres. */
+const commentLabels = (docs: any[], recoAuthor: string) => {
+  const order: string[] = [];
+  docs.forEach(c => { const u = c.data().uid; if (u !== recoAuthor && !order.includes(u)) order.push(u); });
+  return (uid: string) => uid === recoAuthor ? null : `Membre ${order.indexOf(uid) + 1}`;
+};
 
 const toItem = (id: string, d: any, uid: string, author: boolean): RadioItem => {
   const reactions: Record<string, number> = {};
@@ -60,6 +72,14 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ items: snap.docs.map((d: any) => toItem(d.id, d.data(), who.uid, author)), author });
     }
 
+    if (body.action === 'members') {
+      const snap = await adminDb.collection('profiles').get();
+      const members: RadioMember[] = snap.docs.filter((p: any) => p.id !== who.uid)
+        .map((p: any) => ({ uid: p.id, name: firstName(p.data().fullName) })).filter((m: RadioMember) => m.name)
+        .sort((a: RadioMember, b: RadioMember) => a.name.localeCompare(b.name, 'fr'));
+      return res.status(200).json({ members });
+    }
+
     const id = cleanId(body.id);
     const ref = id ? col().doc(id) : null;
 
@@ -67,9 +87,12 @@ export default async function handler(req: any, res: any) {
       const d = ref ? (await ref.get()).data() : null;
       if (!d) return res.status(404).json({ error: 'introuvable' });
       const cs = await ref!.collection('comments').orderBy('at', 'asc').limit(300).get();
+      const alias = commentLabels(cs.docs, d.authorUid);
       const comments: RadioComment[] = cs.docs.map((c: any) => {
         const x = c.data();
-        return { id: c.id, name: x.name, text: x.text, at: x.at, mine: x.uid === who.uid, canDelete: x.uid === who.uid || author };
+        const name = author || x.uid === who.uid ? x.name : alias(x.uid) || x.name;
+        return { id: c.id, name, text: x.text, at: x.at, mine: x.uid === who.uid, canDelete: x.uid === who.uid || author,
+          ...(x.parentId ? { parentId: x.parentId } : {}), ...(x.mentions?.length ? { mentions: x.mentions } : {}) };
       });
       return res.status(200).json({ item: toItem(id, d, who.uid, author), comments });
     }
@@ -107,15 +130,37 @@ export default async function handler(req: any, res: any) {
       if (!ok) return res.status(429).json({ error: 'trop' });
       const profile = (await adminDb.collection('profiles').doc(who.uid).get()).data();
       const name = firstName(profile?.fullName) || firstName(who.name) || 'Un proche';
-      const cref = await ref.collection('comments').add({ uid: who.uid, name, text, at: now });
+      // Réponse : rattachée au commentaire de départ (un seul niveau de fil)
+      let parent: any = null, parentId = '';
+      if (body.parentId) {
+        const p = await ref.collection('comments').doc(cleanId(body.parentId)).get();
+        if (!p.exists) return res.status(404).json({ error: 'parent' });
+        parentId = p.data().parentId || p.id;
+        parent = parentId === p.id ? p.data() : (await ref.collection('comments').doc(parentId).get()).data();
+        if (!parent) return res.status(404).json({ error: 'parent' });
+      }
+      // Identifications : seulement des membres qui existent, et dont le @prénom est bien dans le texte
+      const asked = Array.isArray(body.mentions) ? [...new Set(body.mentions.map(cleanId).filter((u: string) => u && u !== who.uid))].slice(0, MAX_MENTIONS) as string[] : [];
+      const mentions: RadioMember[] = [];
+      for (const u of asked) {
+        const n = firstName((await adminDb.collection('profiles').doc(u).get()).data()?.fullName);
+        if (n && text.includes(`@${n}`)) mentions.push({ uid: u, name: n });
+      }
+      const cref = await ref.collection('comments').add({ uid: who.uid, name, text, at: now, ...(parentId ? { parentId } : {}), ...(mentions.length ? { mentions } : {}) });
       await adminDb.runTransaction(async (tx: any) => {
         const snap = await tx.get(ref);
         tx.update(ref, { commentCount: (snap.data()?.commentCount || 0) + 1 });
       });
-      if (d.authorUid && d.authorUid !== who.uid) {
-        await pushToUser(d.authorUid, { title: `${name} sur Radio CK`, body: `« ${text.slice(0, 120)} » · ${d.title}`.slice(0, 170), url: `/?radio=${id}`, tag: `radio-${id}-c` }).catch(() => 0);
-      }
-      const c: RadioComment = { id: cref.id, name, text, at: now, mine: true, canDelete: true };
+      const told = new Set<string>([who.uid]);
+      const tell = async (uid: string | undefined, title: string) => {
+        if (!uid || told.has(uid)) return;
+        told.add(uid);
+        await pushToUser(uid, { title, body: `« ${text.slice(0, 120)} » · ${d.title}`.slice(0, 170), url: `/?radio=${id}`, tag: `radio-${id}-c` }).catch(() => 0);
+      };
+      await tell(d.authorUid, `${name} sur Radio CK`);                         // Christian voit les prénoms
+      for (const m of mentions) await tell(m.uid, 'Quelqu’un t’a cité dans Radio CK');
+      if (parent) await tell(parent.uid, 'Quelqu’un a répondu à ton commentaire');
+      const c: RadioComment = { id: cref.id, name, text, at: now, mine: true, canDelete: true, ...(parentId ? { parentId } : {}), ...(mentions.length ? { mentions } : {}) };
       return res.status(200).json({ comment: c });
     }
 
@@ -125,10 +170,13 @@ export default async function handler(req: any, res: any) {
       const cref = ref.collection('comments').doc(cid);
       const c = (await cref.get()).data();
       if (!c || !(c.uid === who.uid || author)) return res.status(404).json({ error: 'introuvable' });
+      // Un commentaire de départ part avec ses réponses
+      const replies = c.parentId ? [] : (await ref.collection('comments').where('parentId', '==', cid).get()).docs;
+      for (const r of replies) await r.ref.delete();
       await cref.delete();
       await adminDb.runTransaction(async (tx: any) => {
         const snap = await tx.get(ref);
-        tx.update(ref, { commentCount: Math.max(0, (snap.data()?.commentCount || 0) - 1) });
+        tx.update(ref, { commentCount: Math.max(0, (snap.data()?.commentCount || 0) - 1 - replies.length) });
       });
       return res.status(200).json({ ok: true });
     }

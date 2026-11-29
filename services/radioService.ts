@@ -1,5 +1,5 @@
 import { callApi } from './push';
-import { RadioItem, RadioComment, RadioInput } from '../utils/radio';
+import { RadioItem, RadioComment, RadioMember, RadioInput } from '../utils/radio';
 
 // Radio CK : tout passe par /api/radio (collection fermée côté Firestore).
 
@@ -23,5 +23,8 @@ export const previewRadio = async (url: string) => (await call({ action: 'previe
 export const saveRadio = async (item: RadioInput, notify: boolean): Promise<{ id: string; notified: number }> => { forget(); return call({ action: 'save', item, notify }); };
 export const deleteRadio = async (id: string) => { forget(); return call({ action: 'delete', id }); };
 export const reactRadio = async (id: string, emoji: string | null): Promise<RadioItem> => { forget(); return (await call({ action: 'react', id, emoji })).item; };
-export const commentRadio = async (id: string, text: string): Promise<RadioComment> => { forget(); return (await call({ action: 'comment', id, text })).comment; };
+export const commentRadio = async (id: string, text: string, opts: { parentId?: string; mentions?: string[] } = {}): Promise<RadioComment> => { forget(); return (await call({ action: 'comment', id, text, ...opts })).comment; };
+let membersCache: Promise<RadioMember[]> | null = null;
+/** Prénoms des membres, pour identifier quelqu'un (@prénom). */
+export const radioMembers = () => (membersCache ||= call({ action: 'members' }).then(r => r.members as RadioMember[]).catch(e => { membersCache = null; throw e; }));
 export const deleteRadioComment = async (id: string, commentId: string) => { forget(); return call({ action: 'uncomment', id, commentId }); };
