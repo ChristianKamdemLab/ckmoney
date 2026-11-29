@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader } from './ui';
-import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment } from '../../services/radioService';
-import { RadioItem, RadioComment, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
+import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment, radioMembers } from '../../services/radioService';
+import { RadioItem, RadioComment, RadioMember, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
 
 /** Lien public d'une reco (page /r/ID, sans compte). */
 const recoUrl = (id: string) => `${window.location.origin}/r/${encodeURIComponent(id)}`;
@@ -84,6 +84,10 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
   const [data, setData] = useState<{ item: RadioItem; comments: RadioComment[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState('');
+  const [replyTo, setReplyTo] = useState<RadioComment | null>(null);
+  const [tagged, setTagged] = useState<RadioMember[]>([]);
+  const [members, setMembers] = useState<RadioMember[]>([]);
+  const boxRef = React.useRef<HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [remove, setRemove] = useState<RadioComment | null>(null);
@@ -109,18 +113,58 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
     if (!text.trim()) return;
     setBusy('send'); setError(null);
     try {
-      const c = await commentRadio(r.id, text);
+      // Seules les personnes dont le @prénom est encore dans le texte sont identifiées
+      const mentions = tagged.filter(m => text.includes(`@${m.name}`)).map(m => m.uid);
+      const c = await commentRadio(r.id, text, { parentId: replyTo?.id, mentions });
       setData(d => d && { item: { ...d.item, commentCount: d.item.commentCount + 1 }, comments: [...d.comments, c] });
-      setText(''); onChanged();
+      setText(''); setReplyTo(null); setTagged([]); onChanged();
     } catch (e) { setError((e as Error).message === 'trop' ? 'Tu as beaucoup commenté aujourd’hui : reviens demain.' : "Ton commentaire n'est pas parti. Réessaie."); }
     finally { setBusy(null); }
   };
   const del = async (c: RadioComment) => {
     setBusy(c.id);
-    try { await deleteRadioComment(r.id, c.id); setData(d => d && { item: { ...d.item, commentCount: Math.max(0, d.item.commentCount - 1) }, comments: d.comments.filter(x => x.id !== c.id) }); setRemove(null); onChanged(); }
+    try {
+      await deleteRadioComment(r.id, c.id);
+      // Un commentaire de départ part avec ses réponses
+      setData(d => { if (!d) return d; const gone = d.comments.filter(x => x.id === c.id || x.parentId === c.id).length; return { item: { ...d.item, commentCount: Math.max(0, d.item.commentCount - gone) }, comments: d.comments.filter(x => x.id !== c.id && x.parentId !== c.id) }; });
+      setRemove(null); onChanged();
+    }
     catch { setError('La suppression a échoué.'); }
     finally { setBusy(null); }
   };
+
+  // @prénom en cours de frappe (juste avant le curseur) : suggestions parmi les membres
+  const query = (() => { const m = text.slice(0, boxRef.current?.selectionStart ?? text.length).match(/@([\p{L}-]{0,20})$/u); return m ? m[1].toLowerCase() : null; })();
+  const suggestions = query === null ? [] : members.filter(m => m.name.toLowerCase().startsWith(query)).slice(0, 5);
+  const pick = (m: RadioMember) => {
+    const at = boxRef.current?.selectionStart ?? text.length;
+    const before = text.slice(0, at).replace(/@[\p{L}-]{0,20}$/u, `@${m.name} `);
+    setText(before + text.slice(at));
+    setTagged(t => t.some(x => x.uid === m.uid) ? t : [...t, m]);
+    requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.setSelectionRange(before.length, before.length); });
+  };
+  const onType = (v: string) => { setText(v); if (v.includes('@') && !members.length) radioMembers().then(setMembers).catch(() => undefined); };
+  const answer = (c: RadioComment) => { setReplyTo(c); requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); };
+  const roots = comments.filter(c => !c.parentId || !comments.some(x => x.id === c.parentId));
+  const repliesOf = (id: string) => comments.filter(c => c.parentId === id);
+  /** Le texte, avec les @prénoms identifiés en couleur. */
+  const withTags = (c: RadioComment) => {
+    const names = (c.mentions || []).map(m => m.name);
+    if (!names.length) return c.text;
+    const re = new RegExp(`(@(?:${names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))`, 'g');
+    return c.text.split(re).map((part, i) => names.some(n => part === `@${n}`) ? <b key={i} style={{ color: C.ochreText }}>{part}</b> : part);
+  };
+  const Bubble: React.FC<{ c: RadioComment; reply?: boolean }> = ({ c, reply }) => (
+    <div className={reply ? 'pl-4 ml-1 mt-2.5' : ''} style={reply ? { borderLeft: `2px solid ${C.line}` } : undefined}>
+      <div className="flex items-center gap-2 text-[13px]">
+        <span className="font-bold" style={{ color: C.ink }}>{c.mine ? 'Toi' : c.name}</span>
+        <span style={{ color: C.mute }}>{ago(c.at)}</span>
+        {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto text-[12.5px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
+      </div>
+      <p className="text-[15px] leading-snug mt-1 whitespace-pre-line" style={{ color: C.text2 }}>{withTags(c)}</p>
+      <button onClick={() => answer(c)} className="text-[12.5px] font-bold mt-1.5 py-1" style={{ color: C.mute }}>Répondre</button>
+    </div>
+  );
 
   return (
     // bottomPad : dans l'onglet Podcasts, la zone de commentaire ne passe plus sous la barre du bas (27/11)
@@ -180,24 +224,37 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
         <div className="text-[17px] font-bold px-1 mb-3">{comments.length ? `Ce qu'on en dit (${comments.length})` : "Ce qu'on en dit"}</div>
         {comments.length > 0 && (
           <Card>
-            {comments.map((c, i) => (
-              <div key={c.id} className="px-4 py-3" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
-                <div className="flex items-center gap-2 text-[13px]">
-                  <span className="font-bold" style={{ color: C.ink }}>{c.mine ? 'Toi' : c.name}</span>
-                  <span style={{ color: C.mute }}>{ago(c.at)}</span>
-                  {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto text-[12.5px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
-                </div>
-                <p className="text-[15px] leading-snug mt-1 whitespace-pre-line" style={{ color: C.text2 }}>{c.text}</p>
+            {/* Fils de discussion (29/11) : les réponses sous le commentaire de départ, un seul niveau */}
+            {roots.map((c, i) => (
+              <div key={c.id} className="px-4 pt-3 pb-1.5" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
+                <Bubble c={c} />
+                {repliesOf(c.id).map(x => <Bubble key={x.id} c={x} reply />)}
               </div>
             ))}
           </Card>
         )}
         <div className="mt-3 flex flex-col gap-2">
-          <textarea value={text} onChange={e => setText(e.target.value)} rows={4} maxLength={MAX_COMMENT} aria-label="Ton commentaire"
-            placeholder={comments.length ? 'Ajoute ton avis…' : 'Sois le premier à donner ton avis…'}
+          {replyTo && (
+            <div className="flex items-center gap-2 text-[13px] px-1" style={{ color: C.text2 }}>
+              <span>En réponse à <b style={{ color: C.ink }}>{replyTo.mine ? 'toi' : replyTo.name}</b></span>
+              <button onClick={() => setReplyTo(null)} aria-label="Annuler la réponse" className="ml-auto w-8 h-8 flex items-center justify-center" style={{ color: C.mute }}><Icon name="close" size={16} /></button>
+            </div>
+          )}
+          {suggestions.length > 0 && (
+            <div className="rounded-2xl overflow-hidden" style={{ background: C.card, border: `1px solid ${C.border}` }}>
+              {suggestions.map((m, i) => (
+                <button key={m.uid} onMouseDown={e => e.preventDefault()} onClick={() => pick(m)} className="w-full text-left px-4 h-11 text-[15px] font-semibold flex items-center gap-2" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
+                  <span style={{ color: C.ochreText }}>@</span>{m.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <textarea ref={boxRef} value={text} onChange={e => onType(e.target.value)} rows={4} maxLength={MAX_COMMENT} aria-label="Ton commentaire"
+            placeholder={replyTo ? 'Ta réponse…' : comments.length ? 'Ajoute ton avis… (@ pour citer quelqu’un)' : 'Sois le premier à donner ton avis… (@ pour citer quelqu’un)'}
             className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} />
           {text.trim() && <Button busy={busy === 'send'} onClick={send}>Envoyer</Button>}
           {error && <Note tone="danger">{error}</Note>}
+          <div className="text-[12px] px-1" style={{ color: C.mute }}>{isAuthor ? 'Tu vois les prénoms ; tes amis voient « Membre 1, 2… ».' : 'Tes commentaires sont anonymes : les autres voient « Membre 1, 2… ».'}</div>
         </div>
         {isAuthor && <div className="mt-8"><Button variant="danger" onClick={() => setDropReco(true)}>Supprimer la reco</Button></div>}
       </div>
@@ -211,7 +268,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
       </Sheet>
 
       <Sheet open={!!remove} onClose={() => setRemove(null)} title="Retirer ce commentaire ?">
-        <p className="text-[15px] leading-relaxed mb-4" style={{ color: C.text2 }}>{remove?.mine ? 'Ton commentaire' : `Le commentaire de ${remove?.name}`} disparaîtra pour tout le monde.</p>
+        <p className="text-[15px] leading-relaxed mb-4" style={{ color: C.text2 }}>{remove?.mine ? 'Ton commentaire' : `Le commentaire de ${remove?.name}`} disparaîtra pour tout le monde{remove && !remove.parentId && comments.some(x => x.parentId === remove.id) ? ', avec ses réponses' : ''}.</p>
         <div className="flex flex-col gap-2.5">
           <Button variant="danger" busy={!!remove && busy === remove.id} onClick={() => remove && del(remove)}>Retirer</Button>
           <Button variant="secondary" onClick={() => setRemove(null)}>Annuler</Button>

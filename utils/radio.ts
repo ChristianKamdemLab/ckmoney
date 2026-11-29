@@ -23,7 +23,10 @@ export interface RadioItem {
   notified?: boolean;     // auteur seulement
 }
 
-export interface RadioComment { id: string; name: string; text: string; at: string; mine: boolean; canDelete: boolean }
+/** Un commentaire (29/11) : anonyme pour les amis (« Membre 2 »), avec son vrai prénom pour Christian ;
+ *  une réponse porte parentId (un seul niveau, comme Instagram) ; mentions : les @prénoms identifiés. */
+export interface RadioComment { id: string; name: string; text: string; at: string; mine: boolean; canDelete: boolean; parentId?: string; mentions?: { uid: string; name: string }[] }
+export interface RadioMember { uid: string; name: string }
 
 export type RadioInput = Pick<RadioItem, 'url' | 'kind' | 'title' | 'show' | 'thumbnail' | 'comment'> & { id?: string };
 

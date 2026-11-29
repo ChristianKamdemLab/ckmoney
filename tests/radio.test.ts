@@ -47,7 +47,7 @@ describe('liens', () => {
 // --- Serveur
 const store = new Map<string, any>();
 let auto = 0;
-const snap = (path: string) => ({ id: path.split('/').pop(), exists: store.has(path), data: () => store.get(path) });
+const snap = (path: string) => ({ id: path.split('/').pop(), exists: store.has(path), data: () => store.get(path), ref: ref(path) });
 const ref = (path: string): any => ({
   path, id: path.split('/').pop(),
   get: async () => snap(path),
@@ -64,10 +64,13 @@ const coll = (base: string): any => ({
       .sort((a: any, b: any) => (dir === 'desc' ? -1 : 1) * String(a.data()[f]).localeCompare(String(b.data()[f]))),
   }) }) }),
   get: async () => ({ docs: [...store.keys()].filter(k => k.startsWith(`${base}/`) && !k.slice(base.length + 1).includes('/')).map(snap) }),
-  where: (f: string, _op: string, v: any) => ({ limit: () => ({ get: async () => {
-    const docs = [...store.keys()].filter(k => k.startsWith(`${base}/`) && !k.slice(base.length + 1).includes('/') && store.get(k)?.[f] === v).map(snap);
-    return { docs, empty: !docs.length };
-  } }) }),
+  where: (f: string, _op: string, v: any) => {
+    const get = async () => {
+      const docs = [...store.keys()].filter(k => k.startsWith(`${base}/`) && !k.slice(base.length + 1).includes('/') && store.get(k)?.[f] === v).map(snap);
+      return { docs, empty: !docs.length };
+    };
+    return { get, limit: () => ({ get }) };
+  },
 });
 const pushed: { uid: string; msg: any }[] = [];
 let caller: any;
@@ -151,8 +154,10 @@ describe('api/radio', () => {
     expect(c).toMatchObject({ name: 'Awa', mine: true });
     expect(pushed).toHaveLength(1);
     expect(pushed[0]).toMatchObject({ uid: 'chris', msg: { title: 'Awa sur Radio CK', url: `/?radio=${id}` } });
+    // Anonyme pour les autres membres (29/11), prénom pour Christian
     const view = (await call({ ...AMI, uid: 'pm', email: 'pm@x.fr' }, { action: 'get', id })).json;
-    expect(view.comments[0]).toMatchObject({ name: 'Awa', mine: false, canDelete: false });
+    expect(view.comments[0]).toMatchObject({ name: 'Membre 1', mine: false, canDelete: false });
+    expect((await call(CHRIS, { action: 'get', id })).json.comments[0]).toMatchObject({ name: 'Awa' });
     expect(view.item.commentCount).toBe(1);
     expect((await call({ ...AMI, uid: 'pm', email: 'pm@x.fr' }, { action: 'uncomment', id, commentId: c.id })).status).toBe(404);
     expect((await call(CHRIS, { action: 'uncomment', id, commentId: c.id })).status).toBe(200);
@@ -172,5 +177,33 @@ describe('api/radio', () => {
     await call(CHRIS, { action: 'delete', id });
     expect([...store.keys()].some(k => k.startsWith(`radio/${id}`))).toBe(false);
     expect((await call(AMI, { action: 'get', id })).status).toBe(404);
+  });
+
+  it('fils et identifications : réponse rattachée au départ, @prénom prévenu, auteur du commentaire prévenu (29/11)', async () => {
+    store.set('profiles/pm', { fullName: 'Paul Martin' });
+    const PM = { ...AMI, uid: 'pm', email: 'pm@x.fr' };
+    const { id } = await publish(false);
+    const members = (await call(AMI, { action: 'members' })).json.members;
+    expect(members.map((m: any) => m.name)).toEqual(['Christian', 'Paul']); // pas soi-même
+    const a = (await call(AMI, { action: 'comment', id, text: 'Le passage sur la diaspora !' })).json.comment;
+    pushed.length = 0;
+    const b = (await call(PM, { action: 'comment', id, text: 'Grave @Christian', parentId: a.id, mentions: ['chris', 'inconnu'] })).json.comment;
+    expect(b).toMatchObject({ parentId: a.id, mentions: [{ uid: 'chris', name: 'Christian' }] });
+    expect(pushed.map(p => [p.uid, p.msg.title])).toEqual([['chris', 'Paul sur Radio CK'], ['ami', 'Quelqu’un a répondu à ton commentaire']]);
+    // Réponse à une réponse : rattachée au commentaire de départ ; @prénom absent du texte = pas d'identification
+    pushed.length = 0;
+    const c = (await call(AMI, { action: 'comment', id, text: 'Oui', parentId: b.id, mentions: ['pm'] })).json.comment;
+    expect(c.parentId).toBe(a.id);
+    expect(c.mentions).toBeUndefined();
+    expect(pushed.map(p => p.msg.title)).toEqual(['Awa sur Radio CK']);
+    // Un membre identifié dans un nouveau commentaire est prévenu
+    pushed.length = 0;
+    await call(AMI, { action: 'comment', id, text: 'Tu as écouté @Paul ?', mentions: ['pm'] });
+    expect(pushed.map(p => [p.uid, p.msg.title])).toContainEqual(['pm', 'Quelqu’un t’a cité dans Radio CK']);
+    // Retirer le commentaire de départ retire ses réponses
+    expect((await call(CHRIS, { action: 'uncomment', id, commentId: a.id })).status).toBe(200);
+    const left = (await call(AMI, { action: 'get', id })).json;
+    expect(left.comments.map((x: any) => x.text)).toEqual(['Tu as écouté @Paul ?']);
+    expect(left.item.commentCount).toBe(1);
   });
 });
