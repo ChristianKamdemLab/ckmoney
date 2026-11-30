@@ -28,11 +28,12 @@ export const pressCover = (a: Article) => {
 export const CK_COVER = { bg: C.night, fg: '#F7F3EA', tag: C.mango, dot: C.mango, label: 'CKLabs',
   deco: <span aria-hidden="true" className="absolute rounded-full" style={{ width: 64, height: 64, background: C.mango, top: -22, right: -18 }} /> };
 
-/** Le nom du journal dans une étiquette à sa couleur (voir utils/pressBrand.ts). */
+/** Le nom du journal dans une étiquette à sa couleur (voir utils/pressBrand.ts). Il passe avant la rubrique :
+ *  sur un petit écran, c'est la rubrique qui se raccourcit (revue UX 30/11). */
 export const BrandTag: React.FC<{ a: Article }> = ({ a }) => {
   const b = pressBrand(a.source, a.sourceColor);
   return (
-    <span className="shrink min-w-0 truncate text-[10px] font-extrabold tracking-[.06em] uppercase px-[7px] py-[3px] rounded-md"
+    <span className="shrink-0 max-w-full truncate text-[12px] font-extrabold tracking-[.05em] uppercase px-[7px] py-[3px] rounded-md"
       style={{ background: b.bg, color: b.fg, boxShadow: b.bg === '#FFFFFF' ? `inset 0 0 0 1px ${C.border}` : undefined }}>{a.source || 'Presse'}</span>
   );
 };

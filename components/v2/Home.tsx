@@ -258,8 +258,8 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
                     {c.deco}
                     {press
                       // Version « mélange » (27/11) : le journal dans une étiquette à sa couleur, la rubrique à côté
-                      ? <span className="relative pr-10 flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className="shrink-0 text-[10.5px] font-extrabold tracking-[.08em] uppercase" style={{ color: c.tag }}>{c.label}</span></span>
-                      : <span className="relative pr-10 text-[10.5px] font-extrabold tracking-[.08em] uppercase truncate" style={{ color: c.tag }}>CKLabs</span>}
+                      ? <span className="relative pr-10 flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>{c.label}</span></span>
+                      : <span className="relative pr-10 text-[12px] font-extrabold tracking-[.06em] uppercase truncate" style={{ color: c.tag }}>CKLabs</span>}
                     <span className="relative text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
                   </span>
                   <span className="text-[12.5px] leading-[1.35] mt-1.5 line-clamp-2" style={{ color: C.mute }}>{a.excerpt ? frTypo(a.excerpt) : press ? 'Revue de presse' : `${a.readMinutes} min de lecture`}</span>
@@ -301,7 +301,7 @@ type Zone = RZone | 'cklabs';
 const ZONES: [Zone | 'tout', string][] = [['tout', 'Tout'], ['cameroun', 'Cameroun'], ['afrique', 'Afrique'], ['monde', 'Monde'], ['eco', 'Éco'], ['cklabs', 'CKLabs']];
 const zonesOf = (text: string, source = ''): Zone[] => guessZones(text, source);
 
-interface FeedItem { key: string; at: string; kind: 'Décryptage' | 'Info du jour' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; dec?: DecryptageDay }
+interface FeedItem { key: string; at: string; kind: 'Décryptage' | 'Info du jour' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; dec?: DecryptageDay; press?: Article }
 const KIND_STYLE: Record<FeedItem['kind'], React.CSSProperties> = {
   'Décryptage': { background: C.night, color: C.mango },
   'Info du jour': { background: C.greenSoft, color: C.green },
@@ -329,7 +329,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
     for (const a of articles) {
       if (a.status !== 'published') continue;
       const at = a.publishedAt || a.updatedAt;
-      if (a.kind === 'press') out.push({ key: a.id, at, kind: 'Revue de presse', source: a.source || '', title: a.title, zones: a.zones?.length ? a.zones : zonesOf(`${a.title} ${a.sourceSection || ''} ${a.excerpt}`, a.source), top: at >= recent, open: () => nav.onArticles(a.id) });
+      if (a.kind === 'press') out.push({ key: a.id, at, kind: 'Revue de presse', source: a.source || '', title: a.title, zones: a.zones?.length ? a.zones : zonesOf(`${a.title} ${a.sourceSection || ''} ${a.excerpt}`, a.source), top: at >= recent, open: () => nav.onArticles(a.id), press: a });
       else out.push({ key: a.id, at, kind: 'CKLabs', source: 'Christian', title: a.title, zones: ['cklabs', ...zonesOf(`${a.title} ${a.excerpt}`).filter(z => z === 'eco')], top: true, open: () => nav.onArticles(a.id) });
     }
     return out.sort((a, b) => b.at.localeCompare(a.at));
@@ -360,9 +360,13 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
             <div key={it.key} className="rounded-[18px] px-4 pt-3.5 pb-4" style={{ background: C.card }}>
               <button onClick={it.open} className="w-full text-left">
                 <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: C.mute }}>
-                  <span className="first-letter:uppercase">{dayLabel(it.at)}</span><span aria-hidden="true">·</span>
-                  <span className="px-2 py-[2px] rounded-full" style={KIND_STYLE[it.kind]}>{it.kind}</span>
-                  <span className="ml-auto truncate max-w-[40%]" style={{ color: C.ochreText }}>{it.source}</span>
+                  <span className="shrink-0 whitespace-nowrap first-letter:uppercase">{dayLabel(it.at)}</span><span aria-hidden="true">·</span>
+                  {/* Revue de presse : le journal dans son étiquette de couleur, comme sur l'accueil et dans
+                      Articles ; il dit à lui seul que c'est de la presse (revue UX 30/11) */}
+                  {it.press ? <span className="flex min-w-0"><BrandTag a={it.press} /></span> : <>
+                    <span className="shrink-0 whitespace-nowrap px-2 py-[2px] rounded-full" style={KIND_STYLE[it.kind]}>{it.kind}</span>
+                    <span className="ml-auto truncate max-w-[40%]" style={{ color: C.ochreText }}>{it.source}</span>
+                  </>}
                 </span>
                 <span className="block mt-2 text-[16.5px] leading-[1.35] font-extrabold">{frTypo(it.title)}</span>
               </button>

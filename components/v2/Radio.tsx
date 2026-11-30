@@ -160,13 +160,14 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
       <div className="flex items-center gap-2 text-[13px]">
         <span className="font-bold" style={{ color: C.ink }}>{c.mine ? 'Toi' : c.name}</span>
         <span style={{ color: C.mute }}>{ago(c.at)}</span>
-        {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto text-[12.5px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
+        {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto -my-2 -mr-2 min-h-[40px] px-3 text-[13px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
       </div>
       <p className="text-[15px] leading-snug mt-1 whitespace-pre-line" style={{ color: C.text2 }}>{withTags(c)}</p>
-      <div className="flex items-center gap-4 mt-1">
-        <button onClick={() => answer(c)} className="text-[12.5px] font-bold py-1.5" style={{ color: C.mute }}>Répondre</button>
+      <div className="flex items-center gap-4">
+        {/* Zones tactiles de 40 px au moins, sans changer le dessin (revue UX du 30/11) */}
+        <button onClick={() => answer(c)} className="-ml-2 min-h-[40px] px-2 text-[13px] font-bold" style={{ color: C.mute }}>Répondre</button>
         {/* J'aime (30/11) : seul le nombre se voit, pas qui a aimé */}
-        <button onClick={() => like(c)} aria-label={c.liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={c.liked} className="ml-auto flex items-center gap-1 text-[13px] font-bold py-1.5 px-1" style={{ color: c.liked ? '#E0245E' : C.mute }}>
+        <button onClick={() => like(c)} aria-label={c.liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={c.liked} className="ml-auto -mr-2 min-h-[40px] min-w-[44px] justify-end flex items-center gap-1 text-[13px] font-bold px-2" style={{ color: c.liked ? '#E0245E' : C.mute }}>
           <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" fill={c.liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           {c.likes > 0 && c.likes}
         </button>
@@ -184,7 +185,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
         <h1 className="text-[24px] font-extrabold leading-[1.22] mt-1.5">{r.title}</h1>
         {r.show && <div className="text-[15px] mt-1.5" style={{ color: C.text2 }}>{r.show}</div>}
         <div className="flex items-center gap-2 mt-3 flex-wrap">
-          <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-semibold mr-auto" style={{ color: C.ink }}>
+          <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 h-10 text-[14px] font-semibold mr-auto" style={{ color: C.ink }}>
             Ouvrir dans {PLATFORM_LABEL[r.platform]} <Icon name="arrow" size={16} />
           </a>
           {/* Partager la reco (29/11) : le lien /r/ID s'ouvre sans compte, avec l'aperçu WhatsApp */}

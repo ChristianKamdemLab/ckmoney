@@ -468,7 +468,7 @@ export const BorrowerSpace: React.FC<{
     else if (l.status === 'declined') { sub = 'Demande non retenue'; amt = l.amount; }
     else if (l.status === 'pending_borrower') { sub = 'À signer'; color = C.ochreText; amt = l.amount; }
     else if (l.status === 'paid' || s.isFullyPaid) { sub = 'Remboursé'; color = C.green; amt = l.amount; }
-    else if (s.isOverdue) { sub = `En retard de ${s.daysLate} j${s.lateInterest + s.penalty > 0 ? ` · +${euro2(s.lateInterest + s.penalty, l.currency)} de frais de retard` : ''}`; color = C.red; }
+    else if (s.isOverdue) { sub = `En retard de ${s.daysLate} jour${s.daysLate > 1 ? 's' : ''}${s.lateInterest + s.penalty > 0 ? ` · +${euro2(s.lateInterest + s.penalty, l.currency)} de frais de retard` : ''}`; color = C.red; }
     else if (l.status === 'delay_requested') { sub = 'Délai demandé'; color = C.ochreText; }
     else sub = s.nextInstallment ? `${euro2(s.nextInstallment.outstanding, l.currency)} ${relDays(s.nextInstallment.dueDate)}` : '';
     return (

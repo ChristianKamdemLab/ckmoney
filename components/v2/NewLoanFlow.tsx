@@ -232,7 +232,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
             <input id="tel" type="tel" inputMode="tel" value={phone} onChange={e => { setPhone(e.target.value); setFriend(null); }} placeholder="6 12 34 56 78" className={inputClass} style={inputStyle} />
           </div>
         </Field>
-        <Note>C'est tout ce qu'il te faut. Ton proche complètera lui-même son nom, sa date de naissance et son adresse au moment de signer.</Note>
+        <Note>C'est tout ce qu'il te faut. Ton proche complètera son nom, sa date de naissance et son adresse au moment de signer.</Note>
       </div>
       <Footer><Button disabled={!nickname.trim()} onClick={() => setStep(3)}>Continuer</Button></Footer>
     </Screen>
@@ -264,7 +264,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
                   <input type="date" value={loanDate} max={today} onChange={e => setLoanDate(e.target.value || today)} className="font-semibold bg-transparent text-right" />
                 </label>
                 {schedule.some(i => i.dueDate < today) && <Note tone="warn">Une échéance est déjà passée : {friendLabel} sera en retard dès sa signature, avec les intérêts de retard prévus depuis cette date.</Note>}
-                <div className="text-[13px] leading-snug" style={{ color: C.mute }}>Indique ce qu'il te doit encore. Le contrat met au propre ce prêt déjà versé, avec un échéancier pour la suite.</div>
+                <div className="text-[13px] leading-snug" style={{ color: C.mute }}>Indique ce qu'on te doit encore. Le contrat met au propre ce prêt déjà versé, avec un échéancier pour la suite.</div>
               </>
             )}
           </Card>
@@ -391,7 +391,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
         <div className="w-[72px] h-[72px] rounded-full flex items-center justify-center" style={{ background: C.greenSoft, color: C.green }}><Icon name="check" size={34} /></div>
         <h1 className="text-[26px] font-bold mt-5">{editLoan ? 'Contrat mis à jour' : 'Contrat signé'}</h1>
         <p className="text-[15px] mt-2 leading-[1.5]" style={{ color: C.mute }}>
-          {editLoan ? `Le lien déjà envoyé à ${friendLabel} reste le même : il verra les nouvelles conditions en l'ouvrant.`
+          {editLoan ? `Le lien déjà envoyé à ${friendLabel} reste le même : les nouvelles conditions s'afficheront à l'ouverture.`
             : friend?.uid ? `${friendLabel} le voit déjà dans son appli. Tu peux aussi le prévenir sur WhatsApp.` : `Envoie maintenant le lien à ${friendLabel} pour qu'il le signe à son tour.`}
         </p>
       </div>

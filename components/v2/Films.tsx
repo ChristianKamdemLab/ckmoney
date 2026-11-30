@@ -124,7 +124,7 @@ const Editor: React.FC<{ initial?: Film; onBack: () => void; onSaved: (msg: stri
           <Field label="Où le voir" htmlFor="fw"><input id="fw" value={f.where} onChange={set('where')} placeholder="Netflix, au cinéma…" className={inputClass} style={inputStyle} maxLength={60} /></Field>
         </div>
         <Field label={`Ta note : ${ratingLabel(Number(f.rating) || 0)}`} htmlFor="fr">
-          <input id="fr" type="range" min={0} max={10} step={0.5} value={f.rating} onChange={e => setF({ ...f, rating: Number(e.target.value) })} className="w-full h-11" style={{ accentColor: C.mango }} />
+          <input id="fr" type="range" min={0} max={10} step={0.5} value={f.rating} onChange={e => setF({ ...f, rating: Number(e.target.value) })} className="w-full h-11" style={{ accentColor: C.mango, ['--range' as any]: C.mango }} />
         </Field>
         <Field label="Bande-annonce (lien YouTube)" htmlFor="fy" hint="La chaîne officielle de préférence. Son image sert d’affiche.">
           <input id="fy" value={f.trailer} onChange={set('trailer')} inputMode="url" placeholder="https://youtu.be/…" className={inputClass} style={inputStyle} />

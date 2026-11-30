@@ -40,11 +40,11 @@ const Article: React.FC<{ it: InfoItem; date: string; onCopied: () => void }> = 
       <div className="grid grid-cols-2 gap-2 mt-5">
         <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer"
           className="h-11 rounded-xl flex items-center justify-center gap-2 text-[14px] font-bold text-white" style={{ background: C.green }}>
-          <Icon name="chat" size={17} /> Partager
+          <Icon name="chat" size={17} /> WhatsApp
         </a>
         <button onClick={() => { navigator.clipboard?.writeText(share).then(onCopied).catch(() => undefined); }}
           className="h-11 rounded-xl flex items-center justify-center gap-2 text-[14px] font-bold" style={{ background: C.soft, color: C.ink }}>
-          <Icon name="copy" size={17} /> Copier
+          <Icon name="copy" size={17} /> Copier le lien
         </button>
       </div>
     </Card>

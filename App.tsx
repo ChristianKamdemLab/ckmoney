@@ -272,7 +272,7 @@ const App: React.FC = () => {
         clearParam('i'); setInviteToken(null);
         const m = (e as Error).message;
         setLinkError(m === 'deja_utilise' ? "Ce lien a déjà été utilisé par quelqu'un d'autre. Demande à la personne de t'en renvoyer un."
-          : m === 'propre_lien' ? "C'est ton propre lien : envoie-le à ton proche pour qu'il signe."
+          : m === 'propre_lien' ? "C'est ton propre lien : envoie-le à ton proche pour la signature."
           : "Ce lien n'est plus valable. Demande à la personne de t'en renvoyer un.");
       });
   }, [user?.id, inviteToken]);

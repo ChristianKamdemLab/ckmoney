@@ -205,7 +205,7 @@ export const Sheet: React.FC<{ open: boolean; onClose: () => void; title: string
 /** Message bref en bas de l'écran (remplace les alert() du navigateur). */
 /** Pastille « Nouveau » (depuis la dernière visite de la rubrique). */
 export const NewPill: React.FC<{ dark?: boolean }> = ({ dark }) => (
-  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wide px-2 py-[3px] rounded-full shrink-0"
+  <span className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-wide px-2 py-[3px] rounded-full shrink-0"
     style={{ background: dark ? C.ochre : C.ochreSoft, color: dark ? C.ink : C.ochreText }}>Nouveau</span>
 );
 
@@ -284,14 +284,15 @@ export const Icon: React.FC<{ name: IconName; size?: number }> = ({ name, size =
   );
 };
 
-/** Barre d'onglets de toute l'appli : Accueil · Actu · Podcasts · Prêts · Entre amis (27/11 : les podcasts
- *  ont leur onglet ; le profil s'ouvre depuis l'avatar de l'accueil). */
+/** Barre d'onglets de toute l'appli : Accueil · Actu · Radio · Prêts · Entre amis (27/11 : les podcasts
+ *  ont leur onglet ; 30/11 : nommé « Radio », comme l'écran Radio CK qu'il ouvre, avec ses vidéos ;
+ *  le profil s'ouvre depuis l'avatar de l'accueil). */
 export type MainTab = 'home' | 'actu' | 'podcasts' | 'loans' | 'amis' | 'profile';
 export const TabBar: React.FC<{ tab: MainTab; onTab: (t: MainTab) => void; badge?: number }> = ({ tab, onTab, badge }) => {
   const item = (id: MainTab, label: string, icon: IconName) => {
     const on = tab === id;
     return (
-      <button onClick={() => onTab(id)} className="relative flex flex-col items-center gap-[3px] pt-1.5 pb-1 text-[11px]" style={{ color: on ? C.ink : C.mute, fontWeight: on ? 800 : 600 }}
+      <button onClick={() => onTab(id)} className="relative flex flex-col items-center gap-[3px] pt-1.5 pb-1 text-[12px]" style={{ color: on ? C.ink : C.mute, fontWeight: on ? 800 : 600 }}
         aria-current={on ? 'page' : undefined}>
         <Icon name={icon} size={23} />
         {label}
@@ -305,7 +306,7 @@ export const TabBar: React.FC<{ tab: MainTab; onTab: (t: MainTab) => void; badge
       <div className="w-full max-w-[480px] grid grid-cols-5 items-end px-1 pt-1 pb-[max(env(safe-area-inset-bottom),10px)]">
         {item('home', 'Accueil', 'home')}
         {item('actu', 'Actu', 'news')}
-        {item('podcasts', 'Podcasts', 'headphones')}
+        {item('podcasts', 'Radio', 'headphones')}
         {item('loans', 'Prêts', 'wallet')}
         {item('amis', 'Entre amis', 'users')}
       </div>

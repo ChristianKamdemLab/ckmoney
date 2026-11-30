@@ -200,7 +200,7 @@ const ContractPreview: React.FC<ContractPreviewProps> = ({ loan, onClose, autoPr
           {loan.contractText
             ? <RenderText text={loan.contractText} skipTitleLines={2} />
             : <>
-                <p style={{ fontStyle: 'italic', color: '#6B6F80' }}>Projet de contrat : l'identité de l'emprunteur sera complétée au moment où il signe.</p>
+                <p style={{ fontStyle: 'italic', color: '#6B6F80' }}>Projet de contrat : l'identité de l'emprunteur sera complétée au moment de la signature.</p>
                 <RenderText text={buildLoanContract({ ...loan, borrowerName: loan.borrowerSignedName || loan.borrowerName || '___', schedule })} skipTitleLines={2} />
               </>}
 
