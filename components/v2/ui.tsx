@@ -284,8 +284,8 @@ export const Icon: React.FC<{ name: IconName; size?: number }> = ({ name, size =
   );
 };
 
-/** Barre d'onglets de toute l'appli : Accueil · Actu · Radio · Prêts · Entre amis (27/11 : les podcasts
- *  ont leur onglet ; 30/11 : nommé « Radio », comme l'écran Radio CK qu'il ouvre, avec ses vidéos ;
+/** Barre d'onglets de toute l'appli : Accueil · Actu · Podcasts · Prêts · Entre amis (27/11 : les podcasts
+ *  ont leur onglet ; 30/11 : « Podcasts » gardé, plus parlant que « Radio » pour les proches, choix de Christian ;
  *  le profil s'ouvre depuis l'avatar de l'accueil). */
 export type MainTab = 'home' | 'actu' | 'podcasts' | 'loans' | 'amis' | 'profile';
 export const TabBar: React.FC<{ tab: MainTab; onTab: (t: MainTab) => void; badge?: number }> = ({ tab, onTab, badge }) => {
@@ -306,7 +306,7 @@ export const TabBar: React.FC<{ tab: MainTab; onTab: (t: MainTab) => void; badge
       <div className="w-full max-w-[480px] grid grid-cols-5 items-end px-1 pt-1 pb-[max(env(safe-area-inset-bottom),10px)]">
         {item('home', 'Accueil', 'home')}
         {item('actu', 'Actu', 'news')}
-        {item('podcasts', 'Radio', 'headphones')}
+        {item('podcasts', 'Podcasts', 'headphones')}
         {item('loans', 'Prêts', 'wallet')}
         {item('amis', 'Entre amis', 'users')}
       </div>
