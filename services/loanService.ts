@@ -3,6 +3,7 @@ import {
   collection, addDoc, updateDoc, doc, getDoc, query, where, getDocs, deleteField, setDoc, deleteDoc, onSnapshot } from "firebase/firestore";
 import { Loan, Payment, Invite, Profile, User, ReceiveInfo } from "../types";
 import { sendNotification } from "./notificationService";
+import { callApi } from "./push";
 import { Installment } from "../utils/schedule";
 import { buildLoanContract, buildDebtAcknowledgment, sha256Hex, CONTRACT_VERSION, cityOf } from "../utils/contract";
 import { amountToFrenchWords } from "../utils/frenchNumbers";
@@ -398,12 +399,13 @@ export const createRequest = async (args: {
   amountWords: string; signature: string; receive?: ReceiveInfo;
 }) => {
   const now = new Date().toISOString();
-  const ref = await addDoc(collection(db, LOANS), clean({
+  // Créée par le serveur (/api/remind, action « request ») : il vérifie la demande, la limite
+  // (3 en attente, 5 par jour) et prévient le prêteur (audit du 30/11).
+  const loan = clean({
     ...termsFields(args.terms),
     termsHash: await hashTerms(args.terms),
     lenderUid: args.lenderUid,
     lenderName: args.lenderName,
-    borrowerUid: args.user.id,
     borrowerEmail: args.user.email || undefined,
     borrowerNickname: firstName(args.identity.fullName),
     ...borrowerFields(args.identity),
@@ -416,15 +418,10 @@ export const createRequest = async (args: {
     requestNote: args.note.trim() || undefined,
     borrowerReceive: args.receive ? clean(args.receive) : undefined,
     borrowerPaymentLink: args.receive?.method !== 'virement' ? args.receive?.value || undefined : undefined,
-    status: 'requested',
-    initiatedBy: 'borrower',
-    createdAt: now,
-  }));
-  await sendNotification({
-    userId: args.lenderUid, loanId: ref.id, type: 'action_required', title: 'Nouvelle demande',
-    message: `${firstName(args.identity.fullName)} te demande ${args.terms.amount} ${args.terms.currency}.`,
   });
-  return ref.id;
+  const r = await callApi('/api/remind', { action: 'request', loan });
+  if (r.status !== 200 || !r.data?.id) throw new Error(r.data?.error || 'demande_refusee');
+  return String(r.data.id);
 };
 
 /** Le prêteur accepte la demande : son identité complète le contrat, il signe. */
@@ -538,34 +535,18 @@ export const requestDelay = async (loan: Loan, newDate: string, quote?: { princi
 
 export const respondToDelay = async (loan: Loan, accepted: boolean, keepLateInterest = true, delayRate?: number) => {
   if (!loan.delayProposedDate) return;
-  const newDate = loan.delayProposedDate;
-  const updates: Record<string, unknown> = { status: 'active', delayProposedDate: deleteField(), delayRequestDate: deleteField() };
+  // Report accepté : l'échéancier est recalculé par le serveur (audit du 30/11), qui prévient l'ami
   if (accepted) {
-    const paidTotal = (loan.payments || []).filter(p => p.status === 'confirmed').reduce((s, p) => s + p.amount, 0);
-    let covered = paidTotal;
-    const schedule = (loan.schedule || []).map(inst => {
-      const fullyPaid = covered >= inst.amount - 0.004;
-      covered = Math.max(0, covered - inst.amount);
-      if (fullyPaid || inst.dueDate >= newDate) return inst;
-      // Intérêts de retard maintenus : ils continuent de courir depuis l'échéance d'origine.
-      // Taux de report : convenu avec le report, il remplace le taux de retard du contrat pour cette échéance.
-      const withRate = typeof delayRate === 'number' && delayRate > 0 ? { lateRate: delayRate } : {};
-      return keepLateInterest ? { ...inst, ...withRate, dueDate: newDate, lateFrom: inst.lateFrom || inst.dueDate } : { ...inst, ...withRate, dueDate: newDate };
-    });
-    updates.schedule = schedule;
-    const last = schedule.length ? schedule[schedule.length - 1].dueDate : newDate;
-    updates.repaymentDate = last > newDate ? last : newDate;
-    updates.amendments = [...(loan.amendments || []),
-      { type: 'report_echeance', newDate, acceptedAt: new Date().toISOString(), requestedAt: loan.delayRequestDate, lateInterestKept: keepLateInterest, ...(delayRate ? { lateRate: delayRate } : {}) }];
+    const r = await callApi('/api/remind', { action: 'acceptDelay', loanId: loan.id, keepLateInterest, delayRate });
+    if (r.status !== 200) throw new Error(r.data?.error || 'report_refuse');
+    return;
   }
-  await updateDoc(doc(db, LOANS, loan.id), updates as any);
+  // Report refusé : le prêt redevient actif, l'échéancier ne change pas
+  await updateDoc(doc(db, LOANS, loan.id), { status: 'active', delayProposedDate: deleteField(), delayRequestDate: deleteField() });
   if (loan.borrowerUid) {
     await sendNotification({
-      userId: loan.borrowerUid, loanId: loan.id, type: accepted ? 'success' : 'warning',
-      title: accepted ? 'Délai accepté' : 'Délai refusé',
-      message: accepted
-        ? `Report accepté au ${new Date(newDate).toLocaleDateString('fr-FR')}${keepLateInterest ? ', les intérêts de retard continuent de courir' : ''}.`
-        : `Le report demandé n'a pas été accepté.`,
+      userId: loan.borrowerUid, loanId: loan.id, type: 'warning', title: 'Délai refusé',
+      message: `Le report demandé n'a pas été accepté.`,
     });
   }
 };

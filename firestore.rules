@@ -67,16 +67,8 @@ service cloud.firestore {
             || loanDoc(request.resource.data.get('knownVia', '-')).lenderUid == uid()
                && loanDoc(request.resource.data.get('knownVia', '-')).get('borrowerUid', '') == request.resource.data.borrowerUid);
 
-      // L'ami fait une demande à un prêteur, par son lien de demande (le prêteur a une carte publique).
-      // Il ne peut pas y mettre la signature du prêteur ni un texte de contrat.
-      allow create: if signedIn()
-        && request.resource.data.borrowerUid == uid()
-        && request.resource.data.lenderUid != uid()
-        && exists(/databases/$(database)/documents/lenders/$(request.resource.data.lenderUid))
-        && request.resource.data.status == 'requested'
-        && request.resource.data.amount is number && request.resource.data.amount > 0
-        && request.resource.data.initiatedBy == 'borrower'
-        && !request.resource.data.keys().hasAny(['lenderSignature', 'lenderAttestation'].concat(contractFields()));
+      // L'ami fait une demande à un prêteur : créée par le serveur (/api/remind, action « request »), qui
+      // vérifie la demande et en limite le nombre (audit du 30/11). Jamais directement par le téléphone.
 
       // Prêteur : gère son prêt, accepte ou refuse une demande, sans toucher aux
       // conditions une fois signées ni à la signature de l'emprunteur.
@@ -96,12 +88,10 @@ service cloud.firestore {
             && (request.resource.data.status != 'delay_requested' || resource.data.status == 'delay_requested')
             && (!changed().hasAny(contractFields())
                 || resource.data.status == 'requested' && resource.data.get('contractHash', null) == null)
-          // Report demandé par l'emprunteur : accepté (échéances reportées, un avenant de plus) ou refusé.
+          // Report demandé par l'emprunteur et refusé : le prêt redevient actif, rien d'autre ne change.
+          // Un report accepté (nouvel échéancier) est écrit par le serveur (/api/remind, audit du 30/11).
           || resource.data.status == 'delay_requested' && request.resource.data.status == 'active'
-             && changed().hasOnly(['status', 'delayProposedDate', 'delayRequestDate', 'schedule', 'repaymentDate', 'amendments'])
-             && request.resource.data.get('schedule', []).size() == resource.data.get('schedule', []).size()
-             && request.resource.data.get('amendments', []).size() >= resource.data.get('amendments', []).size()
-             && request.resource.data.get('amendments', []).size() <= resource.data.get('amendments', []).size() + 1
+             && changed().hasOnly(['status', 'delayProposedDate', 'delayRequestDate'])
         );
 
       // Ami : 1) se relie au prêt avec le lien personnel ;
@@ -240,7 +230,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && (isLenderOf(loanDoc(request.resource.data.loanId)) || isBorrowerOf(loanDoc(request.resource.data.loanId)))
         && request.resource.data.userId in [loanDoc(request.resource.data.loanId).lenderUid,
-                                            loanDoc(request.resource.data.loanId).get('borrowerUid', '')];
+                                            loanDoc(request.resource.data.loanId).get('borrowerUid', '')]
+        // Textes courts (audit du 30/11) : une notification n'est pas un message libre
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.message is string && request.resource.data.message.size() <= 400
+        && request.resource.data.keys().hasOnly(['userId', 'loanId', 'type', 'title', 'message', 'actionType', 'date', 'read']);
       allow delete: if false;
     }
   }

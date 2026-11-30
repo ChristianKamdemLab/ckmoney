@@ -41,7 +41,7 @@ const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
     catch (e: any) { setToast(e?.message === 'deja' ? 'Ton chill est déjà dans la liste.' : e?.message === 'complet' ? 'La liste de la semaine est pleine.' : "Ça n'a pas marché, réessaie."); return false; }
     finally { setBusy(''); }
   };
-  const pick = (c: ShowChoice) => act(c.id, () => pickShow(c.me ? null : c.id), c.me ? undefined : c.kind === 'home' && c.hostUid ? `C'est noté, ${c.name.replace(/^Chill chez /, '')} est prévenu` : "C'est noté, à vendredi !");
+  const pick = (c: ShowChoice) => act(c.id, () => pickShow(c.me ? null : c.id), c.me ? undefined : c.kind === 'home' ? `C'est noté, ${c.name.replace(/^Chill chez /, '')} est prévenu` : "C'est noté, à vendredi !");
   const submit = async () => {
     const ok = await act('add', () => addShow(kind === 'home' ? { kind, address: form.address } : { kind, ...form }), kind === 'home' ? 'Ton chill est proposé' : 'Lieu ajouté');
     if (ok) { setAdding(false); setForm({ name: '', address: '', url: '' }); }

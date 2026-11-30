@@ -14,7 +14,7 @@ export interface ShowChoice {
   address: string;        // vide pour un domicile quand on n'y va pas
   url: string;
   image: string;
-  hostUid?: string;       // domicile : la personne qui reçoit
+  hostUid?: string;       // domicile : la personne qui reçoit (donné seulement à elle-même et à Christian)
   mine: boolean;          // ajouté par moi (je peux le retirer)
   count: number;          // combien y vont
   going: string[];        // leurs prénoms : pour Christian seulement (vide pour les autres)

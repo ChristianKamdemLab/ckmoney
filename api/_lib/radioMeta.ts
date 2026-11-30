@@ -17,13 +17,53 @@ export const publicHost = (u: string) => {
   } catch { return false; }
 };
 
+/** Adresse IP privée, locale ou réservée (IPv4 ou IPv6) : jamais visitée par le serveur. */
+export const privateIp = (ip: string): boolean => {
+  const a = ip.toLowerCase().replace(/^\[|\]$/g, '');
+  const v4 = a.startsWith('::ffff:') ? a.slice(7) : a;
+  const m = v4.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (m) {
+    const [x, y] = [Number(m[1]), Number(m[2])];
+    return x === 0 || x === 10 || x === 127 || x >= 224 || (x === 169 && y === 254) || (x === 172 && y >= 16 && y <= 31)
+      || (x === 192 && y === 168) || (x === 100 && y >= 64 && y <= 127) || (x === 192 && y === 0) || (x === 198 && (y === 18 || y === 19));
+  }
+  if (!a.includes(':')) return true;                     // ni IPv4 ni IPv6 : refusé
+  return a === '::' || a === '::1' || /^f[cd]/.test(a) || /^fe[89ab]/.test(a) || /^ff/.test(a) || a.startsWith('64:ff9b:') || a.startsWith('2001:db8');
+};
+
+/** Lien qu'on peut visiter : https, nom public, et toutes ses adresses IP publiques (30/11 : un nom
+ *  qui pointe vers une adresse interne ne passe plus). */
+const safeTarget = async (u: string): Promise<boolean> => {
+  if (!/^https:\/\//i.test(u) || !publicHost(u)) return false;
+  try {
+    const { lookup } = await import('node:dns/promises');
+    const addrs = await lookup(new URL(u).hostname, { all: true });
+    return addrs.length > 0 && addrs.every(x => !privateIp(x.address));
+  } catch { return false; }
+};
+
+const MAX_HOPS = 3;
+
+/** Lit une page publique. Les redirections sont suivies une par une (3 au plus), chaque étape
+ *  revérifiée : une page ne peut plus renvoyer le serveur vers une adresse interne (audit du 30/11). */
 export const get = async (url: string, accept: string) => {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 6000);
   try {
-    const r = await fetch(url, { signal: ctrl.signal, redirect: 'follow', headers: { accept, 'accept-language': 'fr-FR,fr;q=0.9', 'user-agent': 'Mozilla/5.0 (compatible; CKMoney/1.0; +https://ck-money.vercel.app)' } });
-    if (!r.ok) return null;
-    return (await r.text()).slice(0, 600_000);
+    let current = url;
+    for (let hop = 0; hop <= MAX_HOPS; hop++) {
+      if (!(await safeTarget(current))) return null;
+      const r = await fetch(current, { signal: ctrl.signal, redirect: 'manual', headers: { accept, 'accept-language': 'fr-FR,fr;q=0.9', 'user-agent': 'Mozilla/5.0 (compatible; CKMoney/1.0; +https://ck-money.vercel.app)' } });
+      if (r.status >= 300 && r.status < 400) {
+        const loc = r.headers.get('location');
+        if (!loc) return null;
+        current = new URL(loc, current).toString();
+        continue;
+      }
+      if (!r.ok) return null;
+      return (await r.text()).slice(0, 600_000);
+    }
+    return null;
   } catch { return null; } finally { clearTimeout(t); }
 };
 
