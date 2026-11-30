@@ -29,7 +29,7 @@ export default async function handler(req: any, res: any) {
     const agentDocs = [...agentFiles, ...files];
     // « L'info du jour » d'abord : rapide, et attendue le matin
     const info = dry ? {} : await syncInfo(agentDocs, downloadFile).catch(e => ({ erreur: String(e?.message || e).slice(0, 80) }));
-    const out: any = await syncArticles({ list: async () => files, download: downloadFile }, new Date(), { dry });
+    const out: any = await syncArticles({ list: async () => files, download: downloadFile }, new Date(), { dry, recentDays: 10 });
     out.info = info;
     // La lecture audio des articles a été retirée le 24/11 (choix de Christian : peu écoutée) ;
     // la voix sert désormais au « Décryptage du jour » : texte, puis voix dans le temps qui reste.

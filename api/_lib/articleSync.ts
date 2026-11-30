@@ -161,7 +161,7 @@ const readEssentiel = async (f: DriveFile, deps: SyncDeps) => {
   return parseEssentiel(c.text ?? new TextDecoder().decode(c.data!));
 };
 
-export const syncArticles = async (deps: SyncDeps, now = new Date(), opts: { dry?: boolean; budgetMs?: number } = {}) => {
+export const syncArticles = async (deps: SyncDeps, now = new Date(), opts: { dry?: boolean; budgetMs?: number; recentDays?: number } = {}) => {
   const iso = now.toISOString();
   const t0 = Date.now();
   const files = await deps.list();
@@ -179,6 +179,8 @@ export const syncArticles = async (deps: SyncDeps, now = new Date(), opts: { dry
   }
   for (const f of files.filter(x => !isEssentielDoc(x) && !isSettingsDoc(x) && !infoDate(x.name) && !isDecryptageName(x.name))) {
     if (handled >= MAX_PER_RUN || Date.now() - t0 > (opts.budgetMs ?? TIME_BUDGET_MS)) break;
+    // Fichier ni déposé ni modifié depuis recentDays jours : déjà lu (ou effacé au bout de 7 jours), pas de lecture inutile
+    if (opts.recentDays && f.modifiedTime && Date.parse(f.modifiedTime) < now.getTime() - opts.recentDays * 86400_000) continue;
     const state = (await imports.doc(f.id).get()).data();
     // Fiche de presse effacée après 7 jours (api/_lib/retention.ts) : jamais réimportée
     if (state?.status === 'expired') continue;

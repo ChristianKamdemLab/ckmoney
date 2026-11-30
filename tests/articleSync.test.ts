@@ -260,5 +260,13 @@ describe('agent Articles : le document des prononciations', () => {
     expect((await syncArticles(drive([f]))).done).toEqual({});
     expect(store.get('articleImports/p')).toBeUndefined();
   });
-});
 
+  it('plus de 100 fichiers : un vieux fichier (> recentDays) est sauté sans lecture, un nouveau est lu (30/11)', async () => {
+    const files: F[] = [
+      { id: 'vieux', name: 'vieux.pdf', mimeType: PDF, modifiedTime: '2026-11-01T09:00:00Z', fixture: 'presse-ja.pdf' },
+      { id: 'neuf', name: 'ja.pdf', mimeType: PDF, modifiedTime: '2026-11-30T08:00:00Z', fixture: 'presse-ja.pdf' },
+    ];
+    const r = await syncArticles(drive(files), new Date('2026-11-30T09:00:00Z'), { recentDays: 10 });
+    expect(Object.keys(r.done)).toEqual(['ja.pdf']);
+  });
+});

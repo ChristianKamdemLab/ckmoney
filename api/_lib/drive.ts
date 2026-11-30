@@ -47,8 +47,18 @@ const api = async (path: string) => {
 
 export const listFolder = async (folderId = ARTICLES_FOLDER_ID): Promise<DriveFile[]> => {
   const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
-  const r = await api(`files?q=${q}&fields=files(id,name,mimeType,modifiedTime,size)&orderBy=modifiedTime&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`);
-  return ((await r.json()) as any).files || [];
+  // Toutes les pages (30/11) : au-delà de 100 fichiers, l'ancienne version ne voyait que les 100 plus anciens,
+  // et les nouveaux dépôts, l'info du jour et le décryptage n'étaient plus lus.
+  const out: DriveFile[] = [];
+  let page = '';
+  for (let i = 0; i < 10; i++) {
+    const r = await api(`files?q=${q}&fields=nextPageToken,files(id,name,mimeType,modifiedTime,size)&orderBy=modifiedTime&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true${page ? `&pageToken=${encodeURIComponent(page)}` : ''}`);
+    const j = (await r.json()) as any;
+    out.push(...(j.files || []));
+    if (!j.nextPageToken) break;
+    page = j.nextPageToken;
+  }
+  return out;
 };
 
 /** Contenu d'un fichier : octets (PDF, Word) ou texte (Google Doc exporté). */
