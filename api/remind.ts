@@ -2,12 +2,19 @@ import { adminAuth, adminDb, pushToUser, verifiedEmail, lenderMailAllowed } from
 import { sendReminderMail } from './_lib/mail.js';
 import { computeSituation } from '../utils/schedule.js';
 import { LEGAL_INTEREST_RATE } from '../config/legal.js';
+import { checkRequest, requestNotice, MAX_PENDING, MAX_PER_DAY } from './_lib/loanRequest.js';
+import { acceptedDelay } from './_lib/delay.js';
+import { FieldValue } from 'firebase-admin/firestore';
 
 // POST /api/remind { loanId } — le prêteur envoie tout de suite un rappel (notification + e-mail)
 // à son proche. Un rappel manuel par prêt et par jour au plus.
 // Corrections du prêteur sur son prêt (les règles Firestore ne permettent pas de toucher un paiement confirmé) :
 //  { action: 'cancelPayment', loanId, paymentId }  paiement confirmé par erreur → « annulé » (gardé dans l'historique)
 //  { action: 'waiveFees', loanId }                 renoncer aux frais de retard (pénalité et intérêts de retard)
+//  { action: 'acceptDelay', loanId, keepLateInterest, delayRate? }  accepter le report demandé par l'ami : le
+//                                                  nouvel échéancier est calculé ici (audit du 30/11)
+// Pour l'ami :
+//  { action: 'request', loan }                     créer une demande de prêt (vérifiée et limitée ici, audit du 30/11)
 const eur = (n: number, c = 'EUR') => `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'EUR' ? '€' : c}`;
 const fmtDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 const first = (s?: string) => (s || '').trim().split(/\s+/)[0] || '';
@@ -22,13 +29,64 @@ export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return res.status(405).end();
   try {
     const caller = await adminAuth.verifyIdToken((req.headers.authorization || '').replace(/^Bearer /, ''));
-    const { loanId } = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const ref = adminDb.collection('loans').doc(String(loanId || ''));
+    const input = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+
+    // Demande de l'ami : forme vérifiée, 3 demandes en attente et 5 par jour au plus
+    if (input.action === 'request') {
+      if (caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).json({ error: 'forbidden' });
+      const now = new Date().toISOString();
+      const checked = checkRequest(input.loan, caller.uid, now);
+      if ('error' in checked) return res.status(400).json({ error: checked.error });
+      const lenderUid = String(checked.doc.lenderUid);
+      if (!(await adminDb.collection('lenders').doc(lenderUid).get()).exists) return res.status(404).json({ error: 'preteur' });
+      const pending = await adminDb.collection('loans').where('borrowerUid', '==', caller.uid).where('status', '==', 'requested').limit(MAX_PENDING).get();
+      if (pending.size >= MAX_PENDING) return res.status(429).json({ error: 'trop_en_attente' });
+      const day = now.slice(0, 10);
+      const lim = adminDb.collection('requestLimits').doc(caller.uid);
+      const ok = await adminDb.runTransaction(async (tx: any) => {
+        const l = (await tx.get(lim)).data();
+        const n = l?.day === day ? l.n || 0 : 0;
+        if (n >= MAX_PER_DAY) return false;
+        tx.set(lim, { day, n: n + 1 });
+        return true;
+      });
+      if (!ok) return res.status(429).json({ error: 'trop_aujourdhui' });
+      const created = await adminDb.collection('loans').add(checked.doc);
+      const notice = requestNotice(checked.doc);
+      await adminDb.collection('notifications').add({ userId: lenderUid, loanId: created.id, type: 'action_required', ...notice, date: now, read: false, pushedAt: now });
+      await pushToUser(lenderUid, { title: notice.title, body: notice.message, url: `/?loan=${created.id}`, tag: created.id }).catch(() => 0);
+      return res.status(200).json({ id: created.id });
+    }
+
+    const ref = adminDb.collection('loans').doc(String(input.loanId || ''));
     const snap = await ref.get();
     const loan: any = snap.exists ? { id: snap.id, ...snap.data() } : null;
-    // Le prêteur de ce prêt (tout compte peut prêter), avec une adresse e-mail vérifiée
-    if (!loan || loan.lenderUid !== caller.uid || caller.email_verified !== true) return res.status(403).end();
-    const input = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    if (!loan || loan.lenderUid !== caller.uid || caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).end();
+
+    // Report accepté : échéancier recalculé ici, à partir de la date demandée par l'ami
+    if (input.action === 'acceptDelay') {
+      if (loan.status !== 'delay_requested' || !loan.delayProposedDate) return res.status(409).json({ error: 'pas_de_demande' });
+      const payments = (await ref.collection('payments').get()).docs.map(p => p.data());
+      const card = (await adminDb.collection('lenders').doc(loan.lenderUid).get()).data();
+      const now = new Date().toISOString();
+      const out = acceptedDelay(loan, payments, {
+        keepLateInterest: input.keepLateInterest !== false,
+        delayRate: typeof input.delayRate === 'number' ? input.delayRate : undefined,
+        cardDelayRate: typeof card?.delayRate === 'number' ? card.delayRate : undefined,
+        now,
+      });
+      if (!out) return res.status(409).json({ error: 'date' });
+      await ref.update({ ...out.updates, delayProposedDate: FieldValue.delete(), delayRequestDate: FieldValue.delete() });
+      if (loan.borrowerUid) {
+        const message = `Report accepté au ${new Date(out.newDate).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}${out.keep ? ', les intérêts de retard continuent de courir' : ''}.`;
+        await adminDb.collection('notifications').add({ userId: loan.borrowerUid, loanId: loan.id, type: 'success', title: 'Délai accepté', message, date: now, read: false, pushedAt: now });
+        await pushToUser(loan.borrowerUid, { title: 'Délai accepté', body: message, url: `/?loan=${loan.id}`, tag: loan.id }).catch(() => 0);
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    // Les autres actions : prêteur avec une adresse e-mail vérifiée
+    if (caller.email_verified !== true) return res.status(403).end();
     if (input.action === 'cancelPayment') {
       const pref = ref.collection('payments').doc(String(input.paymentId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || '-');
       const p = (await pref.get()).data();

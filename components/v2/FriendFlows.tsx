@@ -401,7 +401,13 @@ export const RequestFlow: React.FC<{
           mergeProfile(user.id, { receive: { ...receive, value: receive.value.trim() } }).catch(() => undefined);
           mergeProfile(user.id, { signature: sig }).catch(() => undefined);
           setStep('done');
-        } catch (e) { console.error(e); setError("La demande n'a pas pu être envoyée. Réessaie."); }
+        } catch (e: any) {
+          console.error(e);
+          const m = String(e?.message || '');
+          setError(m === 'trop_en_attente' ? 'Tu as déjà 3 demandes en attente. Attends une réponse avant d’en envoyer une autre.'
+            : m === 'trop_aujourdhui' ? 'Tu as envoyé assez de demandes pour aujourd’hui. Réessaie demain.'
+            : "La demande n'a pas pu être envoyée. Réessaie.");
+        }
         finally { setBusy(false); }
       }} />
   );
