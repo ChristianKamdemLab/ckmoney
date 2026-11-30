@@ -110,7 +110,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
   useEffect(() => { if (!isLender && loan.borrowerUid) getLenderIban(loan.id).then(r => { if (r?.iban) setLenderIban(r); }).catch(() => undefined); }, [loan.id, isLender, loan.borrowerUid]);
   // Envoyer son IBAN (30/11) : celui du profil, sinon celui du contrat ; message WhatsApp prêt à partir
   const myIban = isLender ? (profile?.iban?.trim() || loan.lenderIban?.trim() || '') : '';
-  const ibanText = myIban ? `Salut ${other}, voici mon IBAN pour le remboursement${dueNow > 0 ? ` (${euro2(dueNow, loan.currency)})` : ''} :\n${formatIban(myIban)}\nTitulaire : ${profile?.fullName || loan.lenderName}` : '';
+  const ibanText = myIban ? `Salut ${other}, voici mon IBAN pour le remboursement${dueNow > 0 ? ` (${euro2(dueNow, loan.currency)})` : ''} :\n${formatIban(myIban)}\nTitulaire : ${profile?.fullName || loan.lenderName}\n\nUne fois le virement fait, touche « J'ai payé » sur le prêt dans CKMoney pour que je le confirme : ${window.location.origin}/?loan=${loan.id}` : '';
   const ibanWa = `https://wa.me/${(loan.borrowerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(ibanText)}`;
   const dailyLate = lateRate && s.overdueAmount > 0 ? Math.round(s.overdueAmount * lateRate / 100 / 365 * 100) / 100 : 0;
 
