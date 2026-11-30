@@ -8,7 +8,7 @@ import {
   getLenderCard, payUrl, payProvider, markFundsSent, verifyContract,
 } from '../../services/loanService';
 import ContractPreview from '../ContractPreview';
-import { sendReminderNow, cancelPayment, waiveLateFees } from '../../services/push';
+import { sendReminderNow, cancelPayment, waiveLateFees, getLenderIban } from '../../services/push';
 
 interface Props {
   loan: Loan;
@@ -106,6 +106,8 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
     );
   };
   const payLink = payUrl(lenderLink, dueNow, loan.currency);
+  const [lenderIban, setLenderIban] = useState<{ iban: string; holder: string } | null>(loan.lenderIban?.trim() ? { iban: loan.lenderIban, holder: loan.lenderName } : null);
+  useEffect(() => { if (!isLender && loan.borrowerUid) getLenderIban(loan.id).then(r => { if (r?.iban) setLenderIban(r); }).catch(() => undefined); }, [loan.id, isLender, loan.borrowerUid]);
   // Envoyer son IBAN (30/11) : celui du profil, sinon celui du contrat ; message WhatsApp prêt à partir
   const myIban = isLender ? (profile?.iban?.trim() || loan.lenderIban?.trim() || '') : '';
   const ibanText = myIban ? `Salut ${other}, voici mon IBAN pour le remboursement${dueNow > 0 ? ` (${euro2(dueNow, loan.currency)})` : ''} :\n${formatIban(myIban)}\nTitulaire : ${profile?.fullName || loan.lenderName}` : '';
@@ -258,12 +260,12 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               </a>
             )}
             {/* Rembourser par virement (30/11) : l'IBAN du prêteur inscrit au contrat */}
-            {loan.lenderIban?.trim() && (
+            {lenderIban && (
               <div className="mt-3 rounded-[14px] p-3.5" style={{ background: C.soft }}>
                 <div className="text-[13px] font-semibold" style={{ color: C.mute }}>Ou par virement{payLink ? '' : ' bancaire'}</div>
-                <div className="font-mono text-[14.5px] font-semibold mt-1 [overflow-wrap:anywhere]" style={{ color: C.ink }}>{formatIban(loan.lenderIban)}</div>
-                <div className="text-[13px] mt-0.5" style={{ color: C.text2 }}>Titulaire : {loan.lenderName}</div>
-                <button onClick={() => { navigator.clipboard?.writeText(loan.lenderIban!.replace(/\s/g, '')); setToast('IBAN copié'); }}
+                <div className="font-mono text-[14.5px] font-semibold mt-1 [overflow-wrap:anywhere]" style={{ color: C.ink }}>{formatIban(lenderIban.iban)}</div>
+                <div className="text-[13px] mt-0.5" style={{ color: C.text2 }}>Titulaire : {lenderIban.holder}</div>
+                <button onClick={() => { navigator.clipboard?.writeText(lenderIban.iban.replace(/\s/g, '')); setToast('IBAN copié'); }}
                   className="mt-2.5 h-10 px-4 rounded-xl text-[14px] font-bold" style={{ background: C.card, color: C.ink, border: `1.5px solid ${C.border}` }}>Copier l'IBAN</button>
               </div>
             )}
@@ -465,12 +467,9 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
       <Sheet open={sheet === 'more'} onClose={() => { setSheet(null); setConfirmDel(false); setFix(null); }} title="Plus">
         <div className="flex flex-col gap-2.5">
           {isLender && myIban && (
-            <div className="grid grid-cols-2 gap-2">
-              <a href={ibanWa} target="_blank" rel="noopener noreferrer" className="h-12 rounded-[14px] flex items-center justify-center gap-2 text-[15px] font-bold text-white" style={{ background: C.green }}>
-                <Icon name="chat" size={18} /> Envoyer mon IBAN
-              </a>
-              <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(ibanText); setToast('Message copié'); }}>Copier le message</Button>
-            </div>
+            <a href={ibanWa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center gap-2 text-[16px] font-bold text-white" style={{ background: C.green }}>
+              <Icon name="chat" size={19} /> Envoyer mon IBAN
+            </a>
           )}
           {isLender && !pending && (fix === 'waive' ? (
             <div className="rounded-2xl p-4 flex flex-col gap-2.5" style={{ background: C.ochreSoft }}>

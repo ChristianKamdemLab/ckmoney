@@ -61,6 +61,13 @@ export default async function handler(req: any, res: any) {
     const ref = adminDb.collection('loans').doc(String(input.loanId || ''));
     const snap = await ref.get();
     const loan: any = snap.exists ? { id: snap.id, ...snap.data() } : null;
+    // IBAN actuel du prêteur, pour l'emprunteur de ce prêt seulement (30/11) : utile aux prêts créés
+    // avant que le prêteur renseigne son IBAN. Jamais exposé à d'autres membres.
+    if (input.action === 'lenderIban') {
+      if (!loan || loan.borrowerUid !== caller.uid || caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).end();
+      const p = (await adminDb.collection('profiles').doc(loan.lenderUid).get()).data();
+      return res.status(200).json({ iban: String(p?.iban || loan.lenderIban || '').trim(), holder: String(p?.fullName || loan.lenderName || '') });
+    }
     if (!loan || loan.lenderUid !== caller.uid || caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).end();
 
     // Report accepté : échéancier recalculé ici, à partir de la date demandée par l'ami

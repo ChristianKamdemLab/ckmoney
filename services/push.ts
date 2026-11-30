@@ -69,3 +69,9 @@ export const cancelPayment = (loanId: string, paymentId: string) => callApi('/ap
 
 /** Le prêteur renonce aux frais de retard (pénalité et intérêts de retard) de ce prêt. */
 export const waiveLateFees = (loanId: string) => callApi('/api/remind', { action: 'waiveFees', loanId });
+
+/** IBAN actuel du prêteur d'un prêt (pour l'emprunteur), ou celui du contrat. */
+export const getLenderIban = async (loanId: string): Promise<{ iban: string; holder: string } | null> => {
+  const r = await callApi('/api/remind', { action: 'lenderIban', loanId });
+  return r.status === 200 ? r.data as { iban: string; holder: string } : null;
+};

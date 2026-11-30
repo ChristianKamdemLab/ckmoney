@@ -84,4 +84,14 @@ describe('api/remind : corrections', () => {
     expect(store.get('loans/pm/payments/b').status).toBe('confirmed');
     expect(store.get('loans/pm').lateFeesWaivedAt).toBeUndefined();
   });
+  it('IBAN du prêteur : à l’emprunteur de ce prêt seulement (30/11)', async () => {
+    store.set('profiles/chris', { fullName: 'Christian Kamdem', iban: 'FR76 3000 6000 0112 3456 7890 189' });
+    caller = { uid: 'pm', email: 'pm@example.com', email_verified: true };
+    const r = await call({ action: 'lenderIban', loanId: 'pm' });
+    expect(r.status).toBe(200);
+    expect(r.json).toEqual({ iban: 'FR76 3000 6000 0112 3456 7890 189', holder: 'Christian Kamdem' });
+    caller = { uid: 'autre', email: 'x@example.com', email_verified: true };
+    expect((await call({ action: 'lenderIban', loanId: 'pm' })).status).toBe(403);
+    caller = { uid: 'chris', email: 'chris@example.com', email_verified: true };
+  });
 });
