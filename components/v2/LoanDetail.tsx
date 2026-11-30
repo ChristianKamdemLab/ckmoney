@@ -106,6 +106,10 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
     );
   };
   const payLink = payUrl(lenderLink, dueNow, loan.currency);
+  // Envoyer son IBAN (30/11) : celui du profil, sinon celui du contrat ; message WhatsApp prêt à partir
+  const myIban = isLender ? (profile?.iban?.trim() || loan.lenderIban?.trim() || '') : '';
+  const ibanText = myIban ? `Salut ${other}, voici mon IBAN pour le remboursement${dueNow > 0 ? ` (${euro2(dueNow, loan.currency)})` : ''} :\n${formatIban(myIban)}\nTitulaire : ${profile?.fullName || loan.lenderName}` : '';
+  const ibanWa = `https://wa.me/${(loan.borrowerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(ibanText)}`;
   const dailyLate = lateRate && s.overdueAmount > 0 ? Math.round(s.overdueAmount * lateRate / 100 / 365 * 100) / 100 : 0;
 
   const run = async (key: string, fn: () => Promise<void>, ok: string) => {
@@ -460,6 +464,14 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
 
       <Sheet open={sheet === 'more'} onClose={() => { setSheet(null); setConfirmDel(false); setFix(null); }} title="Plus">
         <div className="flex flex-col gap-2.5">
+          {isLender && myIban && (
+            <div className="grid grid-cols-2 gap-2">
+              <a href={ibanWa} target="_blank" rel="noopener noreferrer" className="h-12 rounded-[14px] flex items-center justify-center gap-2 text-[15px] font-bold text-white" style={{ background: C.green }}>
+                <Icon name="chat" size={18} /> Envoyer mon IBAN
+              </a>
+              <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(ibanText); setToast('Message copié'); }}>Copier le message</Button>
+            </div>
+          )}
           {isLender && !pending && (fix === 'waive' ? (
             <div className="rounded-2xl p-4 flex flex-col gap-2.5" style={{ background: C.ochreSoft }}>
               <div className="text-[15px] font-semibold">Renoncer aux frais de retard ?</div>
