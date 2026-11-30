@@ -212,6 +212,11 @@ describe('api/radio', () => {
     pushed.length = 0;
     await call(AMI, { action: 'comment', id, text: 'Et toi @Paul ?' });
     expect(pushed.map(p => [p.uid, p.msg.title])).toContainEqual(['pm', 'Quelqu’un t’a cité dans Radio CK']);
+    // J'aime : un par personne, on ne voit que le nombre
+    expect((await call(PM, { action: 'like', id, commentId: a.id })).json).toEqual({ likes: 1, liked: true });
+    expect((await call(AMI, { action: 'like', id, commentId: a.id })).json).toEqual({ likes: 2, liked: true });
+    expect((await call(PM, { action: 'like', id, commentId: a.id })).json).toEqual({ likes: 1, liked: false });
+    expect((await call(PM, { action: 'get', id })).json.comments[0]).toMatchObject({ likes: 1, liked: false });
     // Retirer le commentaire de départ retire ses réponses
     expect((await call(CHRIS, { action: 'uncomment', id, commentId: a.id })).status).toBe(200);
     const left = (await call(AMI, { action: 'get', id })).json;
