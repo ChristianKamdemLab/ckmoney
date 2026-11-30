@@ -11,6 +11,7 @@ import { cleanReco, cleanComment, isReaction, RadioItem, RadioComment, RadioMemb
 //  comment {id, text, parentId?, mentions?}  commenter ou répondre (30 par jour au plus) ; Christian, l'auteur du
 //                                commentaire auquel on répond et les personnes identifiées (@prénom) sont prévenus
 //  uncomment {id, commentId}     retirer son commentaire et ses réponses (Christian peut retirer n'importe lequel)
+//  like {id, commentId}          aimer un commentaire (ou ne plus l'aimer) ; seul le nombre est montré
 //  members                       prénoms des membres, pour les suggestions @ : Christian seulement
 // Anonymat (choix de Christian, 29/11) : les amis voient « Membre 1, 2… » (numérotés par reco, dans l'ordre
 // d'arrivée) ; seul Christian voit les prénoms. L'auteur de la reco apparaît sous son prénom.
@@ -92,7 +93,8 @@ export default async function handler(req: any, res: any) {
       const comments: RadioComment[] = cs.docs.map((c: any) => {
         const x = c.data();
         const name = author || x.uid === who.uid ? x.name : alias(x.uid) || x.name;
-        return { id: c.id, name, text: x.text, at: x.at, mine: x.uid === who.uid, canDelete: x.uid === who.uid || author,
+        const likes: string[] = x.likes || [];
+        return { id: c.id, name, text: x.text, at: x.at, mine: x.uid === who.uid, canDelete: x.uid === who.uid || author, likes: likes.length, liked: likes.includes(who.uid),
           ...(x.parentId ? { parentId: x.parentId } : {}), ...(author && x.mentions?.length ? { mentions: x.mentions } : {}) };
       });
       return res.status(200).json({ item: toItem(id, d, who.uid, author), comments });
@@ -173,8 +175,24 @@ export default async function handler(req: any, res: any) {
       for (const m of mentions) await tell(m.uid, 'Quelqu’un t’a cité dans Radio CK');
       if (parent) await tell(parent.uid, 'Quelqu’un a répondu à ton commentaire');
       // Qui a été reconnu n'est dit qu'à Christian : un ami ne peut pas savoir si un prénom tapé est inscrit (29/11)
-      const c: RadioComment = { id: cref.id, name, text, at: now, mine: true, canDelete: true, ...(parentId ? { parentId } : {}), ...(author && mentions.length ? { mentions } : {}) };
+      const c: RadioComment = { id: cref.id, name, text, at: now, mine: true, canDelete: true, likes: 0, liked: false, ...(parentId ? { parentId } : {}), ...(author && mentions.length ? { mentions } : {}) };
       return res.status(200).json({ comment: c });
+    }
+
+    // « J'aime » sur un commentaire (30/11) : un par personne ; on ne montre que le nombre, jamais qui
+    if (body.action === 'like') {
+      const cid = cleanId(body.commentId);
+      if (!ref || !cid) return res.status(400).json({ error: 'id' });
+      const cref = ref.collection('comments').doc(cid);
+      const out = await adminDb.runTransaction(async (tx: any) => {
+        const snap = await tx.get(cref);
+        if (!snap.exists) return null;
+        const likes: string[] = snap.data().likes || [];
+        const next = likes.includes(who.uid) ? likes.filter(u => u !== who.uid) : [...likes, who.uid];
+        tx.update(cref, { likes: next });
+        return { likes: next.length, liked: next.includes(who.uid) };
+      });
+      return out ? res.status(200).json(out) : res.status(404).json({ error: 'introuvable' });
     }
 
     if (body.action === 'uncomment') {

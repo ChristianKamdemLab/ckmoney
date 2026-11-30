@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader } from './ui';
-import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment, radioMembers } from '../../services/radioService';
+import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment, likeRadioComment, radioMembers } from '../../services/radioService';
 import { RadioItem, RadioComment, RadioMember, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
 
 /** Lien public d'une reco (page /r/ID, sans compte). */
@@ -144,6 +144,12 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
     requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.setSelectionRange(before.length, before.length); });
   };
   const onType = (v: string) => { setText(v); if (isAuthor && v.includes('@') && !members.length) radioMembers().then(setMembers).catch(() => undefined); };
+  const like = async (c: RadioComment) => {
+    const flip = (x: RadioComment) => x.id === c.id ? { ...x, liked: !x.liked, likes: Math.max(0, x.likes + (x.liked ? -1 : 1)) } : x;
+    setData(d => d && { ...d, comments: d.comments.map(flip) });   // tout de suite, puis la réponse du serveur
+    try { const r2 = await likeRadioComment(r.id, c.id); setData(d => d && { ...d, comments: d.comments.map(x => x.id === c.id ? { ...x, ...r2 } : x) }); }
+    catch { setData(d => d && { ...d, comments: d.comments.map(x => x.id === c.id ? c : x) }); }
+  };
   const answer = (c: RadioComment) => { setReplyTo(c); requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); };
   const roots = comments.filter(c => !c.parentId || !comments.some(x => x.id === c.parentId));
   const repliesOf = (id: string) => comments.filter(c => c.parentId === id);
@@ -157,7 +163,14 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
         {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto text-[12.5px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
       </div>
       <p className="text-[15px] leading-snug mt-1 whitespace-pre-line" style={{ color: C.text2 }}>{withTags(c)}</p>
-      <button onClick={() => answer(c)} className="text-[12.5px] font-bold mt-1.5 py-1" style={{ color: C.mute }}>Répondre</button>
+      <div className="flex items-center gap-4 mt-1">
+        <button onClick={() => answer(c)} className="text-[12.5px] font-bold py-1.5" style={{ color: C.mute }}>Répondre</button>
+        {/* J'aime (30/11) : seul le nombre se voit, pas qui a aimé */}
+        <button onClick={() => like(c)} aria-label={c.liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={c.liked} className="ml-auto flex items-center gap-1 text-[13px] font-bold py-1.5 px-1" style={{ color: c.liked ? '#E0245E' : C.mute }}>
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" fill={c.liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          {c.likes > 0 && c.likes}
+        </button>
+      </div>
     </div>
   );
 

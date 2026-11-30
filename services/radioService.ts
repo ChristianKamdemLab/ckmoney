@@ -27,4 +27,5 @@ export const commentRadio = async (id: string, text: string, opts: { parentId?: 
 let membersCache: Promise<RadioMember[]> | null = null;
 /** Prénoms des membres, pour identifier quelqu'un (@prénom). */
 export const radioMembers = () => (membersCache ||= call({ action: 'members' }).then(r => r.members as RadioMember[]).catch(e => { membersCache = null; throw e; }));
+export const likeRadioComment = async (id: string, commentId: string): Promise<{ likes: number; liked: boolean }> => call({ action: 'like', id, commentId });
 export const deleteRadioComment = async (id: string, commentId: string) => { forget(); return call({ action: 'uncomment', id, commentId }); };

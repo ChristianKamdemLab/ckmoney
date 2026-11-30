@@ -6,9 +6,9 @@ let items: RadioItem[] = [
 ];
 const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 const comments = [
-  { id: 'c1', name: 'Membre 1', text: 'Le passage sur les transferts d’argent, incroyable.', at: ago(5), mine: false, canDelete: false },
-  { id: 'c2', name: 'Membre 2', text: 'Grave, @Christian tu as d’autres épisodes comme ça ?', at: ago(4), mine: false, canDelete: false, parentId: 'c1', mentions: [{ uid: 'chris', name: 'Christian' }] },
-  { id: 'c3', name: 'Toi', text: 'Je le fais écouter à ma sœur.', at: ago(2), mine: true, canDelete: true },
+  { id: 'c1', name: 'Membre 1', text: 'Le passage sur les transferts d’argent, incroyable.', at: ago(5), mine: false, canDelete: false, likes: 3, liked: true },
+  { id: 'c2', name: 'Membre 2', text: 'Grave, @Christian tu as d’autres épisodes comme ça ?', at: ago(4), mine: false, canDelete: false, likes: 0, liked: false, parentId: 'c1', mentions: [{ uid: 'chris', name: 'Christian' }] },
+  { id: 'c3', name: 'Toi', text: 'Je le fais écouter à ma sœur.', at: ago(2), mine: true, canDelete: true, likes: 1, liked: false },
 ];
 export const listRadio = async () => ({ items, author });
 export const getRadio = async (id: string) => ({ item: items.find(i => i.id === id)!, comments: id === 'r1' ? comments : [] });
@@ -16,7 +16,8 @@ export const previewRadio = async (url: string) => ({ platform: 'youtube', kind:
 export const saveRadio = async () => ({ id: 'r1', notified: 3 });
 export const deleteRadio = async () => ({});
 export const reactRadio = async (id: string, emoji: string | null) => { const i = items.find(x => x.id === id)!; return { ...i, myReaction: emoji }; };
-export const commentRadio = async (_id: string, text: string) => ({ id: 'c' + Date.now(), name: 'Toi', text, at: new Date().toISOString(), mine: true, canDelete: true });
+export const commentRadio = async (_id: string, text: string) => ({ id: 'c' + Date.now(), name: 'Toi', text, at: new Date().toISOString(), mine: true, canDelete: true, likes: 0, liked: false });
+export const likeRadioComment = async () => ({ likes: 4, liked: true });
 export const deleteRadioComment = async () => ({});
 
 export const radioMembers = async () => [{ uid: 'chris', name: 'Christian' }, { uid: 'i', name: 'Inès' }, { uid: 'y', name: 'Yann' }];
