@@ -253,6 +253,16 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
                 Payer {euro2(dueNow, loan.currency)} avec {payProvider(lenderLink)}
               </a>
             )}
+            {/* Rembourser par virement (30/11) : l'IBAN du prêteur inscrit au contrat */}
+            {loan.lenderIban?.trim() && (
+              <div className="mt-3 rounded-[14px] p-3.5" style={{ background: C.soft }}>
+                <div className="text-[13px] font-semibold" style={{ color: C.mute }}>Ou par virement{payLink ? '' : ' bancaire'}</div>
+                <div className="font-mono text-[14.5px] font-semibold mt-1 [overflow-wrap:anywhere]" style={{ color: C.ink }}>{formatIban(loan.lenderIban)}</div>
+                <div className="text-[13px] mt-0.5" style={{ color: C.text2 }}>Titulaire : {loan.lenderName}</div>
+                <button onClick={() => { navigator.clipboard?.writeText(loan.lenderIban!.replace(/\s/g, '')); setToast('IBAN copié'); }}
+                  className="mt-2.5 h-10 px-4 rounded-xl text-[14px] font-bold" style={{ background: C.card, color: C.ink, border: `1.5px solid ${C.border}` }}>Copier l'IBAN</button>
+              </div>
+            )}
             <div className="text-xs mt-2" style={{ color: C.mute }}>Une fois payé, appuie sur « J'ai payé » pour que {other} le confirme.</div>
           </Card>
         )}

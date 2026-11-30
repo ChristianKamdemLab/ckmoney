@@ -218,6 +218,9 @@ const LenderTabs: React.FC<Props> = (p) => {
           ))}
         </Card>
         {p.profile?.paymentLink ? <Note>Tes proches voient un bouton « Payer » vers {/paypal/i.test(p.profile.paymentLink) ? 'ton PayPal, avec le montant déjà rempli' : 'ton lien de paiement'}.</Note> : <Note tone="warn">Ajoute ton lien PayPal.me dans tes informations : tes proches auront un bouton « Payer » avec le montant déjà rempli.</Note>}
+        {p.profile?.iban?.trim()
+          ? <Note>Ton IBAN est inscrit dans tes contrats : tes proches le voient sur la fiche du prêt pour te rembourser par virement.</Note>
+          : <Note tone="warn">Ajoute ton IBAN dans tes informations : tes proches pourront aussi te rembourser par virement (il figurera sur les nouveaux prêts).</Note>}
         <InstallButton className="w-full" />
         <Button variant="danger" onClick={p.onLogout}><Icon name="logout" size={20} /> Se déconnecter</Button>
         <p className="text-xs text-center px-4 pt-2 leading-relaxed" style={{ color: C.mute }}>
