@@ -19,7 +19,7 @@ on:
 jobs:
   envoyer:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     steps:
       - name: Annonces
         if: ${{ !inputs.essai }}
@@ -29,7 +29,14 @@ jobs:
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
         continue-on-error: true
       - name: Articles du dossier Drive
+        # Plusieurs tours dans le même passage (30/11) : GitHub saute souvent les passages programmés, alors
+        # chaque passage va au bout (5 articles par tour, voix du décryptage en plusieurs morceaux).
         run: |
-          code=$(curl -sS --max-time 70 -o out.json -w '%{http_code}' -X POST -H "x-sync-secret: ${SYNC_SECRET}" "https://ck-money.vercel.app/api/articles-sync${{ inputs.essai && '?dry=1' || '' }}"); cat out.json; echo; echo "HTTP $code"; test "$code" -lt 400
+          for tour in 1 2 3 4 5 6; do
+            code=$(curl -sS --max-time 70 -o out.json -w '%{http_code}' -X POST -H "x-sync-secret: ${SYNC_SECRET}" "https://ck-money.vercel.app/api/articles-sync${{ inputs.essai && '?dry=1' || '' }}"); cat out.json; echo; echo "HTTP $code"
+            test "$code" -lt 400 || exit 1
+            grep -qE 'en cours|"press":5|"cklabs":5' out.json || break
+            sleep 5
+          done
         env:
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
