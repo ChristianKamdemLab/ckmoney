@@ -144,9 +144,12 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         const pill: [string, string, string] = pending ? [isLender ? 'En attente de signature' : 'À signer', C.mango, C.ink]
           : done ? ['Remboursé', C.green, '#fff']
           : loan.status === 'delay_requested' ? ['Délai demandé', C.mango, C.ink]
-          : declared.length ? ['Paiement à confirmer', C.mango, C.ink]
           : s.isOverdue ? [`En retard de ${s.daysLate} jour${s.daysLate > 1 ? 's' : ''}`, C.coral, '#fff']
+          : declared.length ? ['Paiement à confirmer', C.mango, C.ink]
           : s.nextInstallment ? [`Prochaine échéance ${relDays(s.nextInstallment.dueDate)}`, 'rgba(255,255,255,.14)', C.nightText] : ['En cours', 'rgba(255,255,255,.14)', C.nightText];
+        // Un paiement à confirmer ne cache plus le retard : les deux pastilles côte à côte (revue UX 30/11)
+        const pills: [string, string, string][] = [pill];
+        if (declared.length && !pending && !done && loan.status !== 'delay_requested' && s.isOverdue) pills.push(['Paiement à confirmer', C.mango, C.ink]);
         return (
           <div className="relative overflow-hidden px-5 pt-[max(env(safe-area-inset-top),10px)] pb-6 rounded-b-[28px]" style={{ background: C.night, color: C.nightText }}>
             <span aria-hidden="true" className="absolute rounded-full" style={{ width: 140, height: 140, background: C.mango, top: -92, right: -56 }} />
@@ -158,7 +161,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               <Avatar name={other} size={44} />
               <div className="min-w-0">
                 <div className="text-[17px] font-extrabold truncate">{isLender ? other : `Prêt de ${other}`}</div>
-                <span className="inline-block mt-1 text-[12px] font-extrabold px-2.5 py-[3px] rounded-full" style={{ background: pill[1], color: pill[2] }}>{pill[0]}</span>
+                <div className="flex flex-wrap gap-1.5 mt-1">{pills.map(([t, bg, fg]) => <span key={t} className="inline-block text-[12px] font-extrabold px-2.5 py-[3px] rounded-full" style={{ background: bg, color: fg }}>{t}</span>)}</div>
               </div>
             </div>
             {pending ? (
@@ -190,7 +193,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           <Note tone={loan.status === 'declined' ? 'warn' : 'info'} icon="clock">
             {loan.status === 'declined'
               ? `${other} n'a pas pu accepter cette demande.`
-              : `Envoyée le ${dateFr(loan.createdAt, { day: 'numeric', month: 'long' })}. ${other} doit l'accepter ; tu seras prévenu dès qu'il répond. Le contrat sera alors disponible ici.`}
+              : `Envoyée le ${dateFr(loan.createdAt, { day: 'numeric', month: 'long' })}. ${other} doit l'accepter ; tu recevras un message dès sa réponse. Le contrat sera alors disponible ici.`}
           </Note>
           <Card className="px-4 py-3">
             {(loan.schedule || []).map((i, idx) => (
@@ -208,7 +211,8 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           <>
             {pending ? <Action icon="chat" label="Relancer" tone="green" href={wa} onClick={() => undefined} />
               : <Action icon="chat" label="Relancer" tone="green" onClick={() => setSheet('remind')} />}
-            {!pending && <Action icon="check" label="Paiement reçu" tone="mango" onClick={() => setSheet('pay')} />}
+            {/* Un paiement attend déjà « Reçu / Pas reçu » plus bas : ce bouton sert alors à noter un autre paiement (revue UX 30/11) */}
+            {!pending && <Action icon="check" label={declared.length ? 'Noter un paiement' : 'Paiement reçu'} tone="mango" onClick={() => setSheet('pay')} />}
             <Action icon="file" label="Contrat" onClick={() => setShowContract(true)} />
             <Action icon="dots" label="Plus" onClick={() => setSheet('more')} />
           </>
@@ -333,7 +337,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           {s.schedule.map((i, idx) => {
             const paid = i.outstanding <= 0.004;
             const last = idx === s.schedule.length - 1;
-            const note = paid ? 'Payée' : i.isOverdue ? `En retard de ${i.daysLate} j` : relDays(i.dueDate);
+            const note = paid ? 'Payée' : i.isOverdue ? `En retard de ${i.daysLate} jour${i.daysLate > 1 ? 's' : ''}` : relDays(i.dueDate);
             return (
               <div key={i.index} className="flex gap-3.5 px-4" style={{ borderTop: idx ? `1px solid ${C.line}` : undefined }}>
                 <div className="flex flex-col items-center pt-3">

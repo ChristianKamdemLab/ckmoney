@@ -13,6 +13,8 @@ import { shareArticlePdf, PdfArticle } from '../../utils/articlePdf';
 
 const day = (a: Pick<Article, 'publishedAt' | 'updatedAt'>) => dateFr(a.publishedAt || a.updatedAt, { day: 'numeric', month: 'long', year: 'numeric' });
 const isPress = (a: Pick<Article, 'kind'>) => a.kind === 'press';
+/** Sous la carte : le journal est déjà dans l'étiquette, on ne le répète pas (revue UX 30/11). */
+const cardMeta = (a: Article) => isPress(a) ? day(a) : `${a.readMinutes} min de lecture · ${day(a)}`;
 const meta = (a: Article) => isPress(a) ? `${a.source} · ${day(a)}` : `${a.readMinutes} min de lecture · ${day(a)}`;
 /** « d'Africa Intelligence », « de Jeune Afrique » */
 const hostOf = (u?: string) => { try { return new URL(u || '').hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -106,7 +108,7 @@ const ShareTiles: React.FC<{ s: Share; dark?: boolean }> = ({ s, dark }) => {
     <div className="grid grid-cols-3 gap-2">
       {tile('wa', 'WhatsApp', <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>,
         '#25D366', '#fff', () => s.setOpen(false), false, s.waHref)}
-      {tile('link', 'Le lien', <Icon name="share" size={23} />, dark ? C.mango : C.ink, dark ? C.ink : '#fff', s.shareLink)}
+      {tile('link', 'Partager', <Icon name="share" size={23} />, dark ? C.mango : C.ink, dark ? C.ink : '#fff', s.shareLink)}
       {tile('pdf', 'En PDF', <Icon name="file" size={23} />, dark ? 'rgba(255,255,255,.12)' : C.soft, dark ? C.nightText : C.ink, s.sharePdf, s.busy)}
     </div>
   );
@@ -535,13 +537,13 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
             <button onClick={() => go({ k: 'read', id: first.id })} className="relative overflow-hidden text-left rounded-2xl p-5" style={{ background: c.bg, color: c.fg }}>
               {c.deco}
               <div className="relative flex items-center gap-2 pr-10 min-w-0">
-                {isPress(first) ? <><BrandTag a={first} /><span className="shrink-0 text-[10.5px] font-extrabold tracking-[.08em] uppercase" style={{ color: c.tag }}>{c.label}</span></>
-                  : <span className="text-[10.5px] font-extrabold tracking-[.08em] uppercase" style={{ color: c.tag }}>CKLabs</span>}
+                {isPress(first) ? <><BrandTag a={first} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>{c.label}</span></>
+                  : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>CKLabs</span>}
                 {fresh(first) && <span className="ml-auto"><NewPill dark={c.fg !== C.ink} /></span>}
               </div>
               <div className="relative text-[22px] font-extrabold leading-[1.22] mt-3">{frTypo(first.title)}</div>
               {first.excerpt && <p className="relative text-[14px] leading-relaxed mt-2.5 line-clamp-3" style={{ opacity: .85 }}>{frTypo(first.excerpt)}</p>}
-              <div className="relative text-[12px] mt-3.5" style={{ opacity: .7 }}>{meta(first)}</div>
+              <div className="relative text-[12px] mt-3.5" style={{ opacity: .7 }}>{cardMeta(first)}</div>
             </button>
           );
         })()}
@@ -552,13 +554,13 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
                 {/* Filet à la couleur de la rubrique, comme les cartes de l'accueil */}
                 <span aria-hidden="true" className="absolute left-0 top-4 bottom-4 w-[4px] rounded-r" style={{ background: (isPress(a) ? pressCover(a) : CK_COVER).bg }} />
                 <div className="flex items-center gap-2 min-w-0">
-                  {isPress(a) ? <><BrandTag a={a} /><span className="shrink-0 text-[10.5px] font-extrabold tracking-[.08em] uppercase" style={{ color: C.mute }}>{pressCover(a).label}</span></>
-                    : <span className="text-[10.5px] font-extrabold tracking-[.08em] uppercase" style={{ color: C.ochreText }}>CKLabs</span>}
+                  {isPress(a) ? <><BrandTag a={a} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.mute }}>{pressCover(a).label}</span></>
+                    : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.ochreText }}>CKLabs</span>}
                   {fresh(a) && <span className="ml-auto"><NewPill /></span>}
                 </div>
                 <div className="text-[17px] font-extrabold leading-[1.3] mt-1.5">{frTypo(a.title)}</div>
                 {a.excerpt && <p className="text-[14px] leading-snug mt-1.5 line-clamp-2" style={{ color: C.text2 }}>{frTypo(a.excerpt)}</p>}
-                <div className="text-[12px] mt-2" style={{ color: C.mute }}>{meta(a)}</div>
+                <div className="text-[12px] mt-2" style={{ color: C.mute }}>{cardMeta(a)}</div>
               </button>
             ))}
           </Card>

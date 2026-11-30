@@ -187,11 +187,11 @@ const Mot: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="grid grid-cols-2 gap-2">
             <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer"
               className="h-12 rounded-xl flex items-center justify-center gap-2 text-[14px] font-bold text-white" style={{ background: C.green }}>
-              <Icon name="chat" size={18} /> Partager
+              <Icon name="chat" size={18} /> WhatsApp
             </a>
             <button onClick={() => { navigator.clipboard?.writeText(share).then(() => setToast('Grille copiée')).catch(() => undefined); }}
               className="h-12 rounded-xl flex items-center justify-center gap-2 text-[14px] font-bold" style={{ background: C.card, color: C.ink }}>
-              <Icon name="copy" size={18} /> Copier
+              <Icon name="copy" size={18} /> Copier la grille
             </button>
           </div>
           <div className="rounded-2xl p-4" style={{ background: C.card }}>

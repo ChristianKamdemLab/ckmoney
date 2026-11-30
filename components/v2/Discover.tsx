@@ -51,7 +51,7 @@ export const InviteCard: React.FC = () => {
             <Icon name="chat" size={19} /> Inviter un ami
           </button>
           <button onClick={copy} aria-label="Copier le lien de l’appli" className="h-12 px-4 rounded-xl flex items-center justify-center gap-1.5 text-[14px] font-bold" style={{ background: 'rgba(14,21,51,.12)', color: C.ink }}>
-            <Icon name="copy" size={18} /> {copied ? 'Copié' : 'Lien'}
+            <Icon name="copy" size={18} /> {copied ? 'Lien copié' : 'Copier le lien'}
           </button>
         </div>
       </div>
