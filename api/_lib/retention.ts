@@ -1,12 +1,11 @@
 import { adminDb } from './admin.js';
-import { decryptageKeepFrom } from '../../utils/decryptage.js';
 
 // Le moins de stockage possible (choix de Christian, 24/11) : l'actualité ne vit que 7 jours dans
 // l'appli, les textes CKLabs de Christian (kind « own ») sont gardés sans limite.
 // - revue de presse (kind « press ») : effacée 7 jours après son arrivée dans l'appli. Sa ligne dans
 //   articleImports passe à « expired » pour que le PDF resté dans Drive ne soit jamais réimporté ;
 // - info du jour (daily/{date}) : 7 jours ;
-// - décryptage : le jour et la veille (texte ; l'audio est effacé par purgeDecryptage) ;
+// - décryptage audio (retiré le 03/12) : textes et audio effacés ;
 // - articleAudio : l'écoute des articles a été retirée le 24/11, tout est effacé.
 // Au plus MAX suppressions par passage, pour rester dans le temps de la fonction.
 
@@ -51,11 +50,15 @@ export const purgeOld = async (now = Date.now()) => {
     if (ref.id < old) { await ref.delete(); out.infos++; left--; }
   }
 
-  // Textes des décryptages plus anciens que la veille
-  const keep = decryptageKeepFrom(now);
+  // Décryptage audio (retiré le 03/12) : textes, puis l'audio et ses morceaux
   for (const ref of await adminDb.collection('decryptage').listDocuments()) {
     if (left <= 0) break;
-    if (ref.id < keep) { await ref.delete(); out.decryptages++; left--; }
+    await ref.delete(); out.decryptages++; left--;
+  }
+  for (const ref of await adminDb.collection('decryptageAudio').listDocuments()) {
+    if (left <= 0) break;
+    await deleteTree(ref, ['chunks', 'parts']);
+    out.decryptages++; left--;
   }
 
   // Audio des articles (fonction retirée)

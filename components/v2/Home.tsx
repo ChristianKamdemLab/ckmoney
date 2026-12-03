@@ -11,16 +11,14 @@ import { InviteCard, MotTile } from './Discover';
 import VendrediShow from './VendrediShow';
 import { listArticles } from '../../services/articleService';
 import { listInfo } from '../../services/infoService';
-import { listDecryptage, DecryptageDay, playDecryptage, decryptageTrackId } from '../../services/decryptageService';
 import { listFilms } from '../../services/filmService';
 import { listPlaces } from '../../services/vendrediService';
 import { Place } from '../../utils/vendredi';
 import { listEvents } from '../../services/eventService';
-import { usePlayer } from '../../services/player';
 import { getUserNotifications, markNotificationAsRead } from '../../services/notificationService';
 import { AppEvent, sortUpcoming, isLive, dayBlock } from '../../utils/events';
 import { Film, trailerImage, KIND_LABEL as FILM_KIND } from '../../utils/films';
-import { InfoDay, InfoScope } from '../../utils/infoDuJour';
+import { InfoDay, InfoScope, SCOPE_LABEL } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
 import type { Zone as RZone } from '../../utils/rubrique';
 import { dayNumber, puzzleFor, isOver, isWon, MAX_TRIES } from '../../games/mot';
@@ -35,12 +33,13 @@ export interface Nav {
   onTab: (t: MainTab) => void;
   onActivity: () => void;
   onArticles: (id?: string) => void;
-  onInfo: (scope?: InfoScope | 'decryptage') => void;
+  onInfo: (scope?: InfoScope) => void;
   onEvents: (id?: string) => void;
   onMot: () => void; onJambo: () => void; onBac: () => void; onWiseman: () => void;
   onRadio: () => void; onVendredi: () => void; onAdresses: () => void; onFilms: () => void;
 }
 
+const SCOPE_DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.mango, monde: C.coral };
 const parisDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
 const yesterday = () => parisDay(new Date(Date.now() - 86_400_000));
 
@@ -168,21 +167,18 @@ const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places,
 
 export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav }> = ({ user, profile, loans, isLender, nav }) => {
   const unread = useUnread(user.id);
-  const [decs, decReady] = useCached(listDecryptage, [] as DecryptageDay[], 'decs', l => l.slice(0, 2).map(d => ({ ...d, lines: [] })));
   const [info, infoReady] = useCached(listInfo, [] as InfoDay[], 'info', l => l.slice(0, 1));
   const [articles] = useCached(() => listArticles(user.id, false), [] as Article[], 'articles', slimArticles);
   const [films] = useCached(() => listFilms().then(r => r.films), [] as Film[], 'films', l => l.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 10));
-  const ps = usePlayer();
 
-  const dec = decs.find(d => d.date >= yesterday()) || null;
-  const day = info[0];
+  // L'actu en 3 points (03/12) : celle du jour, ou d'hier tant que celle du jour n'est pas là
+  const day = info[0] && info[0].date >= yesterday() ? info[0] : undefined;
   // Les articles (27/11) : tous les textes CKLabs (ils restent) et la revue de presse récente, du plus récent au plus ancien
   const own = [...articles.filter(a => a.status === 'published' && a.kind !== 'press'), ...articles.filter(a => a.status === 'published' && a.kind === 'press').slice(0, 8)]
     .sort((a, b) => (b.publishedAt || b.updatedAt || '').localeCompare(a.publishedAt || a.updatedAt || ''));
   const recos = films.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 10);
   const alert = loanAlert(loans, user.id, isLender);
   const name = firstName(profile?.fullName || user.name);
-  const decPlaying = !!dec && ps.track?.id === decryptageTrackId(dec.date) && (ps.playing || ps.loading);
 
   return (
     <Screen bottomPad>
@@ -207,28 +203,27 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
           </button>
         )}
 
-        {dec ? (
-          // Carte compacte (26/11, retour de Christian : l'ancienne prenait tout l'écran) : deux lignes de titre, lecture à droite
-          <div className="relative overflow-hidden rounded-[20px] pl-4 pr-3 py-3.5 flex items-center gap-3" style={{ background: C.night, color: C.nightText }}>
+        {day?.items.length ? (
+          // « L'actu en 3 points » (03/12, remplace la carte du décryptage) : un titre par sujet, toute la carte ouvre l'essentiel du jour
+          <div className="relative overflow-hidden rounded-[20px] px-4 pt-3.5 pb-3" style={{ background: C.night, color: C.nightText }}>
             <span aria-hidden="true" className="absolute rounded-full" style={{ width: 96, height: 96, background: C.mango, top: -58, right: -34 }} />
-            <button onClick={() => nav.onInfo('decryptage')} className="relative z-[1] flex-1 min-w-0 text-left">
-              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>{dec.date === parisDay() ? 'Le décryptage du jour' : "Le décryptage d'hier"} · {dec.minutes} min</span></span>
-              <span className="block mt-1 text-[15.5px] leading-[1.3] font-extrabold line-clamp-2">{frTypo(dec.title)}</span>
-            </button>
-            <button onClick={() => playDecryptage(dec, () => nav.onInfo('decryptage'))} aria-label={decPlaying && ps.playing ? 'Pause' : 'Écouter le décryptage'}
-              className="relative z-[1] w-[52px] h-[52px] rounded-full shrink-0 flex items-center justify-center" style={{ background: C.mango, color: C.ink, boxShadow: `0 0 0 4px ${C.night}` }}>
-              {decPlaying && ps.loading ? <span className="w-5 h-5 rounded-full border-2 animate-spin" style={{ borderColor: 'rgba(14,21,51,.25)', borderTopColor: C.ink }} />
-                : decPlaying && ps.playing ? <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.5" height="14" rx="1.2" fill="currentColor" /><rect x="11.5" y="3" width="4.5" height="14" rx="1.2" fill="currentColor" /></svg>
-                : <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.2v13.6L16.5 10z" fill="currentColor" /></svg>}
+            <div className="relative z-[1] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>L’actu en 3 points{day.date === parisDay() ? '' : ' · hier'}</span></div>
+            <div className="relative z-[1] mt-1.5 flex flex-col">
+              {day.items.map((it, i) => (
+                <button key={it.scope} onClick={() => nav.onInfo(it.scope)} className="text-left py-2 flex items-start gap-2.5" style={{ borderTop: i ? '1px solid rgba(255,255,255,.12)' : undefined }}>
+                  <span className="mt-[3px] shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center text-[11.5px] font-extrabold" style={{ background: SCOPE_DOT[it.scope], color: C.ink }}>{i + 1}</span>
+                  <span className="min-w-0 flex flex-col">
+                    <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'rgba(255,255,255,.6)' }}>{SCOPE_LABEL[it.scope]}</span>
+                    <span className="text-[15px] leading-[1.3] font-extrabold line-clamp-2">{frTypo(it.title)}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-10 rounded-xl text-[14px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
+              Lire l’essentiel du jour <Icon name="chevron" size={16} />
             </button>
           </div>
-        ) : day?.items[0] ? (
-          <button onClick={() => nav.onInfo(day.items[0].scope)} className="relative overflow-hidden w-full text-left rounded-[20px] px-4 py-3.5" style={{ background: C.night, color: C.nightText }}>
-            <span aria-hidden="true" className="absolute rounded-full" style={{ width: 96, height: 96, background: C.mango, top: -58, right: -34 }} />
-            <span className="relative z-[1] text-[11px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>L'info du jour</span>
-            <span className="relative z-[1] block mt-1 mr-8 text-[15.5px] leading-[1.3] font-extrabold line-clamp-2">{frTypo(day.items[0].title)}</span>
-          </button>
-        ) : !(decReady && infoReady) ? <div className="h-[82px] rounded-[20px] animate-pulse" style={{ background: C.soft }} /> : null}
+        ) : !infoReady ? <div className="h-[230px] rounded-[20px] animate-pulse" style={{ background: C.soft }} /> : null}
 
         <div className="grid grid-cols-2 gap-2.5 mt-3">
           <button onClick={nav.onMot} className="rounded-2xl px-3 py-3 flex items-center gap-2.5 text-left" style={{ background: C.card }}>
@@ -237,12 +232,12 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
           </button>
           <button onClick={() => nav.onInfo()} className="rounded-2xl px-3 py-3 flex items-center gap-2.5 text-left" style={{ background: C.card }}>
             <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.greenSoft, color: C.green }}><Icon name="news" size={17} /></span>
-            <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>L'info du jour</span><span className="block text-[14px] font-extrabold leading-[1.3]">{day ? `${day.items.length} sujet${day.items.length > 1 ? 's' : ''}` : 'Bientôt'}</span></span>
+            <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>L’essentiel</span><span className="block text-[14px] font-extrabold leading-[1.3]">{day ? `${day.items.length} sujet${day.items.length > 1 ? 's' : ''}` : 'Demain matin'}</span></span>
           </button>
         </div>
       </div>
 
-      <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et le décryptage du jour." : "Le décryptage du jour, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
+      <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." : "L’actu en 3 points, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
 
       {own.length > 0 && (
         <>
@@ -301,30 +296,26 @@ type Zone = RZone | 'cklabs';
 const ZONES: [Zone | 'tout', string][] = [['tout', 'Tout'], ['cameroun', 'Cameroun'], ['afrique', 'Afrique'], ['monde', 'Monde'], ['eco', 'Éco'], ['cklabs', 'CKLabs']];
 const zonesOf = (text: string, source = ''): Zone[] => guessZones(text, source);
 
-interface FeedItem { key: string; at: string; kind: 'Décryptage' | 'Info du jour' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; dec?: DecryptageDay; press?: Article }
+interface FeedItem { key: string; at: string; kind: 'L’essentiel' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; press?: Article }
 const KIND_STYLE: Record<FeedItem['kind'], React.CSSProperties> = {
-  'Décryptage': { background: C.night, color: C.mango },
-  'Info du jour': { background: C.greenSoft, color: C.green },
+  'L’essentiel': { background: C.night, color: C.mango },
   'Revue de presse': { background: C.soft, color: C.text2 },
   'CKLabs': { background: C.ochreSoft, color: C.ochreText },
 };
 
 export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
-  const decs = useLoad(listDecryptage, [] as DecryptageDay[]);
   const info = useLoad(listInfo, [] as InfoDay[]);
   const articles = useLoad(() => listArticles(user.id, false), [] as Article[]);
   const [zone, setZone] = useState<Zone | 'tout'>(() => { try { return (sessionStorage.getItem('ck_actu_zone') as Zone) || 'tout'; } catch { return 'tout'; } });
   const [essentiel, setEssentiel] = useState(() => { try { return localStorage.getItem('ck_actu_essentiel') === '1'; } catch { return false; } });
   useEffect(() => { try { sessionStorage.setItem('ck_actu_zone', zone); } catch { /* rien */ } }, [zone]);
   useEffect(() => { try { localStorage.setItem('ck_actu_essentiel', essentiel ? '1' : '0'); } catch { /* rien */ } }, [essentiel]);
-  const ps = usePlayer();
 
   const feed = useMemo(() => {
     const out: FeedItem[] = [];
     const recent = new Date(Date.now() - 36 * 3600_000).toISOString();
-    for (const d of decs) out.push({ key: `d-${d.date}`, at: `${d.date}T08:15`, kind: 'Décryptage', source: `${d.minutes} min`, title: d.title, zones: ['cameroun', 'afrique', 'monde'], top: true, open: () => nav.onInfo('decryptage'), dec: d });
     for (const day of info) for (const it of day.items) {
-      out.push({ key: `i-${day.date}-${it.scope}`, at: `${day.date}T07:45`, kind: 'Info du jour', source: `${it.sources.length} sources`, title: it.title, zones: it.zones?.length ? it.zones : it.scope === 'monde' ? zonesOf(it.title + ' ' + it.summary).filter(z => z !== 'afrique' && z !== 'cameroun').concat('monde') : zonesOf(`${it.title} ${it.summary} afrique`), top: true, open: () => nav.onInfo(it.scope) });
+      out.push({ key: `i-${day.date}-${it.scope}`, at: `${day.date}T07:45`, kind: 'L’essentiel', source: SCOPE_LABEL[it.scope], title: it.title, zones: it.zones?.length ? it.zones : it.scope === 'monde' ? zonesOf(it.title + ' ' + it.summary).filter(z => z !== 'afrique' && z !== 'cameroun').concat('monde') : it.scope === 'cameroun' ? ['cameroun', 'afrique'] : zonesOf(`${it.title} ${it.summary} afrique`), top: true, open: () => nav.onInfo(it.scope) });
     }
     for (const a of articles) {
       if (a.status !== 'published') continue;
@@ -333,7 +324,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
       else out.push({ key: a.id, at, kind: 'CKLabs', source: 'Christian', title: a.title, zones: ['cklabs', ...zonesOf(`${a.title} ${a.excerpt}`).filter(z => z === 'eco')], top: true, open: () => nav.onArticles(a.id) });
     }
     return out.sort((a, b) => b.at.localeCompare(a.at));
-  }, [decs, info, articles]);
+  }, [info, articles]);
   const shown = feed.filter(i => (zone === 'tout' || i.zones.includes(zone)) && (!essentiel || i.top)).slice(0, 60);
 
   return (
@@ -355,7 +346,6 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
       </div>
       <div className="px-5 pt-4 flex flex-col gap-2.5">
         {shown.map(it => {
-          const mine = !!it.dec && ps.track?.id === decryptageTrackId(it.dec.date);
           return (
             <div key={it.key} className="rounded-[18px] px-4 pt-3.5 pb-4" style={{ background: C.card }}>
               <button onClick={it.open} className="w-full text-left">
@@ -370,15 +360,6 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
                 </span>
                 <span className="block mt-2 text-[16.5px] leading-[1.35] font-extrabold">{frTypo(it.title)}</span>
               </button>
-              {it.dec && (
-                <button onClick={() => playDecryptage(it.dec!, () => nav.onInfo('decryptage'))} className="mt-2.5 flex items-center gap-2 text-[13px] font-bold">
-                  <span className="w-[30px] h-[30px] rounded-full flex items-center justify-center" style={{ background: C.mango, color: C.ink }}>
-                    {mine && ps.playing ? <svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.5" height="14" rx="1.2" fill="currentColor" /><rect x="11.5" y="3" width="4.5" height="14" rx="1.2" fill="currentColor" /></svg>
-                      : <svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.2v13.6L16.5 10z" fill="currentColor" /></svg>}
-                  </span>
-                  {mine && ps.playing ? 'Pause' : `Écouter · ${it.dec.minutes} min`}
-                </button>
-              )}
             </div>
           );
         })}

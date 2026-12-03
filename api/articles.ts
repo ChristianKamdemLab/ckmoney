@@ -3,10 +3,9 @@ import { notifyNewArticle } from './_lib/articleSync.js';
 import { excerptOf, readMinutes } from '../utils/articleText.js';
 import { articlePage, isShareable } from './_lib/articlePage.js';
 import { veille } from './_lib/veille.js';
-import { decryptagePage } from './_lib/decryptagePage.js';
+import { infoPage } from './_lib/infoPage.js';
 import { FieldPath } from 'firebase-admin/firestore';
 import { SHORT_LEN } from '../utils/articleText.js';
-import { listDecryptage, loadDecryptageAudio, jingle } from './_lib/decryptage.js';
 
 // POST /api/articles — l'auteur (compte prêteur autorisé, e-mail vérifié) écrit ses articles.
 //   { action: 'save', article: { id?, title, body, status, publishedAt? } }
@@ -15,8 +14,6 @@ import { listDecryptage, loadDecryptageAudio, jingle } from './_lib/decryptage.j
 //       fiche « revue de presse » d'un autre média : une accroche et « L'essentiel » écrits avec nos mots,
 //       la source en bas ; jamais le texte de l'article
 //   { action: 'delete', id }
-//   { action: 'decryptage' }  tout compte connecté : les décryptages prêts des 7 derniers jours (brouillon : Christian)
-//   { action: 'decryptage.audio', date }  l'audio (audio/mpeg)
 //   { action: 'daily' }       tout compte connecté (pas invité) : « L'info du jour » des 7 derniers jours
 // La lecture se fait directement dans Firestore : réservée aux comptes connectés (voir firestore.rules).
 // Les textes ne sont jamais dans le dépôt GitHub, qui est public.
@@ -48,25 +45,6 @@ const cleanPress = (a: any) => {
 
 const originOf = (req: any) => `https://${String(req.headers['x-forwarded-host'] || req.headers.host || 'ck-money.vercel.app').split(',')[0].trim()}`;
 
-/** Un MP3 avec les requêtes partielles (Range) : Safari sur iPhone n'en lit pas sans. */
-const sendAudio = (req: any, res: any, mp3: Buffer) => {
-  res.setHeader('Content-Type', 'audio/mpeg');
-  res.setHeader('Accept-Ranges', 'bytes');
-  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=600');
-  const m = String(req.headers.range || '').match(/^bytes=(\d*)-(\d*)$/);
-  if (m && (m[1] || m[2])) {
-    let start = m[1] ? Number(m[1]) : mp3.length - Number(m[2]);
-    let end = m[1] && m[2] ? Number(m[2]) : mp3.length - 1;
-    start = Math.max(0, start); end = Math.min(mp3.length - 1, end);
-    if (start > end) { res.setHeader('Content-Range', `bytes */${mp3.length}`); return res.status(416).send(''); }
-    res.setHeader('Content-Range', `bytes ${start}-${end}/${mp3.length}`);
-    res.setHeader('Content-Length', String(end - start + 1));
-    return res.status(206).send(mp3.subarray(start, end + 1));
-  }
-  res.setHeader('Content-Length', String(mp3.length));
-  return res.status(200).send(mp3);
-};
-
 export default async function handler(req: any, res: any) {
   // GET ?page=ID : la page publique /a/ID d'un article CKLabs (voir vercel.json et _lib/articlePage.ts)
   if ((req.method === 'GET' || req.method === 'HEAD') && req.query?.page !== undefined) {
@@ -83,19 +61,14 @@ export default async function handler(req: any, res: any) {
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
     return res.status(ok ? 200 : 404).send(articlePage(originOf(req), id, ok ? d : null));
   }
-  // GET ?ecoute=AAAA-MM-JJ : la page publique /d/DATE d'un décryptage partagé ; &audio=jingle|voix : l'audio
-  if ((req.method === 'GET' || req.method === 'HEAD') && req.query?.ecoute !== undefined) {
-    const date = String(req.query.ecoute).slice(0, 10);
-    const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? (await listDecryptage(false)).find((x: any) => x.date === date && !x.draft) : undefined;
-    const part = String(req.query.audio || '');
-    if (part === 'jingle' || part === 'voix') {
-      const mp3 = d ? (part === 'jingle' ? await jingle() : await loadDecryptageAudio(date)) : null;
-      if (!mp3) return res.status(404).send('');
-      return sendAudio(req, res, mp3);
-    }
+  // GET ?essentiel=AAAA-MM-JJ : la page publique /i/DATE de « L'essentiel du jour » (et l'ancien lien /d/DATE)
+  if ((req.method === 'GET' || req.method === 'HEAD') && req.query?.essentiel !== undefined) {
+    const date = String(req.query.essentiel).slice(0, 10);
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? (await adminDb.collection('daily').doc(date).get()).data() : undefined;
+    const items = Array.isArray(d?.items) && d!.items.length ? d!.items : null;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
-    return res.status(d ? 200 : 404).send(decryptagePage(originOf(req), date, d ? { date, title: d.title, minutes: d.minutes, subjects: d.subjects || [] } : null));
+    return res.status(items ? 200 : 404).send(infoPage(originOf(req), date, items));
   }
   // GET ?veille=1 : titres des médias reconnus des 36 dernières heures, pour les agents (voir _lib/veille.ts)
   if (req.method === 'GET' && req.query?.veille !== undefined) {
@@ -119,19 +92,6 @@ export default async function handler(req: any, res: any) {
   catch { return res.status(401).json({ error: 'unauthorized' }); }
   // Écouter une fiche : ouvert à tous les comptes CKMoney (pas aux invités anonymes des jeux)
   const raw = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
-  if (raw.action === 'decryptage' || raw.action === 'decryptage.audio') {
-    if (caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).json({ error: 'forbidden' });
-    const admin = isAdmin(caller.email, caller.email_verified === true);
-    const days = await listDecryptage(admin);
-    if (raw.action === 'decryptage') { res.setHeader('Cache-Control', 'private, max-age=120'); return res.status(200).json({ days }); }
-    const date = String(raw.date || '');
-    if (!days.some((d: any) => d.date === date)) return res.status(404).json({ error: 'not_found' });
-    const mp3 = raw.part === 'jingle' ? await jingle() : await loadDecryptageAudio(date);
-    if (!mp3) return res.status(404).json({ error: 'no_audio' });
-    res.setHeader('Content-Type', 'audio/mpeg');
-    res.setHeader('Cache-Control', 'private, max-age=86400');
-    return res.status(200).send(mp3);
-  }
   if (raw.action === 'daily') {
     if (caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).json({ error: 'forbidden' });
     const snap = await adminDb.collection('daily').orderBy('date', 'desc').limit(7).get();

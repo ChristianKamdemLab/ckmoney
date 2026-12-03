@@ -18,7 +18,6 @@ export default defineConfig({
     { find: /^.*services\/filmService$/, replacement: path.resolve(root, 'dev/vitrine/mockFilms.ts') },
     { find: /^.*services\/vendrediService$/, replacement: path.resolve(root, 'dev/vitrine/mockVendredi.ts') },
     { find: /^.*services\/infoService$/, replacement: path.resolve(root, 'dev/vitrine/mockInfo.ts') },
-    { find: /^.*services\/decryptageService$/, replacement: path.resolve(root, 'dev/vitrine/mockDecryptage.ts') },
     { find: /^.*services\/pronoService$/, replacement: path.resolve(root, 'dev/vitrine/mockPronos.ts') },
     { find: /^.*services\/radioService$/, replacement: path.resolve(root, 'dev/vitrine/mockRadio.ts') },
     { find: /^.*services\/push$/, replacement: path.resolve(root, 'dev/vitrine/mockPush.ts') },

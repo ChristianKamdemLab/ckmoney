@@ -34,7 +34,16 @@ describe("L'info du jour", () => {
     expect(items[0].sources.map(s => s.name)).toEqual(['Média A', 'Média B']);
     expect(items[0].summary.split('\n\n')).toHaveLength(2);
     const both = parseInfo(DOC.replace('Source : Média C | https://exemple-c.test/x', 'Source : Média C | https://exemple-c.test/x\nSource : Média D | https://exemple-d.test/y'));
-    expect(both.map(i => i.scope)).toEqual(['monde', 'afrique']);
+    expect(both.map(i => i.scope)).toEqual(['afrique', 'monde']);
+  });
+
+  it('lit le format « L’actu en 3 points » : Cameroun, Afrique, Monde, En bref et À retenir, dans cet ordre', () => {
+    const src = 'Source : Média A | https://a.test/1\nSource : Média B | https://b.test/2';
+    const doc = ['Monde', 'Afrique', 'Cameroun'].map(s => `## ${s}\nTitre : Sujet ${s}\nEn bref : Une phrase ${s}.\n**À retenir :** Ce qu'il faut garder ${s}.\n${src}\n${LONG}`).join('\n\n');
+    const items = parseInfo(doc);
+    expect(items.map(i => i.scope)).toEqual(['cameroun', 'afrique', 'monde']);
+    expect(items[0]).toMatchObject({ title: 'Sujet Cameroun', brief: 'Une phrase Cameroun.', keep: "Ce qu'il faut garder Cameroun." });
+    expect(items[0].summary).toBe(LONG);
   });
 
   it('refuse les liens non https, le HTML et les résumés vides', () => {
@@ -47,8 +56,10 @@ describe("L'info du jour", () => {
 
 const store: Record<string, any> = {};
 vi.mock('../api/_lib/admin.js', () => ({
-  adminDb: { collection: () => ({ doc: (id: string) => ({ get: async () => ({ data: () => store[id] }), set: async (v: any) => { store[id] = v; } }) }) },
+  adminDb: { collection: () => ({ doc: (id: string) => ({ get: async () => ({ data: () => store[id] }), set: async (v: any, o?: any) => { store[id] = o?.merge ? { ...store[id], ...v } : v; } }) }) },
 }));
+const pushAll = vi.fn(async (_m: any) => 2);
+vi.mock('../api/_lib/articleSync.js', () => ({ pushAll: (m: any) => pushAll(m) }));
 
 describe('Publication depuis Drive', () => {
   it('publie quand le document change, pas sinon', async () => {
@@ -60,5 +71,18 @@ describe('Publication depuis Drive', () => {
     expect(await syncInfo([f], dl)).toEqual({});
     expect(dl).toHaveBeenCalledTimes(1);
     expect(await syncInfo([{ ...f, modifiedTime: '2026-11-21T08:00:00Z' }], dl)).toEqual({ '2026-11-21': 1 });
+    expect(pushAll).not.toHaveBeenCalled(); // pas le document du jour : aucune notification
+  });
+
+  it('prévient tout le monde une seule fois quand l’essentiel du jour arrive', async () => {
+    const { syncInfo } = await import('../api/_lib/infoSync');
+    const f = { id: '3', name: 'Info du jour · 2026-12-04', mimeType: 'application/vnd.google-apps.document', modifiedTime: '2026-12-04T06:40:00Z' };
+    const dl = vi.fn(async () => ({ text: DOC }));
+    expect(await syncInfo([f], dl, '2026-12-04')).toEqual({ '2026-12-04': 1, '2026-12-04 notifiés': 2 });
+    expect(pushAll).toHaveBeenCalledWith(expect.objectContaining({ title: 'L’actu en 3 points est là', url: '/?info' }));
+    // Le document est corrigé dans la matinée : republié, sans nouvelle notification
+    expect(await syncInfo([{ ...f, modifiedTime: '2026-12-04T07:10:00Z' }], dl, '2026-12-04')).toEqual({ '2026-12-04': 1 });
+    expect(pushAll).toHaveBeenCalledTimes(1);
+    expect(store['2026-12-04'].notifiedAt).toBeTruthy();
   });
 });
