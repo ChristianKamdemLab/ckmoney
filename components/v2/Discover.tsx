@@ -27,7 +27,7 @@ export const MotTile: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   );
 };
 
-const INVITE_TEXT = "Rejoins-moi sur CKMoney : l'info du jour, le mot du jour, les films et séries, les sorties, Radio CK et des jeux entre amis. C'est gratuit.";
+const INVITE_TEXT = "Rejoins-moi sur CKMoney : l'actu en 3 points chaque matin, le mot du jour, les films et séries, les sorties, Radio CK et des jeux entre amis. C'est gratuit.";
 const INVITE_URL = 'https://ck-money.vercel.app';
 
 /** « Inviter un ami » : partage l'appli elle-même (pas un lien de demande de prêt). */
@@ -45,7 +45,7 @@ export const InviteCard: React.FC = () => {
     <div className="px-5 pt-7">
       <div className="rounded-[10px] p-4" style={{ background: C.teal, color: C.ink }}>
         <div className="display text-[17px] leading-tight">Fais découvrir CKMoney</div>
-        <p className="text-[14px] leading-snug mt-1.5 font-semibold" style={{ color: 'rgba(14,21,51,.8)' }}>Invite un ami à rejoindre l’appli : l’info du jour, le mot du jour, les films, les sorties… Rien à voir avec un prêt.</p>
+        <p className="text-[14px] leading-snug mt-1.5 font-semibold" style={{ color: 'rgba(14,21,51,.8)' }}>Invite un ami à rejoindre l’appli : l’actu en 3 points, le mot du jour, les films, les sorties… Rien à voir avec un prêt.</p>
         <div className="grid grid-cols-[1fr_auto] gap-2 mt-3.5">
           <button onClick={share} className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-extrabold" style={{ background: C.ink, color: '#fff' }}>
             <Icon name="chat" size={19} /> Inviter un ami

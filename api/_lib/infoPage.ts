@@ -1,9 +1,9 @@
 import { escapeHtml } from '../../utils/events.js';
 import { frTypo } from '../../utils/articleText.js';
 import { OPEN_APP_HINT } from './openAppHint.js';
-import { InfoItem, SCOPE_LABEL } from '../../utils/infoDuJour.js';
+import { InfoItem, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour.js';
 
-// Page publique de « L'essentiel du jour » (/i/AAAA-MM-JJ, 03/12) : ce qu'on partage par lien. Les trois
+// Page publique de « L'actu en 3 points » (/i/AAAA-MM-JJ, 03/12) : ce qu'on partage par lien. Les trois
 // sujets (Cameroun, Afrique, Monde), écrits avec nos mots, et leurs sources. Aperçu WhatsApp : « L'actu en
 // 3 points » et les trois titres. Remplace la page /d/ du décryptage audio (redirigée ici).
 
@@ -15,8 +15,9 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
   const e = escapeHtml;
   const ok = !!items && items.length > 0;
   const when = /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateFr(date) : '';
-  const title = ok ? `L’actu en 3 points · ${when}` : 'L’essentiel du jour';
-  const desc = ok ? items!.map(i => `${SCOPE_LABEL[i.scope]} : ${frTypo(i.title)}`).join(' · ') : "Cet essentiel n'est plus en ligne.";
+  const name = infoTitle(ok ? items!.length : 3);
+  const title = ok ? `${name} · ${when}` : name;
+  const desc = ok ? items!.map(i => `${SCOPE_LABEL[i.scope]} : ${frTypo(i.title)}`).join(' · ') : "Cette actu n'est plus en ligne.";
   const topic = (it: InfoItem, n: number) => {
     const paras = it.summary.split(/\n+/).map(x => x.trim()).filter(Boolean).map(t => `<p>${e(frTypo(t))}</p>`).join('');
     const keep = it.keep || it.why;
@@ -26,7 +27,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
     ${it.brief ? `<p class="brief">${e(frTypo(it.brief))}</p>` : ''}
     ${paras}
     ${keep ? `<div class="keep"><b>À retenir</b><span>${e(frTypo(keep.charAt(0).toUpperCase() + keep.slice(1)))}</span></div>` : ''}
-    ${it.sources.length ? `<div class="src">Sources : ${it.sources.map(s => /^https:\/\//.test(s.url) ? `<a href="${e(s.url)}" rel="noopener noreferrer">${e(s.name)}</a>` : e(s.name)).join(' · ')}</div>` : ''}
+    ${it.sources.length ? `<div class="src"><b>Sources</b><div>${it.sources.map(s => /^https:\/\//.test(s.url) ? `<a href="${e(s.url)}" rel="noopener noreferrer">${e(s.name)} →</a>` : `<span>${e(s.name)}</span>`).join('')}</div></div>` : ''}
   </section>`;
   };
   return `<!doctype html>
@@ -70,10 +71,12 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
   .topic p { font-family:'Newsreader', Georgia, serif; font-size:17px; line-height:1.65; color:var(--text); margin:12px 0 0; }
   .topic p.brief { font-family:inherit; color:var(--ink); }
   .keep { background:var(--cream); border-radius:12px; padding:12px 14px; margin-top:16px; }
-  .keep b { display:block; color:var(--ochreText); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; }
+  .keep b { display:block; color:var(--ochreText); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
   .keep span { display:block; font-size:15px; line-height:1.45; margin-top:4px; font-weight:600; }
-  .src { color:var(--mute); font-size:13px; margin-top:14px; line-height:1.6; }
-  .src a { color:var(--ink); font-weight:700; }
+  .src { margin-top:16px; }
+  .src b { display:block; color:var(--mute); font-size:12.5px; font-weight:700; }
+  .src div { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .src a, .src span { display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border-radius:999px; background:#EEECE6; color:var(--ink); font-size:13.5px; font-weight:700; text-decoration:none; }
   .cta { background:var(--ink); color:#fff; border-radius:18px; padding:22px 20px; margin:22px 0 max(env(safe-area-inset-bottom),28px); }
   .cta h3 { margin:0; font-size:18px; line-height:1.3; font-weight:800; }
   .cta p { margin:8px 0 18px; color:rgba(255,255,255,.75); font-size:14.5px; line-height:1.55; }
@@ -85,7 +88,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
 <body>
 <div class="wrap">
   <div class="brand"><b>CK<i>·</i>MONEY</b><a id="open-app" href="/?info">Ouvrir l'appli</a></div>
-  <div class="head"><div class="k">L’actu en 3 points</div><h1>L’essentiel du jour</h1>${when ? `<div class="d">${e(when)}</div>` : ''}</div>
+  <div class="head"><div class="k">CKMoney · chaque matin</div><h1>${e(name)}</h1>${when ? `<div class="d">${e(when)}</div>` : ''}</div>
   ${ok ? items!.map((it, i) => topic(it, i + 1)).join('') : `<p class="empty">${e(desc)}</p>`}
   <div class="cta">
     <h3>Chaque matin, l’actu en 3 points sur CKMoney</h3>
@@ -94,7 +97,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
     <div class="note">Gratuit · connexion avec Google ou un e-mail</div>
   </div>
 </div>
-${OPEN_APP_HINT('l’essentiel du jour t’attend dans l’appli')}
+${OPEN_APP_HINT('l’actu en 3 points t’attend dans l’appli')}
 </body>
 </html>`;
 };

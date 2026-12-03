@@ -109,7 +109,7 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
   ${press ? `<div class="src">Source : ${e(String(d.source || ''))}${date ? `, ${e(date)}` : ''}. Synthèse rédigée pour CKMoney ; l’article complet est sur le site du journal.${/^https:\/\//.test(String(d.sourceUrl || '')) ? ` <a href="${e(String(d.sourceUrl))}" rel="noopener noreferrer">Lire sur ${e(host || 'le site du journal')}</a>` : ''}</div>` : ok ? '<div class="end"><i></i></div>' : ''}
   <div class="cta">
     <h3>${ok ? 'D’autres articles t’attendent sur CKMoney' : 'Découvre CKMoney'}</h3>
-    <p>${press ? 'Chaque jour, la revue de presse, l’info du jour et son décryptage, les articles CKLabs' : 'Les articles CKLabs, la revue de presse'}, le mot du jour, Radio CK et les sorties entre amis.</p>
+    <p>${press ? 'Chaque jour, la revue de presse, l’actu en 3 points, les articles CKLabs' : 'Les articles CKLabs, la revue de presse'}, le mot du jour, Radio CK et les sorties entre amis.</p>
     <a class="btn" href="/">Rejoindre CKMoney</a>
     <div class="note">Gratuit · connexion avec Google ou un e-mail</div>
   </div>

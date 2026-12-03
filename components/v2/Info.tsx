@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Screen, Card, Note, Skeleton, Icon, Toast, C, dateFr, NightHeader } from './ui';
 import { listInfo } from '../../services/infoService';
-import { InfoDay, InfoItem, InfoScope, SCOPE_LABEL } from '../../utils/infoDuJour';
+import { InfoDay, InfoItem, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
 
-// « L'essentiel du jour » (03/12, remplace l'info du jour et le décryptage audio) : les trois sujets du
+// « L'actu en 3 points » (03/12, remplace l'info du jour et le décryptage audio) : les trois sujets du
 // matin (Cameroun, Afrique, Monde) empilés, chacun avec son filet de couleur, « En bref », le texte,
 // « À retenir » et ses sources. Un partage par jour (lien public /i/AAAA-MM-JJ, avec aperçu WhatsApp).
 
@@ -51,7 +51,7 @@ const Topic: React.FC<{ it: InfoItem; n: number }> = ({ it, n }) => {
 
 const Share: React.FC<{ day: InfoDay; onCopied: () => void }> = ({ day, onCopied }) => {
   const link = `${ORIGIN}/i/${day.date}`;
-  const text = `L’actu en 3 points · ${dayName(day.date)}\n\n${day.items.map(i => `• ${SCOPE_LABEL[i.scope]} : ${i.title}`).join('\n')}\n\n${link}`;
+  const text = `${infoTitle(day.items.length)} · ${dayName(day.date)}\n\n${day.items.map(i => `• ${SCOPE_LABEL[i.scope]} : ${i.title}`).join('\n')}\n\n${link}`;
   return (
     <div className="grid grid-cols-2 gap-2">
       <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
@@ -86,12 +86,12 @@ const InfoScreen: React.FC<{ onBack: () => void; initialScope?: InfoScope; initi
 
   return (
     <Screen>
-      <NightHeader onBack={onBack} title="L’essentiel du jour" accent={C.coral}
+      <NightHeader onBack={onBack} title={infoTitle(day ? day.items.length : 3)} accent={C.coral}
         desc={day ? `${cap(dayName(day.date))} · Cameroun, Afrique, Monde` : 'Cameroun, Afrique, Monde'} />
       <div className="px-5 flex flex-col gap-4 pb-[max(env(safe-area-inset-bottom),28px)]">
         {!days && <><Skeleton h={300} /><Skeleton h={300} /></>}
-        {failed && <Note tone="warn">L’essentiel du jour n’a pas pu être chargé. Vérifie ta connexion.</Note>}
-        {days && !failed && !days.length && <Card className="px-5 py-8 text-center"><div className="text-[15px] font-semibold">Premier essentiel demain matin</div></Card>}
+        {failed && <Note tone="warn">L’actu du jour n’a pas pu être chargée. Vérifie ta connexion.</Note>}
+        {days && !failed && !days.length && <Card className="px-5 py-8 text-center"><div className="text-[15px] font-semibold">L’actu en 3 points arrive demain matin</div></Card>}
         {day && day.items.map((it, i) => <Topic key={day.date + it.scope} it={it} n={i + 1} />)}
         {day && day.items.length > 0 && <Share day={day} onCopied={() => setToast('Lien copié')} />}
         {older.length > 0 && (
