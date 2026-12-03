@@ -21,8 +21,12 @@
       "destination": "/api/radio?page=:id"
     },
     {
+      "source": "/i/:date",
+      "destination": "/api/articles?essentiel=:date"
+    },
+    {
       "source": "/d/:date",
-      "destination": "/api/articles?ecoute=:date"
+      "destination": "/api/articles?essentiel=:date"
     },
     {
       "source": "/e/:id",

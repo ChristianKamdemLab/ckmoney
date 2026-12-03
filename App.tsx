@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState, ErrorInfo, ReactNode, 
 import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './services/firebase';
 import { Loan, Profile, User, Invite, isProfileComplete } from './types';
+import type { InfoScope } from './utils/infoDuJour';
 import { getProfile, mergeProfile } from './services/profileService';
 import {
   getUserLoans, getLoanById, watchUserLoans, getInvite, claimInvite, getLenderCard, publishLenderCard, requestLinkFor, resolveHandle, LenderCard, KnownFriend,
@@ -11,7 +12,6 @@ import { refreshPushToken } from './services/push';
 import { isAdminEmail } from './config/legal';
 import { Screen, TabBar, MainTab, Button, Note, Toast, C, euro2, dateFr } from './components/v2/ui';
 import { HomeTab, ActuTab, AmisTab, ActivityScreen, FriendProfile, Nav } from './components/v2/Home';
-import MiniPlayer from './components/v2/MiniPlayer';
 import LenderTabs from './components/v2/LenderTabs';
 import NewLoanFlow from './components/v2/NewLoanFlow';
 import LoanDetail from './components/v2/LoanDetail';
@@ -133,7 +133,7 @@ type Overlay =
   | { k: 'events'; back?: Overlay; id?: string; prefill?: Partial<EventInput> }
   | { k: 'radio'; back?: Overlay; id?: string }
   | { k: 'mot'; back?: Overlay }
-  | { k: 'info'; back?: Overlay; scope?: 'monde' | 'afrique' | 'decryptage' }
+  | { k: 'info'; back?: Overlay; scope?: InfoScope }
   | { k: 'adresses'; back?: Overlay }
   | { k: 'films'; back?: Overlay }
   | { k: 'activity' };
@@ -239,8 +239,7 @@ const App: React.FC = () => {
     else if (link?.article) setOverlay({ k: 'articles', id: link.article });
     else if (link?.presse) setOverlay({ k: 'articles', prefill: link.presse });
     else if (link?.mot) setOverlay({ k: 'mot' });
-    else if (link?.decryptage) setOverlay({ k: 'info', scope: 'decryptage' });
-    else if (link?.info) setOverlay({ k: 'info' });
+    else if (link?.info || link?.decryptage) setOverlay({ k: 'info' });
     else if (link?.vendredi) setTab('amis'); // Vendredi Show (26/11) : en tête de l'onglet Entre amis
     else if (link?.adresses) setOverlay({ k: 'adresses' });
     else if (link?.films) setOverlay({ k: 'films' });
@@ -417,9 +416,7 @@ const App: React.FC = () => {
             />;
       }
     })();
-    // Mini-lecteur (26/11) : sur les écrans de lecture seulement (pas sur un formulaire, un jeu ou l'info, qui a son lecteur)
-    const withMini = ['articles', 'films', 'adresses', 'events', 'activity'].includes(overlay.k);
-    return <ErrorBoundary>{content}{withMini && <MiniPlayer withTabs={false} />}<Toast text={toast} onDone={() => setToast(null)} /></ErrorBoundary>;
+    return <ErrorBoundary>{content}<Toast text={toast} onDone={() => setToast(null)} /></ErrorBoundary>;
   }
 
   // ---------- Nouvelle interface (26/11) : les mêmes cinq onglets pour tout le monde
@@ -457,7 +454,6 @@ const App: React.FC = () => {
         : <FriendProfile user={user} profile={profile} loans={loans} nav={nav} onEditIdentity={() => setOverlay({ k: 'identity' })}
             onOpenContract={l => setOverlay({ k: 'contract', id: l.id })} onBecomeLender={() => setOverlay({ k: 'lend' })}
             onLegal={v => setOverlay({ k: 'legal', v })} onLogout={logout} />)}
-      <MiniPlayer withTabs />
       <TabBar tab={tab} onTab={goTab} badge={toHandle} />
       <Toast text={toast} onDone={() => setToast(null)} />
     </ErrorBoundary>

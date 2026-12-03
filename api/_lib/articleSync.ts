@@ -64,7 +64,7 @@ const author = async () => {
   return { uid: u.uid, name, first: name.split(/\s+/)[0] };
 };
 
-const pushAll = async (msg: { title: string; body: string; url: string; tag: string }) => {
+export const pushAll = async (msg: { title: string; body: string; url: string; tag: string }) => {
   const uids = (await adminDb.collection('pushTokens').get()).docs.map((d: any) => d.id);
   const sent = await Promise.all(uids.map((u: string) => pushToUser(u, msg).catch(() => 0)));
   return sent.filter((n: number) => n > 0).length;

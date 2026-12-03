@@ -4,3 +4,4 @@ export const waiveLateFees = async (l: string) => { (window as any).__calls = [.
 export const enablePush = async () => false; export const pushPermission = () => 'default'; export const pushSupported = async () => false;
 export const sendTestReminder = async () => ({ status: 200, data: {} }); export const callApi = async () => ({ status: 200, data: {} }); export const pushNotification = async () => undefined;
 export const refreshPushToken = async () => undefined;
+export const getLenderIban = async (_loanId: string): Promise<string | null> => 'FR76 0000 0000 0000 0000 0000 000';

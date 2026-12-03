@@ -75,7 +75,7 @@ export const radioPage = (origin: string, id: string, d: any | null): string => 
   ${paras ? `<div class="why"><div class="label">Pourquoi ${e(by)} le recommande</div>${paras}</div>` : '<div style="height:26px"></div>'}
   <div class="cta">
     <h3>D’autres recos t’attendent sur CKMoney</h3>
-    <p>Radio CK, les articles CKLabs, la revue de presse, l’info du jour et son décryptage, le mot du jour et les sorties entre amis.</p>
+    <p>Radio CK, les articles CKLabs, la revue de presse, l’actu en 3 points, le mot du jour et les sorties entre amis.</p>
     <a class="btn" href="/">Rejoindre CKMoney</a>
     <div class="note">Gratuit · connexion avec Google ou un e-mail</div>
   </div>

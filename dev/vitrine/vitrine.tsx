@@ -127,7 +127,6 @@ import LegalDocs from '../../components/LegalDocs';
 // Nouvelle interface (26/11)
 import { HomeTab, ActuTab, AmisTab } from '../../components/v2/Home';
 import { TabBar, MainTab } from '../../components/v2/ui';
-import MiniPlayer from '../../components/v2/MiniPlayer';
 if (v.startsWith('shell')) {
   const Shell = () => {
     const [tab, setTab] = React.useState<MainTab>((new URLSearchParams(location.search).get('tab') as MainTab) || 'home');
@@ -141,7 +140,6 @@ if (v.startsWith('shell')) {
       {tab === 'podcasts' && <RadioScreen asTab />}
       {tab === 'loans' && <LenderTabs tab="loans" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
       {tab === 'profile' && <LenderTabs tab="profile" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
-      <MiniPlayer withTabs />
       <TabBar tab={tab} onTab={setTab} badge={1} />
     </>);
   };
