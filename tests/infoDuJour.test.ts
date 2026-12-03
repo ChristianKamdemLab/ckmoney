@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { parseInfo, infoDate } from '../utils/infoDuJour';
+import { parseInfo, infoDate, normalizeItems, infoTitle } from '../utils/infoDuJour';
 
 const LONG = 'Un paragraphe de résumé suffisamment long pour être publié, avec des faits, des chiffres et des noms vérifiés.';
 const DOC = `Info du jour · 2026-11-21
@@ -44,6 +44,15 @@ describe("L'info du jour", () => {
     expect(items.map(i => i.scope)).toEqual(['cameroun', 'afrique', 'monde']);
     expect(items[0]).toMatchObject({ title: 'Sujet Cameroun', brief: 'Une phrase Cameroun.', keep: "Ce qu'il faut garder Cameroun." });
     expect(items[0].summary).toBe(LONG);
+  });
+
+  it('range un sujet camerounais de l’ancien format en « Cameroun », dans l’ordre Cameroun, Afrique, Monde', () => {
+    const src = [{ name: 'A', url: 'https://a.test' }, { name: 'B', url: 'https://b.test' }];
+    const old = [{ scope: 'monde' as const, title: 'M', why: '', summary: LONG, sources: src }, { scope: 'afrique' as const, title: 'C', why: '', summary: LONG, sources: src, zones: ['cameroun' as const, 'afrique' as const] }];
+    expect(normalizeItems(old).map(i => i.scope)).toEqual(['cameroun', 'monde']);
+    expect(normalizeItems([{ ...old[1], zones: ['afrique' as const] }])[0].scope).toBe('afrique');
+    expect(infoTitle(2)).toBe('L’actu du jour');
+    expect(infoTitle(3)).toBe('L’actu en 3 points');
   });
 
   it('refuse les liens non https, le HTML et les résumés vides', () => {

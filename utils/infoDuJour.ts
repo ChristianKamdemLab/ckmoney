@@ -29,6 +29,18 @@ const MAX_SUMMARY = 1500;
 
 const clean = (s: string) => s.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 
+/** Ordre Cameroun, Afrique, Monde ; un sujet de l'ancienne section « Cameroun et Afrique » dont la rubrique
+ *  est le Cameroun passe en « Cameroun » (s'il n'y en a pas déjà un). Appliqué à la lecture. */
+export const normalizeItems = (items: InfoItem[]): InfoItem[] => {
+  const out = items.map(i => ({ ...i }));
+  const a = out.find(i => i.scope === 'afrique');
+  if (a && !out.some(i => i.scope === 'cameroun') && (a.zones || []).includes('cameroun' as Zone)) a.scope = 'cameroun';
+  return out.sort((x, y) => ORDER.indexOf(x.scope) - ORDER.indexOf(y.scope));
+};
+
+/** « L'actu en 3 points », ou « L'actu du jour » quand il y a moins de 3 sujets. */
+export const infoTitle = (n: number) => (n === 3 ? 'L’actu en 3 points' : 'L’actu du jour');
+
 export const parseInfo = (raw: string): InfoItem[] => {
   const items: InfoItem[] = [];
   let cur: { scope: InfoScope; head: Record<string, string>; sources: InfoSource[]; lines: string[] } | null = null;

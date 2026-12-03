@@ -18,7 +18,7 @@ import { listEvents } from '../../services/eventService';
 import { getUserNotifications, markNotificationAsRead } from '../../services/notificationService';
 import { AppEvent, sortUpcoming, isLive, dayBlock } from '../../utils/events';
 import { Film, trailerImage, KIND_LABEL as FILM_KIND } from '../../utils/films';
-import { InfoDay, InfoScope, SCOPE_LABEL } from '../../utils/infoDuJour';
+import { InfoDay, InfoItem, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
 import type { Zone as RZone } from '../../utils/rubrique';
 import { dayNumber, puzzleFor, isOver, isWon, MAX_TRIES } from '../../games/mot';
@@ -207,7 +207,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
           // « L'actu en 3 points » (03/12, remplace la carte du décryptage) : un titre par sujet, toute la carte ouvre l'essentiel du jour
           <div className="relative overflow-hidden rounded-[20px] px-4 pt-3.5 pb-3" style={{ background: C.night, color: C.nightText }}>
             <span aria-hidden="true" className="absolute rounded-full" style={{ width: 96, height: 96, background: C.mango, top: -58, right: -34 }} />
-            <div className="relative z-[1] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>L’actu en 3 points{day.date === parisDay() ? '' : ' · hier'}</span></div>
+            <div className="relative z-[1] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>{infoTitle(day.items.length)}{day.date === parisDay() ? '' : ' · hier'}</span></div>
             <div className="relative z-[1] mt-1.5 flex flex-col">
               {day.items.map((it, i) => (
                 <button key={it.scope} onClick={() => nav.onInfo(it.scope)} className="text-left py-2 flex items-start gap-2.5" style={{ borderTop: i ? '1px solid rgba(255,255,255,.12)' : undefined }}>
@@ -220,7 +220,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
               ))}
             </div>
             <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-10 rounded-xl text-[14px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
-              Lire l’essentiel du jour <Icon name="chevron" size={16} />
+              Tout lire <Icon name="chevron" size={16} />
             </button>
           </div>
         ) : !infoReady ? <div className="h-[230px] rounded-[20px] animate-pulse" style={{ background: C.soft }} /> : null}
@@ -230,9 +230,10 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
             <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center display text-[12px]" style={{ background: C.ochreSoft, color: C.ochreText }}>M</span>
             <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>Le mot du jour</span><span className="block text-[14px] font-extrabold leading-[1.3]">{motLine()}</span></span>
           </button>
-          <button onClick={() => nav.onInfo()} className="rounded-2xl px-3 py-3 flex items-center gap-2.5 text-left" style={{ background: C.card }}>
-            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.greenSoft, color: C.green }}><Icon name="news" size={17} /></span>
-            <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>L’essentiel</span><span className="block text-[14px] font-extrabold leading-[1.3]">{day ? `${day.items.length} sujet${day.items.length > 1 ? 's' : ''}` : 'Demain matin'}</span></span>
+          {/* Radio CK (revue UX 03/12 : l'ancienne tuile répétait les sujets du bloc au-dessus) */}
+          <button onClick={() => nav.onTab('podcasts')} className="rounded-2xl px-3 py-3 flex items-center gap-2.5 text-left" style={{ background: C.card }}>
+            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.greenSoft, color: C.green }}><Icon name="headphones" size={17} /></span>
+            <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>Radio CK</span><span className="block text-[14px] font-extrabold leading-[1.3]">Les recos</span></span>
           </button>
         </div>
       </div>
@@ -296,9 +297,9 @@ type Zone = RZone | 'cklabs';
 const ZONES: [Zone | 'tout', string][] = [['tout', 'Tout'], ['cameroun', 'Cameroun'], ['afrique', 'Afrique'], ['monde', 'Monde'], ['eco', 'Éco'], ['cklabs', 'CKLabs']];
 const zonesOf = (text: string, source = ''): Zone[] => guessZones(text, source);
 
-interface FeedItem { key: string; at: string; kind: 'L’essentiel' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; press?: Article }
+interface FeedItem { key: string; at: string; kind: 'L’actu en 3 points' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; press?: Article; points?: InfoItem[] }
 const KIND_STYLE: Record<FeedItem['kind'], React.CSSProperties> = {
-  'L’essentiel': { background: C.night, color: C.mango },
+  'L’actu en 3 points': { background: C.night, color: C.mango },
   'Revue de presse': { background: C.soft, color: C.text2 },
   'CKLabs': { background: C.ochreSoft, color: C.ochreText },
 };
@@ -314,8 +315,11 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
   const feed = useMemo(() => {
     const out: FeedItem[] = [];
     const recent = new Date(Date.now() - 36 * 3600_000).toISOString();
-    for (const day of info) for (const it of day.items) {
-      out.push({ key: `i-${day.date}-${it.scope}`, at: `${day.date}T07:45`, kind: 'L’essentiel', source: SCOPE_LABEL[it.scope], title: it.title, zones: it.zones?.length ? it.zones : it.scope === 'monde' ? zonesOf(it.title + ' ' + it.summary).filter(z => z !== 'afrique' && z !== 'cameroun').concat('monde') : it.scope === 'cameroun' ? ['cameroun', 'afrique'] : zonesOf(`${it.title} ${it.summary} afrique`), top: true, open: () => nav.onInfo(it.scope) });
+    // Une carte par jour (revue UX 03/12) : les trois titres dedans ; elle apparaît dans chaque rubrique qu'elle couvre
+    for (const day of info) {
+      if (!day.items.length) continue;
+      const zones = [...new Set(day.items.flatMap(it => (it.zones?.length ? it.zones : it.scope === 'cameroun' ? ['cameroun', 'afrique'] : [it.scope]) as Zone[]))];
+      out.push({ key: `i-${day.date}`, at: `${day.date}T07:45`, kind: 'L’actu en 3 points', source: '', title: infoTitle(day.items.length), zones, top: true, open: () => nav.onInfo(), points: day.items });
     }
     for (const a of articles) {
       if (a.status !== 'published') continue;
@@ -332,7 +336,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
       <div className="px-5 pt-[max(env(safe-area-inset-top),22px)] pb-3.5 flex items-end justify-between">
         <h1 className="display text-[26px]">Actu</h1>
         <button onClick={() => setEssentiel(!essentiel)} role="switch" aria-checked={essentiel} className="flex items-center gap-2.5 py-2 text-[14px] font-bold">
-          L'essentiel
+          À la une
           <span className="relative inline-block w-11 h-[26px] rounded-full transition-colors" style={{ background: essentiel ? C.green : C.border }}>
             <span className="absolute top-[3px] w-5 h-5 rounded-full bg-white transition-all" style={{ left: essentiel ? 21 : 3 }} />
           </span>
@@ -358,7 +362,16 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
                     <span className="ml-auto truncate max-w-[40%]" style={{ color: C.ochreText }}>{it.source}</span>
                   </>}
                 </span>
-                <span className="block mt-2 text-[16.5px] leading-[1.35] font-extrabold">{frTypo(it.title)}</span>
+                {it.points ? (
+                  <span className="flex flex-col gap-2 mt-2.5">
+                    {it.points.map(p => (
+                      <span key={p.scope} className="flex items-start gap-2.5">
+                        <span className="w-2.5 h-2.5 rounded-full mt-[6px] shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
+                        <span className="text-[15.5px] leading-[1.35] font-extrabold line-clamp-2">{frTypo(p.title)}</span>
+                      </span>
+                    ))}
+                  </span>
+                ) : <span className="block mt-2 text-[16.5px] leading-[1.35] font-extrabold">{frTypo(it.title)}</span>}
               </button>
             </div>
           );

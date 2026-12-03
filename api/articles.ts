@@ -4,6 +4,7 @@ import { excerptOf, readMinutes } from '../utils/articleText.js';
 import { articlePage, isShareable } from './_lib/articlePage.js';
 import { veille } from './_lib/veille.js';
 import { infoPage } from './_lib/infoPage.js';
+import { normalizeItems } from '../utils/infoDuJour.js';
 import { FieldPath } from 'firebase-admin/firestore';
 import { SHORT_LEN } from '../utils/articleText.js';
 
@@ -65,7 +66,7 @@ export default async function handler(req: any, res: any) {
   if ((req.method === 'GET' || req.method === 'HEAD') && req.query?.essentiel !== undefined) {
     const date = String(req.query.essentiel).slice(0, 10);
     const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? (await adminDb.collection('daily').doc(date).get()).data() : undefined;
-    const items = Array.isArray(d?.items) && d!.items.length ? d!.items : null;
+    const items = Array.isArray(d?.items) && d!.items.length ? normalizeItems(d!.items) : null;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
     return res.status(items ? 200 : 404).send(infoPage(originOf(req), date, items));
@@ -95,7 +96,7 @@ export default async function handler(req: any, res: any) {
   if (raw.action === 'daily') {
     if (caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).json({ error: 'forbidden' });
     const snap = await adminDb.collection('daily').orderBy('date', 'desc').limit(7).get();
-    const days = snap.docs.map((d: any) => ({ date: d.data().date, items: d.data().items || [] })).filter((d: any) => d.items.length);
+    const days = snap.docs.map((d: any) => ({ date: d.data().date, items: normalizeItems(d.data().items || []) })).filter((d: any) => d.items.length);
     res.setHeader('Cache-Control', 'private, max-age=300');
     return res.status(200).json({ days });
   }
