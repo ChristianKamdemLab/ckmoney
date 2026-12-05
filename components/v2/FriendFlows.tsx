@@ -404,7 +404,8 @@ export const RequestFlow: React.FC<{
         } catch (e: any) {
           console.error(e);
           const m = String(e?.message || '');
-          setError(m === 'trop_en_attente' ? 'Tu as déjà 3 demandes en attente. Attends une réponse avant d’en envoyer une autre.'
+          setError(m === 'bloque' ? 'Tu ne peux plus faire de demande de prêt sur CKMoney : un remboursement n’a pas été fait après 3 relances.'
+            : m === 'trop_en_attente' ? 'Tu as déjà 3 demandes en attente. Attends une réponse avant d’en envoyer une autre.'
             : m === 'trop_aujourdhui' ? 'Tu as envoyé assez de demandes pour aujourd’hui. Réessaie demain.'
             : "La demande n'a pas pu être envoyée. Réessaie.");
         }

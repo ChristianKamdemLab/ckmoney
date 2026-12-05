@@ -4,6 +4,7 @@ import { computeSituation } from '../utils/schedule.js';
 import { LEGAL_INTEREST_RATE } from '../config/legal.js';
 import { checkRequest, requestNotice, MAX_PENDING, MAX_PER_DAY } from './_lib/loanRequest.js';
 import { acceptedDelay } from './_lib/delay.js';
+import { isRequestBanned } from './_lib/reminders.js';
 import { FieldValue } from 'firebase-admin/firestore';
 
 // POST /api/remind { loanId } — le prêteur envoie tout de suite un rappel (notification + e-mail)
@@ -39,6 +40,8 @@ export default async function handler(req: any, res: any) {
       if ('error' in checked) return res.status(400).json({ error: checked.error });
       const lenderUid = String(checked.doc.lenderUid);
       if (!(await adminDb.collection('lenders').doc(lenderUid).get()).exists) return res.status(404).json({ error: 'preteur' });
+      // Blocage définitif après 3 relances sans remboursement (05/12)
+      if (await isRequestBanned(caller.uid)) return res.status(403).json({ error: 'bloque' });
       const pending = await adminDb.collection('loans').where('borrowerUid', '==', caller.uid).where('status', '==', 'requested').limit(MAX_PENDING).get();
       if (pending.size >= MAX_PENDING) return res.status(429).json({ error: 'trop_en_attente' });
       const day = now.slice(0, 10);
