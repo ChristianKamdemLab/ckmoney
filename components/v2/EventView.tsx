@@ -70,11 +70,16 @@ const EventThumb: React.FC<{ src: string }> = ({ src }) => {
 };
 
 const EventBanner: React.FC<{ src: string; title: string }> = ({ src, title }) => {
+  // Image refusée par son site : on garde la place (fond bleu nuit et logo) au lieu de la retirer, sinon
+  // toute la page remonte d'un coup (saut de 0,23 relevé par la revue UX du 07/12)
   const [ok, setOk] = React.useState(true);
-  if (!ok) return null;
   return (
     <div className="px-5 pt-1 pb-2">
-      <img src={src} alt={`Visuel de ${title}`} referrerPolicy="no-referrer" onError={() => setOk(false)} className="w-full aspect-[16/9] rounded-[18px] object-contain" style={{ background: C.ink }} />
+      {ok ? <img src={src} alt={`Visuel de ${title}`} referrerPolicy="no-referrer" onError={() => setOk(false)} className="w-full aspect-[16/9] rounded-[18px] object-contain" style={{ background: C.ink }} />
+        : <div aria-hidden="true" className="w-full aspect-[16/9] rounded-[18px] relative overflow-hidden flex items-center justify-center" style={{ background: C.ink }}>
+            <span className="absolute rounded-full" style={{ width: 140, height: 140, background: C.mango, top: -60, right: -40 }} />
+            <span className="display text-[22px] relative" style={{ color: '#F7F3EA' }}>CK<span style={{ color: C.mango }}>·</span>MONEY</span>
+          </div>}
     </div>
   );
 };
