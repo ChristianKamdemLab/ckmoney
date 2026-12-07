@@ -246,7 +246,7 @@ const AuthorPanel: React.FC<{ e: AppEvent }> = ({ e }) => {
         <Card>
           <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
             <div className="text-[15px] font-bold">Qui vient{people ? ` (${people.length}${e.capacity ? `/${e.capacity}` : ''})` : ''}</div>
-            <div className="text-[12.5px] font-semibold" style={{ color: C.mute }}>Visible par toi seul</div>
+            <div className="text-[12.5px] font-semibold" style={{ color: C.mute }}>Visible par toi uniquement</div>
           </div>
           {!people && <div className="px-4 pb-4"><Skeleton h={40} /></div>}
           {people && !people.length && <div className="px-4 pb-4 text-[14px]" style={{ color: C.mute }}>Personne n'a encore répondu.</div>}
@@ -307,8 +307,7 @@ const REGION_LABEL: Record<Region, string> = { paris: 'Paris', afrique: 'Afrique
 
 const audienceNote = (e: AppEvent) => {
   const parts: string[] = [];
-  parts.push('de toi');
-  if (e.audience === 'link') parts.push('par lien');
+  parts.push(e.audience === 'link' ? 'Lien seul' : 'Par toi');
   if (e.audience === 'some') parts.push(`${e.invitees?.length || 0} pers.`);
   if (e.kind === 'chill') parts.push(`${e.going || 0} vien${(e.going || 0) > 1 ? 'nent' : 't'}`);
   return parts.join(' · ') || undefined;
@@ -373,7 +372,7 @@ const EventsScreen: React.FC<{ isAdmin: boolean; me?: string; onBack: () => void
       <div className="text-[13px] font-semibold mt-2 px-1" style={{ color: C.mute }}>{title}</div>
       <Card>{items.map((e, i) => (
         <div key={e.id} style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
-          <EventRow event={e} past={past} note={e.mine ? audienceNote(e) : e.by ? `par ${e.by}` : undefined} onOpen={() => go({ k: 'read', id: e.id })} />
+          <EventRow event={e} past={past} note={e.mine ? audienceNote(e) : e.by ? `Par ${e.by}` : undefined} onOpen={() => go({ k: 'read', id: e.id })} />
         </div>
       ))}</Card>
     </>
@@ -400,7 +399,7 @@ const EventsScreen: React.FC<{ isAdmin: boolean; me?: string; onBack: () => void
             <div className="text-sm mt-1" style={{ color: C.mute }}>Ajoute un événement, un spot ou un chill.</div>
           </Card>
         )}
-        {section('Tes sorties passées · visibles par toi seul', groups.past, true)}
+        {section('Tes sorties passées · visibles par toi uniquement', groups.past, true)}
       </div>
     </Screen>,
   );

@@ -197,7 +197,7 @@ const Mot: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="rounded-2xl p-4" style={{ background: C.card }}>
             <div className="grid grid-cols-4 text-center">
               {[[st.played, 'joués'], [st.played ? Math.round((st.won / st.played) * 100) : 0, '% gagnés'], [st.streak, 'série'], [st.best, 'record']].map(([v, l]) => (
-                <div key={l as string}><div className="text-[22px] font-bold">{v}</div><div className="text-[11.5px]" style={{ color: C.mute }}>{l}</div></div>
+                <div key={l as string}><div className="text-[22px] font-bold">{v}</div><div className="text-[12px]" style={{ color: C.mute }}>{l}</div></div>
               ))}
             </div>
             <div className="mt-4 flex flex-col gap-1">

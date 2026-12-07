@@ -9,7 +9,7 @@ const CKLogo: React.FC<{ size?: 'sm' | 'md' | 'lg'; product?: string; subtitle?:
       <div className={`${text} display font-extrabold`} style={{ color: ink, fontFamily: "Unbounded, Manrope, sans-serif", fontWeight: 800, letterSpacing: '0.01em' }}>
         CK<span style={{ color: '#FFC23D' }}>·</span>{product.toUpperCase()}
       </div>
-      {subtitle && <div className="text-[9px] font-bold uppercase tracking-[0.25em] mt-1.5" style={{ color: tone === 'light' ? '#A9B1D6' : '#5B6285' }}>{subtitle}</div>}
+      {subtitle && <div className="text-[12px] font-bold uppercase tracking-[0.25em] mt-1.5" style={{ color: tone === 'light' ? '#A9B1D6' : '#5B6285' }}>{subtitle}</div>}
     </div>
   );
 };

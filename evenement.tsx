@@ -18,9 +18,18 @@ const eventId = (() => {
   } catch { return ''; }
 })();
 
+/** La sortie glissée dans la page par le serveur (/e/ID) : affichée tout de suite, sans squelette. */
+const embedded = (() => {
+  try {
+    const raw = document.getElementById('ev-data')?.textContent;
+    const e = raw ? JSON.parse(raw) as AppEvent : null;
+    return e && e.id === eventId ? e : null;
+  } catch { return null; }
+})();
+
 const GAMES = [
   { href: '/jambo', label: 'Jambo' },
-  { href: '/bac', label: 'Baccalauréat' },
+  { href: '/bac', label: 'Petit bac' },
   { href: '/wiseman', label: 'Le Wiseman' },
 ];
 
@@ -79,7 +88,7 @@ const useGuestRsvp = (e: AppEvent | null, onPlaces: (n: number | null) => void) 
 };
 
 const Page: React.FC = () => {
-  const [state, setState] = useState<{ k: 'loading' } | { k: 'ok'; e: AppEvent } | { k: 'missing' } | { k: 'error' }>({ k: 'loading' });
+  const [state, setState] = useState<{ k: 'loading' } | { k: 'ok'; e: AppEvent } | { k: 'missing' } | { k: 'error' }>(embedded ? { k: 'ok', e: embedded } : { k: 'loading' });
   const ev = state.k === 'ok' ? state.e : null;
   const guest = useGuestRsvp(ev, n => setState(s => (s.k === 'ok' ? { k: 'ok', e: { ...s.e, placesLeft: n } } : s)));
   useEffect(() => {
@@ -87,19 +96,19 @@ const Page: React.FC = () => {
     fetch(`/api/events?id=${encodeURIComponent(eventId)}`)
       .then(async r => {
         if (r.status === 404) return setState({ k: 'missing' });
-        if (!r.ok) throw new Error(String(r.status));
+        if (!r.ok) { if (embedded) return; throw new Error(String(r.status)); }
         const e = await r.json() as AppEvent;
         document.title = `${e.title} · CKMoney`;
         setState({ k: 'ok', e });
       })
-      .catch(() => setState({ k: 'error' }));
+      .catch(() => { if (!embedded) setState({ k: 'error' }); });
   }, []);
 
   return (
     <Screen>
       <div className="px-5 pt-[max(env(safe-area-inset-top),18px)] pb-4 flex items-center justify-between">
         <a href="/" aria-label="CKMoney"><CKLogo size="sm" /></a>
-        <span className="text-[12.5px] font-semibold" style={{ color: C.mute }}>{ev ? ({ event: 'Événement', spot: 'Spot', chill: 'Chill' } as const)[ev.kind] : 'Sortie'}</span>
+        <span className="text-[12.5px] font-semibold" style={{ color: C.mute }}>Sortie</span>
       </div>
       {state.k === 'loading' && <div className="px-5 flex flex-col gap-3"><Skeleton h={170} /><Skeleton h={150} /><Skeleton h={56} /></div>}
       {state.k === 'ok' && <EventDetail event={state.e} rsvp={state.e.kind === 'chill' ? guest.rsvp : undefined} footer={<Bridge />} />}

@@ -121,14 +121,14 @@ const LenderTabs: React.FC<Props> = (p) => {
           <span aria-hidden="true" className="absolute rounded-full" style={{ width: 140, height: 140, background: C.mango, top: -92, right: -56 }} />
           <span aria-hidden="true" className="absolute rounded-full box-border" style={{ width: 76, height: 76, border: `12px solid ${C.coral}`, bottom: -30, right: -18 }} />
           <div className="relative z-[1]">
-            <h1 className="display text-[22px]">Mes prêts</h1>
+            <h1 className="display text-[26px]">Mes prêts</h1>
             <div className="mt-4 text-[13px] font-semibold" style={{ color: C.nightMute }}>On te doit</div>
             {owed === null ? <Skeleton h={40} className="w-40 mt-1 opacity-20" /> : <div className="display text-[34px] leading-none mt-1.5 tabular-nums whitespace-nowrap">{euro2(owed)}</div>}
             <div className="text-[13px] mt-2 font-semibold" style={{ color: C.nightMute }}>
               {running ? `${running} prêt${running > 1 ? 's' : ''} en cours${overdueCount ? ` · ${overdueCount} en retard` : ''}` : 'Aucun prêt en cours'}{requests ? ` · ${requests} demande${requests > 1 ? 's' : ''}` : ''}
             </div>
             <div className="flex gap-2.5 mt-5">
-              <button onClick={p.onCreate} className="h-12 pl-4 pr-5 rounded-full flex items-center gap-2 text-[15px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={19} /> Prêter</button>
+              <button onClick={p.onCreate} className="h-12 pl-4 pr-5 rounded-xl flex items-center gap-2 text-[15px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={19} /> Prêter</button>
               <button onClick={() => setShareOpen(true)} className="h-12 px-4 rounded-full flex items-center gap-2 text-[14.5px] font-bold" style={{ color: C.nightText, border: '1.5px solid rgba(247,243,234,.3)' }}><Icon name="chat" size={18} /> Mon lien de demande</button>
             </div>
           </div>
@@ -187,7 +187,7 @@ const LenderTabs: React.FC<Props> = (p) => {
   // Profil
   return (
     <Screen bottomPad>
-      <div className="px-5 pt-[max(env(safe-area-inset-top),20px)]"><h1 className="text-[26px] font-bold pt-3">Profil</h1></div>
+      <div className="px-5 pt-[max(env(safe-area-inset-top),20px)]"><h1 className="display text-[26px] pt-3">Profil</h1></div>
       <div className="px-5 pt-5 flex items-center gap-3.5">
         <Avatar name={p.profile?.fullName || p.user.name} size={56} />
         <div>

@@ -21,7 +21,7 @@ const Still: React.FC<{ id: string; alt: string; className?: string }> = ({ id, 
 
 const Rating: React.FC<{ r: number; big?: boolean }> = ({ r, big }) => (
   <span className={`display inline-flex items-baseline rounded-md ${big ? 'px-3 py-2 text-[26px]' : 'px-2 py-1 text-[15px]'}`} style={{ background: C.mango, color: C.ink }}>
-    {String(r).replace('.', ',')}<span className={big ? 'text-[14px] ml-0.5' : 'text-[10px] ml-0.5'}>/10</span>
+    {String(r).replace('.', ',')}<span className={big ? 'text-[14px] ml-0.5' : 'text-[12px] ml-0.5'}>/10</span>
   </span>
 );
 
@@ -155,7 +155,7 @@ const FilmCard: React.FC<{ f: Film; onOpen: () => void }> = ({ f, onOpen }) => (
       )}
     </div>
     <div className="px-4 py-3.5">
-      <div className="text-[11.5px] font-extrabold uppercase tracking-wide" style={{ color: C.ochreText }}>{meta(f)}</div>
+      <div className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: C.ochreText }}>{meta(f)}</div>
       <div className="display text-[19px] leading-tight mt-1">{f.title}</div>
       {f.teaser && <div className="text-[14px] leading-snug mt-1.5" style={{ color: C.text2 }}>{frTypo(f.teaser)}</div>}
     </div>

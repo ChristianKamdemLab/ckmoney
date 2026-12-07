@@ -24,7 +24,7 @@ const Step: React.FC<{ n: number; icon: React.ReactNode; title: React.ReactNode;
   <div className="flex gap-3 items-start">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 relative" style={{ background: C.card, color: C.ink, border: `1.5px solid ${C.border}` }}>
       {icon}
-      <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center" style={{ background: C.ochre, color: C.ink }}>{n}</span>
+      <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full text-[12px] font-bold flex items-center justify-center" style={{ background: C.ochre, color: C.ink }}>{n}</span>
     </div>
     <div className="flex-1 pt-0.5">
       <div className="text-[15px] font-semibold leading-snug" style={{ color: C.ink }}>{title}</div>
@@ -126,7 +126,7 @@ export const InstallSheet: React.FC<{ open: boolean; onClose: () => void }> = ({
                 <span className="text-[16px] font-bold block">{p === 'iphone' ? 'iPhone' : 'Android'}</span>
                 <span className="text-[12px]" style={{ color: C.mute }}>{p === 'iphone' ? 'avec Safari' : 'Samsung, Xiaomi, Tecno, Pixel… avec Chrome'}</span>
               </span>
-              {detected === p && <span className="text-[11px] font-bold px-2 py-1 rounded-full" style={{ background: C.ochreSoft, color: C.ochreText }}>ton téléphone</span>}
+              {detected === p && <span className="text-[12px] font-bold px-2 py-1 rounded-full" style={{ background: C.ochreSoft, color: C.ochreText }}>ton téléphone</span>}
             </button>
           ))}
         </div>
@@ -184,9 +184,9 @@ export const InstallCard: React.FC<{ slot?: 'top' | 'bottom' | 'end' }> = ({ slo
         <div className="w-9 h-9 rounded-lg flex items-center justify-center font-black text-[12px] shrink-0" style={{ background: C.ochre, color: C.ink }}>CK</div>
         <div className="flex-1 min-w-0">
           <div className="text-[14px] font-semibold leading-tight">L'appli sur ton écran d'accueil</div>
-          <button onClick={later} className="text-[12px] font-semibold mt-0.5" style={{ color: C.mute }}>Plus tard</button>
+          <button onClick={later} className="text-[12.5px] font-semibold min-h-[44px] -my-3 pr-3 flex items-center" style={{ color: C.text2 }}>Plus tard</button>
         </div>
-        <button onClick={() => setOpen(true)} className="h-9 px-3.5 rounded-xl text-[13.5px] font-bold shrink-0" style={{ background: C.ink, color: '#fff' }}>Installer</button>
+        <button onClick={() => setOpen(true)} className="h-11 px-4 rounded-xl text-[14px] font-bold shrink-0" style={{ background: C.ink, color: '#fff' }}>Installer</button>
       </div>
       <InstallSheet open={open} onClose={() => setOpen(false)} />
     </div>
@@ -198,9 +198,9 @@ export const InstallCard: React.FC<{ slot?: 'top' | 'bottom' | 'end' }> = ({ slo
         <div className="flex-1 min-w-0">
           <div className="text-[15px] font-bold leading-tight">Installe l'appli sur ton téléphone</div>
           <div className="text-[12.5px] mt-0.5 leading-snug" style={{ color: 'rgba(255,255,255,.7)' }}>Une icône sur ton écran d'accueil et les rappels en notification.</div>
-          <button onClick={later} className="text-[12.5px] font-semibold mt-1.5" style={{ color: 'rgba(255,255,255,.6)' }}>Plus tard</button>
+          <button onClick={later} className="text-[13px] font-semibold min-h-[44px] -mb-3 pr-3 flex items-center" style={{ color: 'rgba(255,255,255,.8)' }}>Plus tard</button>
         </div>
-        <button onClick={() => setOpen(true)} className="h-10 px-4 rounded-xl text-[14px] font-bold shrink-0" style={{ background: C.ochre, color: C.ink }}>Installer</button>
+        <button onClick={() => setOpen(true)} className="h-11 px-4 rounded-xl text-[14px] font-bold shrink-0" style={{ background: C.ochre, color: C.ink }}>Installer</button>
       </div>
       <InstallSheet open={open} onClose={() => setOpen(false)} />
     </div>

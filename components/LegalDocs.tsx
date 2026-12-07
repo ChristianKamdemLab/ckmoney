@@ -66,7 +66,7 @@ const PRIVACY: Section[] = [
     "Établir, signer, prouver et suivre les contrats de prêt (exécution du contrat) ; envoyer les rappels et notifications que tu as activés (consentement) ; assurer la sécurité de l'application et prévenir les abus (intérêt légitime). Aucune publicité, aucun profilage, aucune revente.",
   ] },
   { t: '4. Qui y a accès', p: [
-    "Un prêt n'est visible que par son prêteur et son emprunteur ; ton profil, par toi seul ; l'autre partie voit ce qui figure dans votre contrat. Ton prénom apparaît à côté de tes commentaires pour les autres membres. Seul l'éditeur peut voir la liste des comptes (prénoms), pour l'administration.",
+    "Un prêt n'est visible que par son prêteur et son emprunteur ; ton profil, par toi uniquement ; l'autre partie voit ce qui figure dans votre contrat. Tes commentaires sont anonymes pour les autres membres (Membre 1, 2…) ; seul l'éditeur voit ton prénom. Seul l'éditeur peut voir la liste des comptes (prénoms), pour l'administration.",
     "Prestataires techniques, qui traitent les données pour le compte de l'application : Google (Firebase : comptes, base de données, notifications ; Gmail : e-mails, envoyés depuis l'adresse de l'appli), Vercel (hébergement et fonctions serveur). Ils peuvent traiter des données hors de l'Union européenne, avec les garanties prévues par le RGPD (clauses contractuelles types ou cadre de protection des données UE–États-Unis).",
   ] },
   { t: '5. Durée de conservation', p: [

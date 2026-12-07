@@ -65,7 +65,7 @@ export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: 
     <span aria-hidden="true" className="absolute rounded-full" style={{ width: 150, height: 150, background: accent, top: -70, right: -50 }} />
     <div className="relative">
       <TopBar onBack={onBack} tone="night" right={right} />
-      <div className="px-6 pt-3">
+      <div className="px-5 pt-3">
         <h1 className="display text-[28px] leading-[1.08] pr-16">{title}</h1>
         {desc && <p className="text-[14.5px] leading-relaxed mt-2 font-medium" style={{ color: C.nightMute }}>{desc}</p>}
       </div>
@@ -75,9 +75,9 @@ export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: 
 );
 
 export const H1: React.FC<{ children: React.ReactNode; sub?: React.ReactNode; desc?: React.ReactNode }> = ({ children, sub, desc }) => (
-  <div className="px-6 pt-6">
+  <div className="px-5 pt-6">
     {sub && <div className="text-sm" style={{ color: C.mute }}>{sub}</div>}
-    <h1 className="text-[26px] font-bold tracking-tight leading-tight mt-1">{children}</h1>
+    <h1 className="display text-[26px] leading-tight mt-1">{children}</h1>
     {desc && <p className="text-[15px] leading-relaxed mt-1.5" style={{ color: C.mute }}>{desc}</p>}
   </div>
 );
@@ -92,14 +92,14 @@ export const Button: React.FC<{
 }> = ({ children, onClick, variant = 'primary', disabled, busy, type = 'button', className = '' }) => {
   const styles: Record<string, React.CSSProperties> = {
     primary: { background: C.ink, color: '#fff' },
-    secondary: { background: C.card, color: C.ink },
+    secondary: { background: C.card, color: C.ink, borderColor: C.border },
     whatsapp: { background: C.green, color: '#fff' },
     danger: { background: C.card, color: C.red },
     ghost: { background: 'transparent', color: C.text2 },
   };
   return (
     <button type={type} onClick={onClick} disabled={disabled || busy}
-      className={`w-full h-14 rounded-xl text-base font-extrabold flex items-center justify-center gap-2.5 transition active:scale-[0.99] disabled:opacity-40 ${className}`}
+      className={`w-full h-[52px] rounded-xl text-base font-extrabold flex items-center justify-center gap-2.5 transition active:scale-[0.99] disabled:opacity-40 ${className}`}
       style={styles[variant]}>
       {busy ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : children}
     </button>
@@ -297,7 +297,7 @@ export const TabBar: React.FC<{ tab: MainTab; onTab: (t: MainTab) => void; badge
         <Icon name={icon} size={23} />
         {label}
         <span className="w-[18px] h-[3px] rounded-full" style={{ background: on ? C.ochre : 'transparent' }} />
-        {id === 'loans' && !!badge && <span className="absolute top-0.5 right-[28%] min-w-[16px] h-4 px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center" style={{ background: C.red, color: '#fff' }}>{badge}</span>}
+        {id === 'loans' && !!badge && <span className="absolute top-0.5 right-[28%] min-w-[16px] h-4 px-1 rounded-full text-[12px] font-extrabold flex items-center justify-center" style={{ background: C.red, color: '#fff' }}>{badge}</span>}
       </button>
     );
   };
@@ -334,4 +334,41 @@ export const relDays = (iso: string) => {
   if (n === 1) return 'demain';
   if (n > 1) return `dans ${n} jours`;
   return n === -1 ? 'hier' : `il y a ${-n} jours`;
+};
+
+const WA_PATH = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z';
+export const WhatsAppMark: React.FC<{ size?: number }> = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_PATH} /></svg>
+);
+
+/** Le bloc de partage, le même partout (revue UX 07/12) : WhatsApp en vert, « Partager » (feuille de partage
+ *  du téléphone, sinon lien copié), et le lien texte « Copier le lien ». `text` : le message WhatsApp
+ *  (par défaut le lien seul, dont l'aperçu suffit) ; `extra` : une action de plus sur la ligne du bas. */
+export const ShareBar: React.FC<{ url: string; text?: string; onToast: (m: string) => void; dark?: boolean; extra?: React.ReactNode }> = ({ url, text, onToast, dark, extra }) => {
+  const message = text || url;
+  const copy = () => navigator.clipboard?.writeText(message).then(() => onToast('Lien copié')).catch(() => onToast(url));
+  const share = async () => {
+    try { if (typeof navigator.share === 'function') { await navigator.share(text ? { text: message } : { url }); return; } }
+    catch (e: any) { if (e?.name === 'AbortError') return; }
+    copy();
+  };
+  const muted = dark ? 'rgba(255,255,255,.8)' : C.text2;
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-2">
+        <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"
+          className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-extrabold" style={{ background: '#25D366', color: '#fff' }}>
+          <WhatsAppMark /> WhatsApp
+        </a>
+        <button onClick={share} className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-extrabold"
+          style={dark ? { background: 'rgba(255,255,255,.12)', color: C.nightText } : { background: C.soft, color: C.ink }}>
+          <Icon name="share" size={18} /> Partager
+        </button>
+      </div>
+      <div className="flex items-center justify-center gap-6 mt-1">
+        <button onClick={copy} className="min-h-[44px] px-2 text-[14px] font-bold underline underline-offset-4" style={{ color: muted }}>Copier le lien</button>
+        {extra}
+      </div>
+    </div>
+  );
 };

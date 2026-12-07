@@ -20,7 +20,7 @@ export const DateBlock: React.FC<{ iso: string; tone?: 'ink' | 'soft' }> = ({ is
   const dark = tone === 'ink';
   return (
     <div className="w-[54px] shrink-0 rounded-xl overflow-hidden text-center" style={{ background: dark ? C.ink : C.ochreSoft }} aria-hidden="true">
-      <div className="text-[10.5px] font-bold uppercase tracking-wide pt-1.5" style={{ color: dark ? C.ochre : C.ochreText }}>{d.month}</div>
+      <div className="text-[12px] font-bold uppercase tracking-wide pt-1.5" style={{ color: dark ? C.ochre : C.ochreText }}>{d.month}</div>
       <div className="serif text-[24px] font-semibold leading-none pb-2 pt-0.5" style={{ color: dark ? '#fff' : C.ink }}>{d.day}</div>
     </div>
   );
@@ -36,7 +36,7 @@ export const LiveDot: React.FC<{ color?: string }> = ({ color = '#2E8B62' }) => 
 
 const Tag: React.FC<{ children: React.ReactNode; tone?: 'green' | 'soft' | 'ochre' }> = ({ children, tone = 'soft' }) => {
   const t = { green: [C.greenSoft, C.green], soft: [C.soft, C.ink], ochre: [C.ochreSoft, C.ochreText] }[tone];
-  return <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold px-2 py-0.5 rounded-full" style={{ background: t[0], color: t[1] }}>{children}</span>;
+  return <span className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2 py-0.5 rounded-full" style={{ background: t[0], color: t[1] }}>{children}</span>;
 };
 
 /** Ligne de liste. `note` : petite précision pour l'auteur (qui la voit, combien viennent). */
@@ -54,7 +54,7 @@ export const EventRow: React.FC<{ event: AppEvent; onOpen: () => void; past?: bo
           {e.kind !== 'event' && !live && <Tag tone="ochre">{KIND_LABEL[e.kind]}</Tag>}
           {e.kind === 'chill' && e.meGoing && <Tag tone="green">Tu viens</Tag>}
           {e.price && !priceUnknown(e.price) && <Tag tone={free ? 'green' : 'soft'}>{e.price}</Tag>}
-          {note && <span className="text-[11.5px] font-semibold self-center" style={{ color: C.mute }}>{note}</span>}
+          {note && <span className="text-[12px] font-semibold self-center" style={{ color: C.mute }}>{note}</span>}
         </div>
       </div>
       {e.image ? <EventThumb src={e.image} /> : <Icon name="chevron" size={18} />}
@@ -206,7 +206,7 @@ export const EventDetail: React.FC<{ event: AppEvent; rsvp?: RsvpState; extra?: 
       {extra}
 
       {e.description && (
-        <div className="px-6 pt-6">
+        <div className="px-5 pt-6">
           <div className="text-[13px] font-semibold mb-2" style={{ color: C.mute }}>{e.kind === 'spot' ? 'Le petit mot' : 'À propos'}</div>
           {e.description.split(/\n+/).filter(Boolean).map((p, i) => (
             <p key={i} className="text-[15.5px] leading-[1.6] mb-3" style={{ color: C.text2 }}>{p}</p>

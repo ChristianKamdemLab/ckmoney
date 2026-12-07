@@ -81,7 +81,9 @@ const ogTags = (origin: string, id: string, e: AppEvent | null) => {
 const sharePage = async (origin: string, id: string, e: AppEvent | null) => {
   const tags = ogTags(origin, id, e);
   const html = await pageShell(origin);
-  if (html) return html.replace(/<title>[^<]*<\/title>/, '').replace('<!--og-->', tags);
+  // La sortie est glissée dans la page (revue UX 07/12) : elle s'affiche sans attendre l'API, donc sans saut
+  const data = e ? `\n    <script id="ev-data" type="application/json">${JSON.stringify(e).replace(/</g, '\\u003c')}</script>` : '';
+  if (html) return html.replace(/<title>[^<]*<\/title>/, '').replace('<!--og-->', tags + data);
   // Secours : la page légère qui renvoie vers /evenement?id=…
   const target = `/evenement?id=${encodeURIComponent(id)}`;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

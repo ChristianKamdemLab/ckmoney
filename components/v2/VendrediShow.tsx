@@ -13,7 +13,7 @@ const Cover: React.FC<{ c: ShowChoice; h: number }> = ({ c, h }) => (
     {c.image
       ? <img src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />
       : <span className="absolute inset-0 flex items-center justify-center"><Icon name={c.kind === 'home' ? 'home' : 'pin'} size={34} /></span>}
-    {c.count > 0 && <span className="absolute left-2 bottom-2 px-2 py-[3px] rounded-full text-[11.5px] font-extrabold" style={{ background: C.ink, color: '#fff' }}>{going(c)}</span>}
+    {c.count > 0 && <span className="absolute left-2 bottom-2 px-2 py-[3px] rounded-full text-[12px] font-extrabold" style={{ background: C.ink, color: '#fff' }}>{going(c)}</span>}
   </span>
 );
 
@@ -55,7 +55,7 @@ const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
           <h2 className="text-[18px] font-extrabold">Vendredi Show</h2>
           <div className="text-[12.5px] first-letter:uppercase" style={{ color: C.mute }}>{friday} · touche « J'y vais »</div>
         </div>
-        <button onClick={() => setAdding(true)} className="text-[14px] font-bold" style={{ color: C.ochreText }}>Proposer</button>
+        <button onClick={() => setAdding(true)} className="text-[14px] font-bold min-h-[44px] -my-3 pl-3 flex items-center" style={{ color: C.ochreText }}>Proposer</button>
       </div>
       <div className="flex gap-3 overflow-x-auto px-5 pb-1" style={{ scrollbarWidth: 'none' }}>
         {show.choices.map(c => (
@@ -65,7 +65,7 @@ const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
               <span className="text-[14px] font-extrabold leading-[1.3] mt-1.5 line-clamp-1">{c.name}</span>
               <span className="text-[12.5px] line-clamp-1" style={{ color: C.mute }}>{c.sub || ' '}</span>
             </button>
-            <button onClick={() => pick(c)} disabled={busy === c.id} className="mt-2 w-full h-9 rounded-full text-[13px] font-extrabold flex items-center justify-center gap-1.5"
+            <button onClick={() => pick(c)} disabled={busy === c.id} className="mt-2 w-full h-11 rounded-xl text-[13.5px] font-extrabold flex items-center justify-center gap-1.5"
               style={c.me ? { background: C.green, color: '#fff' } : { background: C.card, color: C.ink, border: `1.5px solid ${C.border}` }}>
               {busy === c.id ? '…' : c.me ? <><Icon name="check" size={15} /> J'y vais</> : "J'y vais"}
             </button>
