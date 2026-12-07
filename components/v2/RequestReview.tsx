@@ -39,15 +39,15 @@ const RequestReview: React.FC<{
   return (
     <Screen>
       <TopBar onBack={onBack} title="Nouvelle demande" />
-      <div className="px-6 pt-4 flex items-center gap-3.5">
+      <div className="px-5 pt-4 flex items-center gap-3.5">
         <Avatar name={name} size={52} />
         <div>
           <div className="text-[15px] font-semibold">{name} te demande</div>
           <Amount size={40}>{euro2(loan.amount, loan.currency)}</Amount>
         </div>
       </div>
-      {loan.requestNote && <div className="px-6 pt-4"><Card className="px-4 py-3.5 text-[15px] leading-[1.45]" style={{ color: C.text2 }}>« {loan.requestNote} »</Card></div>}
-      <div className="px-6 pt-3">
+      {loan.requestNote && <div className="px-5 pt-4"><Card className="px-4 py-3.5 text-[15px] leading-[1.45]" style={{ color: C.text2 }}>« {loan.requestNote} »</Card></div>}
+      <div className="px-5 pt-3">
         <KV rows={[
           ['Remboursement', s.length > 1 ? `${s.length} × ${euro2(s[0].amount, loan.currency)}` : `En une fois`],
           [s.length > 1 ? 'Échéances' : 'Date', s.length > 1 ? `du ${dateFr(s[0].dueDate, { day: 'numeric', month: 'short' })} au ${dateFr(s[s.length - 1].dueDate, { day: 'numeric', month: 'short' })}` : dateFr(s[0]?.dueDate || loan.repaymentDate)],
@@ -57,13 +57,13 @@ const RequestReview: React.FC<{
         ]} />
       </div>
       {!profile.signature && (
-        <div className="px-6 pt-4">
+        <div className="px-5 pt-4">
           <div className="text-[13px] font-semibold mb-1.5" style={{ color: C.text2 }}>Ta signature</div>
           <SignaturePad label="Signe dans le cadre" onSave={setSig} />
         </div>
       )}
-      {already && <div className="px-6 pt-3"><Note tone="warn">{name} a déjà {already.status === 'requested' ? 'une autre demande' : already.status === 'pending_borrower' ? 'une proposition à signer' : 'un prêt en cours'} avec toi. Une demande à la fois : tu peux refuser celle-ci.</Note></div>}
-      <div className="px-6 pt-3"><Note>Accepter vaut ta signature : le contrat est créé avec ton identité et celle de {name}, qui a déjà signé sa demande. Avec une contre-proposition, tu changes le montant, la date ou les intérêts, et {name} signe tes nouvelles conditions.</Note></div>
+      {already && <div className="px-5 pt-3"><Note tone="warn">{name} a déjà {already.status === 'requested' ? 'une autre demande' : already.status === 'pending_borrower' ? 'une proposition à signer' : 'un prêt en cours'} avec toi. Une demande à la fois : tu peux refuser celle-ci.</Note></div>}
+      <div className="px-5 pt-3"><Note>Accepter vaut ta signature : le contrat est créé avec ton identité et celle de {name}, qui a déjà signé sa demande. Avec une contre-proposition, tu changes le montant, la date ou les intérêts, et {name} signe tes nouvelles conditions.</Note></div>
       <div className="mt-auto px-5 pt-4 pb-[max(env(safe-area-inset-bottom),24px)] flex flex-col gap-2.5">
         <Button disabled={!sig} busy={busy === 'ok'} onClick={() => act('ok', () => acceptRequest(loan, user, profile, sig), true)}>Accepter et signer</Button>
         <div className="grid grid-cols-2 gap-2.5">

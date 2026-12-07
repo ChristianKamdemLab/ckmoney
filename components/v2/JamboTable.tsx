@@ -129,7 +129,7 @@ export const TableView: React.FC<TableProps> = ({ m, banner, locked, secondsLeft
     : r.kind === 'doubleKora' ? 'Double Kora ! Les deux derniers plis remportés avec des 3.'
     : `Dernier pli remporté avec le ${cardName(r.card!)}.`);
   const play = (c: Card) => { if (!sent) { setSent(true); onPlay(c); setTimeout(() => setSent(false), 600); } };
-  const badge = <span className="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center" style={{ background: C.ochre, color: C.ink }} title="Commandant">C</span>;
+  const badge = <span className="w-5 h-5 rounded-full text-[12px] font-bold flex items-center justify-center" style={{ background: C.ochre, color: C.ink }} title="Commandant">C</span>;
 
   return (
     <div className="min-h-[100dvh] w-full flex justify-center text-white" style={{ background: `radial-gradient(120% 80% at 50% 40%, #1B2654 0%, ${FELT} 60%, #080D20 100%)` }}>
@@ -138,7 +138,7 @@ export const TableView: React.FC<TableProps> = ({ m, banner, locked, secondsLeft
           <button onClick={() => setQuit(true)} aria-label="Quitter" className="w-11 h-11 flex items-center justify-center rounded-full active:bg-white/10"><Icon name="close" /></button>
           <div className="flex-1 text-center text-[14px] font-semibold leading-tight" style={{ color: 'rgba(255,255,255,.8)' }}>
             Manche {m.round} · pli {Math.min(m.trickNo, 5)} sur 5
-            {topLabel && <div className="text-[11px] font-medium" style={{ color: 'rgba(255,255,255,.5)' }}>{topLabel}</div>}
+            {topLabel && <div className="text-[12px] font-medium" style={{ color: 'rgba(255,255,255,.5)' }}>{topLabel}</div>}
           </div>
           <button onClick={() => setRules(true)} aria-label="Règles" className="w-11 h-11 flex items-center justify-center rounded-full active:bg-white/10"><Icon name="info" /></button>
         </div>

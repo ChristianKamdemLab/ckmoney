@@ -510,7 +510,7 @@ export const BorrowerSpace: React.FC<{
           {!p.embedded && <button onClick={() => setMenu(true)} aria-label="Mon compte" className="rounded-full" style={{ boxShadow: `0 0 0 2px ${C.night}` }}><Avatar name={p.profile?.fullName || p.user.name} size={36} /></button>}
         </div>
         <div className={p.embedded ? 'px-5 pt-2' : 'px-5 pt-14'}>
-          {p.embedded ? <h1 className="display text-[22px]">Mes emprunts</h1> : <h1 className="display text-[30px] leading-[1.05]">Bonjour<br />{firstName(p.profile?.fullName || p.user.name)}.</h1>}
+          {p.embedded ? <h1 className="display text-[26px]">Mes emprunts</h1> : <h1 className="display text-[26px] leading-[1.1]">Bonjour<br />{firstName(p.profile?.fullName || p.user.name)}.</h1>}
           {quiet ? (
             <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien en cours. Tu ne dois rien{targets.length === 1 && cards[targets[0]]?.firstName ? ` à ${cards[targets[0]]!.firstName}` : ''}.</div>
           ) : !p.loading && !open.some(l => l.status === 'active' || l.status === 'delay_requested') ? (

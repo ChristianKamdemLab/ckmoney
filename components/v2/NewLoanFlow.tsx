@@ -185,7 +185,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
           ))}
         </div>
       </div>
-      <div className="px-6 grid grid-cols-3 gap-1">
+      <div className="px-5 grid grid-cols-3 gap-1">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => (
           <button key={k} onClick={() => press(k)} aria-label={k === '⌫' ? 'Effacer' : k} className="h-[60px] rounded-[14px] text-[26px] font-medium active:bg-black/5">{k}</button>
         ))}
@@ -200,14 +200,14 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
       <TopBar onBack={() => setStep(1)} progress={[2, 3]} />
       <H1 sub={`${euro(amount, currency)} pour`}>À qui prêtes-tu ?</H1>
       {contactsSupported() && (
-        <div className="px-6 pt-5">
+        <div className="px-5 pt-5">
           <button onClick={pickContact} className="w-full h-14 rounded-2xl px-4 flex items-center gap-3 text-base font-semibold text-left" style={{ background: C.card }}>
             <Icon name="search" /><span className="flex-1">Choisir dans mes contacts</span><Icon name="chevron" size={18} />
           </button>
         </div>
       )}
       {friends.length > 0 && (
-        <div className="px-6 pt-6">
+        <div className="px-5 pt-6">
           <div className="text-[13px] font-semibold mb-3" style={{ color: C.mute }}>Récents</div>
           <div className="flex gap-4 overflow-x-auto pb-1">
             {friends.slice(0, 8).map(f => (
@@ -219,7 +219,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
         </div>
       )}
       <div className="mx-6 mt-6 h-px" style={{ background: C.border }} />
-      <div className="px-6 pt-5 flex flex-col gap-3.5">
+      <div className="px-5 pt-5 flex flex-col gap-3.5">
         <div className="text-[17px] font-bold">{friends.length || contactsSupported() ? 'Pas dans tes contacts ?' : 'Ton proche'}</div>
         <Field label="Prénom ou surnom" htmlFor="nick">
           <input id="nick" value={nickname} onChange={e => { setNickname(e.target.value); setFriend(null); }} className={inputClass} style={inputStyle} autoComplete="off" />
@@ -249,10 +249,10 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
           <span>{euro(amount, currency)} pour {friendLabel}{requested && amount !== requested ? ` (demandé : ${euro(requested, currency)})` : ''}</span>
           <button onClick={() => setStep(1)} className="font-semibold underline underline-offset-2" style={{ color: C.ink }}>Modifier le montant</button>
         </span>}>{requested ? 'Ta contre-proposition' : 'Comment veux-tu être remboursé ?'}</H1>
-        <div className="px-6 pt-5">
+        <div className="px-5 pt-5">
           <Chips value={plan} onChange={v => setPlan(v as any)} options={[{ id: 'once', label: 'En une fois' }, { id: 'm3', label: '3 mois' }, { id: 'm6', label: '6 mois' }, { id: 'custom', label: 'Sur mesure' }]} />
         </div>
-        <div className="px-6 pt-4">
+        <div className="px-5 pt-4">
           <Card className="p-4 flex flex-col gap-3">
             <div className="text-sm font-semibold">L'argent</div>
             <Chips value={alreadyGiven ? 'before' : 'now'} onChange={v => setLoanDate(v === 'now' ? today : (alreadyGiven ? loanDate : addMonths(today, -1)))}
@@ -269,7 +269,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
             )}
           </Card>
         </div>
-        <div className="px-6 pt-3">
+        <div className="px-5 pt-3">
           <Card className="p-4 flex flex-col gap-3.5">
             {schedule.length > 0 && (
               <div className="flex justify-between items-baseline">
@@ -308,7 +308,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
           </Card>
         </div>
 
-        <div className="px-6 pt-4 flex flex-col gap-2.5">
+        <div className="px-5 pt-4 flex flex-col gap-2.5">
           {cumulative > DECLARATION_THRESHOLD_EUR && (
             <Note tone="warn" icon="file">Au total, environ {Math.round(cumulative).toLocaleString('fr-FR')} € prêtés à {friendLabel} cette année : le prêt devra être déclaré (formulaire 2062) au printemps prochain.</Note>
           )}
@@ -387,7 +387,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
   return (
     <Screen>
       <TopBar right={<button onClick={() => result && onDone(result.loanId)} aria-label="Fermer" className="w-11 h-11 flex items-center justify-center"><Icon name="close" /></button>} />
-      <div className="px-6 pt-2 flex flex-col items-center text-center">
+      <div className="px-5 pt-2 flex flex-col items-center text-center">
         <div className="w-[72px] h-[72px] rounded-full flex items-center justify-center" style={{ background: C.greenSoft, color: C.green }}><Icon name="check" size={34} /></div>
         <h1 className="text-[26px] font-bold mt-5">{editLoan ? 'Contrat mis à jour' : 'Contrat signé'}</h1>
         <p className="text-[15px] mt-2 leading-[1.5]" style={{ color: C.mute }}>
@@ -395,14 +395,14 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
             : friend?.uid ? `${friendLabel} le voit déjà dans son appli. Tu peux aussi le prévenir sur WhatsApp.` : `Envoie maintenant le lien à ${friendLabel} pour qu'il le signe à son tour.`}
         </p>
       </div>
-      <div className="px-6 pt-7 flex flex-col gap-1.5">
+      <div className="px-5 pt-7 flex flex-col gap-1.5">
         <div className="text-[13px] font-semibold" style={{ color: C.mute }}>Aperçu du message</div>
         <div className="self-end max-w-[300px] px-3.5 py-3 text-sm leading-[1.45] rounded-[14px_14px_4px_14px]" style={{ background: '#DCF8C6', color: '#1B2B1E' }}>
           {sent.replace(link, '')}<span className="block mt-1.5 font-semibold break-all" style={{ color: '#0B6E99' }}>{link}</span>
         </div>
       </div>
       {!friend?.uid && (
-        <div className="px-6 pt-5"><Note icon="lock">Ce lien est personnel : la première personne qui l'ouvre et signe devient l'emprunteur, puis il ne fonctionne plus pour personne d'autre.</Note></div>
+        <div className="px-5 pt-5"><Note icon="lock">Ce lien est personnel : la première personne qui l'ouvre et signe devient l'emprunteur, puis il ne fonctionne plus pour personne d'autre.</Note></div>
       )}
       <Footer>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="w-full h-14 rounded-2xl text-base font-bold flex items-center justify-center gap-2.5 text-white" style={{ background: C.green }}>

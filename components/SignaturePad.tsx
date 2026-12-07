@@ -132,7 +132,7 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onSave, label }) => {
         <button 
           type="button" 
           onClick={clear}
-          className="text-slate-500 hover:text-red-500 transition-colors px-2 py-1.5 -mr-2 flex items-center gap-1.5 text-[13px] font-semibold"
+          className="text-slate-500 hover:text-red-500 transition-colors px-3 min-h-[44px] -my-2 -mr-3 flex items-center gap-1.5 text-[13px] font-semibold"
           title="Effacer"
         >
           <Eraser size={14} /> Effacer
@@ -153,7 +153,7 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onSave, label }) => {
           className="w-full h-full cursor-crosshair touch-none block"
         />
         {!isDrawing && (
-            <div className="absolute bottom-3 right-3 pointer-events-none opacity-30 text-[10px] text-slate-400 font-medium bg-white px-2 py-1 rounded-md">
+            <div className="absolute bottom-3 right-3 pointer-events-none text-[14px] text-slate-500 font-semibold bg-white px-2 py-1 rounded-md">
             Signe ici
             </div>
         )}

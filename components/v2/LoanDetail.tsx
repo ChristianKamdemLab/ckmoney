@@ -347,7 +347,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         )}
       </div>
 
-      <div className="px-6 pt-7 pb-2.5 flex items-baseline justify-between"><span className="text-[18px] font-extrabold">Échéancier</span><span className="text-[13px] font-bold" style={{ color: C.mute }}>{s.schedule.length} échéance{s.schedule.length > 1 ? 's' : ''}</span></div>
+      <div className="px-5 pt-7 pb-2.5 flex items-baseline justify-between"><span className="text-[18px] font-extrabold">Échéancier</span><span className="text-[13px] font-bold" style={{ color: C.mute }}>{s.schedule.length} échéance{s.schedule.length > 1 ? 's' : ''}</span></div>
       <div className="mx-5">
         <Card>
           {s.schedule.map((i, idx) => {
@@ -382,7 +382,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
 
       {history.length > 0 && (
         <>
-          <div className="px-6 pt-7 pb-2.5 text-[18px] font-extrabold">Activité</div>
+          <div className="px-5 pt-7 pb-2.5 text-[18px] font-extrabold">Activité</div>
           <div className="mx-5 pb-8">
             <Card>
               {history.map((p, i) => (

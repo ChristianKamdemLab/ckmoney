@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Screen, Card, Note, Skeleton, Icon, Toast, C, dateFr, NightHeader } from './ui';
+import { Screen, Card, Note, Skeleton, Icon, Toast, C, dateFr, NightHeader, ShareBar } from './ui';
 import { listInfo } from '../../services/infoService';
 import { InfoDay, InfoItem, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
@@ -29,7 +29,7 @@ const Topic: React.FC<{ it: InfoItem; n: number }> = ({ it, n }) => {
       {paras.map((p, i) => <p key={i} className="serif text-[16.5px] leading-[1.65] mt-3" style={{ color: '#22263A' }}>{frTypo(p)}</p>)}
       {keep && (
         <div className="mt-4 rounded-xl px-3.5 py-3" style={{ background: C.ochreSoft }}>
-          <div className="text-[11.5px] font-extrabold uppercase tracking-[.06em]" style={{ color: C.ochreText }}>À retenir</div>
+          <div className="text-[12px] font-extrabold uppercase tracking-[.06em]" style={{ color: C.ochreText }}>À retenir</div>
           <div className="text-[14.5px] leading-snug mt-1 font-medium" style={{ color: C.ink }}>{frTypo(cap(keep))}</div>
         </div>
       )}
@@ -38,7 +38,7 @@ const Topic: React.FC<{ it: InfoItem; n: number }> = ({ it, n }) => {
           <div className="text-[12px] font-semibold mt-4" style={{ color: C.mute }}>Sources</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {it.sources.map(s => (
-              <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] font-semibold px-3 py-1.5 rounded-full inline-flex items-center gap-1" style={{ background: C.soft, color: C.ink }}>
+              <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold px-3.5 min-h-[40px] rounded-full inline-flex items-center gap-1" style={{ background: C.soft, color: C.ink }}>
                 {s.name} <Icon name="arrow" size={13} />
               </a>
             ))}
@@ -49,21 +49,10 @@ const Topic: React.FC<{ it: InfoItem; n: number }> = ({ it, n }) => {
   );
 };
 
-const Share: React.FC<{ day: InfoDay; onCopied: () => void }> = ({ day, onCopied }) => {
+const Share: React.FC<{ day: InfoDay; onToast: (m: string) => void }> = ({ day, onToast }) => {
   const link = `${ORIGIN}/i/${day.date}`;
   const text = `${infoTitle(day.items.length)} · ${dayName(day.date)}\n\n${day.items.map(i => `• ${SCOPE_LABEL[i.scope]} : ${i.title}`).join('\n')}\n\n${link}`;
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-        className="h-12 rounded-xl flex items-center justify-center gap-2 text-[14.5px] font-bold text-white" style={{ background: C.green }}>
-        <Icon name="chat" size={17} /> Partager
-      </a>
-      <button onClick={() => { navigator.clipboard?.writeText(link).then(onCopied).catch(() => undefined); }}
-        className="h-12 rounded-xl flex items-center justify-center gap-2 text-[14.5px] font-bold" style={{ background: C.soft, color: C.ink }}>
-        <Icon name="copy" size={17} /> Copier le lien
-      </button>
-    </div>
-  );
+  return <ShareBar url={link} text={text} onToast={onToast} />;
 };
 
 const InfoScreen: React.FC<{ onBack: () => void; initialScope?: InfoScope; initialDate?: string }> = ({ onBack, initialScope, initialDate }) => {
@@ -93,7 +82,7 @@ const InfoScreen: React.FC<{ onBack: () => void; initialScope?: InfoScope; initi
         {failed && <Note tone="warn">L’actu du jour n’a pas pu être chargée. Vérifie ta connexion.</Note>}
         {days && !failed && !days.length && <Card className="px-5 py-8 text-center"><div className="text-[15px] font-semibold">L’actu en 3 points arrive demain matin</div></Card>}
         {day && day.items.map((it, i) => <Topic key={day.date + it.scope} it={it} n={i + 1} />)}
-        {day && day.items.length > 0 && <Share day={day} onCopied={() => setToast('Lien copié')} />}
+        {day && day.items.length > 0 && <Share day={day} onToast={setToast} />}
         {older.length > 0 && (
           <>
             <div className="text-[15px] font-bold pt-3">Les jours précédents</div>
@@ -101,7 +90,7 @@ const InfoScreen: React.FC<{ onBack: () => void; initialScope?: InfoScope; initi
               {older.map((d, n) => (
                 <button key={d.date} onClick={() => open(d.date)} className="w-full text-left px-4 py-3.5 flex items-center gap-3" style={{ borderTop: n ? `1px solid ${C.line}` : undefined }}>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>{dayName(d.date)}</div>
+                    <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>{dayName(d.date)}</div>
                     {d.items.map(i => (
                       <div key={i.scope} className="flex items-start gap-2 mt-1">
                         <span className="w-2 h-2 rounded-full mt-[7px] shrink-0" style={{ background: SCOPE_COLOR[i.scope] }} />

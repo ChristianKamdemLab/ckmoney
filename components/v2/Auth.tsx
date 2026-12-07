@@ -77,7 +77,7 @@ const Auth: React.FC<{ context?: string; onBack?: () => void }> = ({ context, on
           <div className="mt-7 max-w-[320px]">
             <div className="text-[12px] font-semibold" style={{ color: C.ochreText }}>Et pour les proches inscrits</div>
             <div className="flex flex-wrap justify-center gap-1.5 mt-2.5">
-              {['Le mot du jour', 'Articles et revue de presse', 'Radio CK', 'Sorties', 'Jeux entre amis'].map(t => (
+              {['L’actu en 3 points', 'Le mot du jour', 'Articles et revue de presse', 'Radio CK', 'Sorties', 'Jeux entre amis'].map(t => (
                 <span key={t} className="text-[12.5px] font-semibold px-3 py-1.5 rounded-full" style={{ background: C.card, color: C.ink }}>{t}</span>
               ))}
             </div>
@@ -86,10 +86,10 @@ const Auth: React.FC<{ context?: string; onBack?: () => void }> = ({ context, on
       </div>
       <div className="px-5 pb-[max(env(safe-area-inset-bottom),24px)] flex flex-col gap-2.5">
         {error && <Note tone="danger">{error}</Note>}
-        <button onClick={google} disabled={!!busy} className="h-14 rounded-2xl flex items-center justify-center gap-3 text-base font-bold bg-white border-[1.5px] disabled:opacity-60" style={{ borderColor: C.border, color: C.ink }}>
+        <button onClick={google} disabled={!!busy} className="h-[52px] rounded-xl flex items-center justify-center gap-3 text-base font-bold bg-white border-[1.5px] disabled:opacity-60" style={{ borderColor: C.border, color: C.ink }}>
           <GoogleMark /> {busy === 'g' ? 'Connexion…' : 'Continuer avec Google'}
         </button>
-        <Button variant="secondary" onClick={() => { setMode('signup'); setError(null); }}>Continuer avec un e-mail</Button>
+        <Button variant="secondary" className="border-[1.5px]" onClick={() => { setMode('signup'); setError(null); }}>Continuer avec un e-mail</Button>
         <InstallButton />
       </div>
     </Screen>

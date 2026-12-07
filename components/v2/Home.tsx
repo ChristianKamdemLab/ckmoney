@@ -78,9 +78,10 @@ const useUnread = (uid: string) => {
 };
 
 const Section: React.FC<{ title: string; action?: string; onAction?: () => void }> = ({ title, action, onAction }) => (
-  <div className="px-5 pt-7 pb-3 flex items-baseline justify-between">
+  <div className="px-5 pt-7 pb-3 flex items-center justify-between">
     <h2 className="text-[18px] font-extrabold">{title}</h2>
-    {action && onAction && <button onClick={onAction} className="text-[14px] font-bold" style={{ color: C.ochreText }}>{action}</button>}
+    {/* Zone tactile de 44 px (revue UX 07/12), sans changer la hauteur de la ligne */}
+    {action && onAction && <button onClick={onAction} className="text-[14px] font-bold min-h-[44px] -my-3 pl-3 -mr-1 pr-1 flex items-center" style={{ color: C.ochreText }}>{action}</button>}
   </div>
 );
 
@@ -132,7 +133,7 @@ const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: rec
                   </span>
                   <span className="flex items-center gap-2 mt-2">
                     <span className="text-[15px] font-extrabold leading-[1.25] truncate">{f.title}</span>
-                    <span className="shrink-0 flex items-center gap-[3px] px-[7px] py-[2px] rounded-full text-[11.5px] font-extrabold" style={{ background: C.mango, color: C.ink }}>
+                    <span className="shrink-0 flex items-center gap-[3px] px-[7px] py-[2px] rounded-full text-[12px] font-extrabold" style={{ background: C.mango, color: C.ink }}>
                       <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor" /></svg>
                       {String(f.rating).replace('.', ',')}
                     </span>
@@ -185,15 +186,15 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
       <div className="px-5 pt-[max(env(safe-area-inset-top),18px)] pb-2 flex items-center justify-between">
         <button onClick={nav.onActivity} aria-label={unread ? `Notifications, ${unread} nouvelles` : 'Notifications'} className="relative w-11 h-11 rounded-full flex items-center justify-center" style={{ background: C.card, color: C.ink }}>
           <Icon name="bell" size={21} />
-          {unread > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-extrabold flex items-center justify-center" style={{ background: C.coral, color: '#fff' }}>{unread > 9 ? '9+' : unread}</span>}
+          {unread > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-extrabold flex items-center justify-center" style={{ background: C.coral, color: '#fff' }}>{unread > 9 ? '9+' : unread}</span>}
         </button>
         <CKLogo size="sm" />
         <button onClick={() => nav.onTab('profile')} aria-label="Mon profil" className="rounded-full"><Avatar name={profile?.fullName || user.name} size={44} /></button>
       </div>
 
       <div className="px-5">
-        <div className="text-[13px] font-bold capitalize" style={{ color: C.mute }}>{dateFr(parisDay(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-        <h1 className="display text-[24px] leading-tight mt-0.5 mb-3.5">Bonjour {name}</h1>
+        <div className="text-[13px] font-bold" style={{ color: C.mute }}>{(d => d.charAt(0).toUpperCase() + d.slice(1))(dateFr(parisDay(), { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
+        <h1 className="display text-[26px] leading-tight mt-0.5 mb-3.5">Bonjour {name}</h1>
 
         {alert && (
           <button onClick={() => nav.onTab('loans')} className="w-full mb-3 rounded-2xl px-4 py-3 flex items-center gap-3 text-left" style={{ background: C.redSoft, color: C.red }}>
@@ -207,19 +208,19 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
           // « L'actu en 3 points » (03/12, remplace la carte du décryptage) : un titre par sujet, toute la carte ouvre l'essentiel du jour
           <div className="relative overflow-hidden rounded-[20px] px-4 pt-3.5 pb-3" style={{ background: C.night, color: C.nightText }}>
             <span aria-hidden="true" className="absolute rounded-full" style={{ width: 96, height: 96, background: C.mango, top: -58, right: -34 }} />
-            <div className="relative z-[1] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>{infoTitle(day.items.length)}{day.date === parisDay() ? '' : ' · hier'}</span></div>
+            <div className="relative z-[1] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>{infoTitle(day.items.length)}{day.date === parisDay() ? '' : ' · hier'}</span></div>
             <div className="relative z-[1] mt-1.5 flex flex-col">
               {day.items.map((it, i) => (
                 <button key={it.scope} onClick={() => nav.onInfo(it.scope)} className="text-left py-2 flex items-start gap-2.5" style={{ borderTop: i ? '1px solid rgba(255,255,255,.12)' : undefined }}>
-                  <span className="mt-[3px] shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center text-[11.5px] font-extrabold" style={{ background: SCOPE_DOT[it.scope], color: C.ink }}>{i + 1}</span>
+                  <span className="mt-[3px] shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center text-[12px] font-extrabold" style={{ background: SCOPE_DOT[it.scope], color: C.ink }}>{i + 1}</span>
                   <span className="min-w-0 flex flex-col">
-                    <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'rgba(255,255,255,.6)' }}>{SCOPE_LABEL[it.scope]}</span>
+                    <span className="text-[12px] font-bold uppercase tracking-wide" style={{ color: 'rgba(255,255,255,.6)' }}>{SCOPE_LABEL[it.scope]}</span>
                     <span className="text-[15px] leading-[1.3] font-extrabold line-clamp-2">{frTypo(it.title)}</span>
                   </span>
                 </button>
               ))}
             </div>
-            <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-10 rounded-xl text-[14px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
+            <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-12 rounded-xl text-[14.5px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
               Tout lire <Icon name="chevron" size={16} />
             </button>
           </div>
@@ -270,7 +271,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
 
       <VendrediShow />
 
-      <Section title="Jouer entre amis" action="Tout" onAction={() => nav.onTab('amis')} />
+      <Section title="Jouer entre amis" action="Tout voir" onAction={() => nav.onTab('amis')} />
       <div className="grid grid-cols-4 gap-2 px-5">
         {([
           ['M', 'Mot du jour', C.ochreSoft, C.ochreText, nav.onMot],
@@ -431,7 +432,7 @@ export const AmisTab: React.FC<{ nav: Nav }> = ({ nav }) => {
               <button key={e.id} onClick={() => nav.onEvents(e.id)} className="w-full flex items-center gap-3.5 px-3.5 py-3 text-left" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
                 <span className="w-12 h-[52px] rounded-xl flex flex-col items-center justify-center shrink-0 leading-none" style={{ background: C.night, color: C.nightText }}>
                   <span className="text-[18px] font-extrabold">{dayBlock(e.startsAt).day}</span>
-                  <span className="text-[10.5px] font-extrabold uppercase mt-1" style={{ color: C.mango }}>{dayBlock(e.startsAt).month}</span>
+                  <span className="text-[12px] font-extrabold uppercase mt-1" style={{ color: C.mango }}>{dayBlock(e.startsAt).month}</span>
                 </span>
                 <span className="flex-1 min-w-0"><span className="block text-[15px] font-extrabold truncate">{e.title}</span><span className="block text-[13px] truncate" style={{ color: C.mute }}>{isLive(e) ? 'En cours' : e.venue || ''}</span></span>
                 <span style={{ color: C.mute }}><Icon name="chevron" size={18} /></span>

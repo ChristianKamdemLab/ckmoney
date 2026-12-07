@@ -61,7 +61,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
   .head:after { content:''; position:absolute; width:110px; height:110px; border-radius:50%; background:var(--ochre); top:-62px; right:-36px; }
   .head .k { color:var(--ochre); font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
   .head h1 { margin:6px 0 0; font-size:25px; line-height:1.2; font-weight:800; }
-  .head .d { color:rgba(255,255,255,.7); font-size:14.5px; margin-top:4px; text-transform:capitalize; }
+  .head .d { color:rgba(255,255,255,.7); font-size:14.5px; margin-top:4px; }
   .topic { background:#fff; border-radius:20px; padding:20px 20px 20px 26px; margin-top:14px; position:relative; overflow:hidden; }
   .topic:before { content:''; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--c); }
   .kick { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
@@ -88,7 +88,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
 <body>
 <div class="wrap">
   <div class="brand"><b>CK<i>·</i>MONEY</b><a id="open-app" href="/?info">Ouvrir l'appli</a></div>
-  <div class="head"><div class="k">CKMoney · chaque matin</div><h1>${e(name)}</h1>${when ? `<div class="d">${e(when)}</div>` : ''}</div>
+  <div class="head"><div class="k">CKMoney · chaque matin</div><h1>${e(name)}</h1>${when ? `<div class="d">${e(when.charAt(0).toUpperCase() + when.slice(1))}</div>` : ''}</div>
   ${ok ? items!.map((it, i) => topic(it, i + 1)).join('') : `<p class="empty">${e(desc)}</p>`}
   <div class="cta">
     <h3>Chaque matin, l’actu en 3 points sur CKMoney</h3>

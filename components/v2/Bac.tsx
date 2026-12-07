@@ -38,8 +38,8 @@ const Lobby: React.FC<{ t: BacTable; uid: string; onLeave: () => void }> = ({ t,
   const all = [...new Set([...DEFAULT_CATEGORIES, ...MORE_CATEGORIES, ...t.categories])];
   return (
     <Screen>
-      <TopBar onBack={onLeave} title="Baccalauréat" />
-      <ShareBox name={tableName(t)} code={t.code} link={bacLink(t.code)} text={`On fait un Baccalauréat ? Rejoins la table ${tableName(t)}, sans feuille ni stylo : ${bacLink(t.code)}`} onCopied={() => setToast('Lien copié')}
+      <TopBar onBack={onLeave} title="Petit bac" />
+      <ShareBox name={tableName(t)} code={t.code} link={bacLink(t.code)} text={`On fait un petit bac ? Rejoins la table ${tableName(t)}, sans feuille ni stylo : ${bacLink(t.code)}`} onCopied={() => setToast('Lien copié')}
         onRename={isHost ? async () => { setBusy('rename'); try { await bac('rename', { code: t.code }); } catch (e) { setToast(errorText(e)); } finally { setBusy(null); } } : undefined} renaming={busy === 'rename'} />
       <div className="px-5 pt-6 pb-2 text-[15px] font-bold">Joueurs ({t.seats.length})</div>
       <div className="px-5">
@@ -243,7 +243,7 @@ const Review: React.FC<{ t: BacTable; uid: string; onExit: () => void }> = ({ t,
                 <div key={a.uid} className="flex items-center gap-3 px-4 py-2.5" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
                   <div className="w-16 shrink-0 text-[13px] font-semibold truncate" style={{ color: C.mute }}>{nameOf(t, a.uid, uid)}</div>
                   <div className={`flex-1 min-w-0 text-[16px] font-semibold truncate ${out || a.auto ? 'line-through' : ''}`} style={{ color: a.auto || out ? C.mute : C.ink }}>{a.text || '—'}</div>
-                  {a.auto ? <span className="text-[11px] font-bold px-2 py-1 rounded-full" style={{ background: C.soft, color: C.mute }}>{a.auto === 'vide' ? 'vide' : `pas un ${t.letter}`}</span>
+                  {a.auto ? <span className="text-[12px] font-bold px-2 py-1 rounded-full" style={{ background: C.soft, color: C.mute }}>{a.auto === 'vide' ? 'vide' : `pas un ${t.letter}`}</span>
                     : a.uid === uid ? (votes.length ? <span className="text-[12px] font-semibold" style={{ color: out ? C.red : C.ochreText }}>contestée {votes.length}</span> : null)
                     : (
                       <button onClick={() => act(k, 'vote', { cat: c, target: a.uid, on: !mine })} disabled={busy === k}
@@ -366,29 +366,29 @@ const Bac: React.FC<{ playerName: string; onBack?: () => void; guest?: boolean; 
   };
   const hostName = useMemo(() => table?.seats.find(s => s.uid === table.hostUid)?.name, [table?.hostUid, table?.seats]);
 
-  if (error && !uid) return <Screen><TopBar onBack={onBack} title="Baccalauréat" /><div className="px-5 pt-4"><Note tone="danger">{error}</Note></div></Screen>;
+  if (error && !uid) return <Screen><TopBar onBack={onBack} title="Petit bac" /><div className="px-5 pt-4"><Note tone="danger">{error}</Note></div></Screen>;
   if (!uid) return <div className="min-h-[100dvh]" style={{ background: FELT }} />;
 
   if (!code) return (
-    <NameStep topTitle="Baccalauréat" eyebrow="Le petit bac entre amis" title="Une lettre, des catégories, le plus rapide dit STOP."
+    <NameStep topTitle="Petit bac" eyebrow="Le petit bac entre amis" title="Une lettre, des catégories, le plus rapide dit STOP."
       desc="Crée une table et envoie le lien : chacun joue sur son téléphone, sans feuille ni stylo. Celui qui quitte l'appli pour chercher sur internet, ça se voit."
       cta="Créer une table" initial={name} busy={busy} error={error} onBack={onBack || (() => undefined)} onSubmit={n => go('create', n)} />
   );
   if (table === undefined) return <div className="min-h-[100dvh]" style={{ background: FELT }} />;
   if (table === null) return (
-    <Screen><TopBar onBack={exit} title="Baccalauréat" />
+    <Screen><TopBar onBack={exit} title="Petit bac" />
       <div className="px-5 pt-4 flex flex-col gap-3"><Note tone="warn">{ERRORS.table_introuvable}</Note><Button onClick={exit}>Retour</Button></div>
     </Screen>
   );
   const seated = table.seats.some(s => s.uid === uid);
   if (!seated) {
     if (table.status !== 'lobby') return (
-      <Screen><TopBar onBack={exit} title="Baccalauréat" />
+      <Screen><TopBar onBack={exit} title="Petit bac" />
         <div className="px-5 pt-4 flex flex-col gap-3"><Note tone="warn">{ERRORS.partie_commencee}</Note><Button onClick={exit}>Retour</Button></div>
       </Screen>
     );
     return (
-      <NameStep topTitle="Baccalauréat" eyebrow="Le petit bac entre amis" title={`Table ${tableName(table)}`}
+      <NameStep topTitle="Petit bac" eyebrow="Le petit bac entre amis" title={`Table ${tableName(table)}`}
         desc={`Avec ${hostName || 'ton ami'} · ${table.seats.length} joueur${table.seats.length > 1 ? 's' : ''} · ${table.rounds} manches.`}
         cta="M'asseoir à la table" initial={name} busy={busy} error={error} onBack={exit} onSubmit={n => go('join', n)} />
     );

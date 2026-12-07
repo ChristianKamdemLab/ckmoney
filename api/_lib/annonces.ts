@@ -55,7 +55,7 @@ export const NEWS_2026_11_13: NewsEmail = {
     },
     {
       title: 'Jeux entre amis',
-      text: "Jambo (Fap Fap), Baccalauréat et Le Wiseman : chacun joue sur son téléphone, tes amis rejoignent la table avec un lien, sans compte. Les tables portent des noms de légendes du foot et de séries cultes. On joue pour des points, jamais pour de l'argent.",
+      text: "Jambo (Fap Fap), Petit bac et Le Wiseman : chacun joue sur son téléphone, tes amis rejoignent la table avec un lien, sans compte. Les tables portent des noms de légendes du foot et de séries cultes. On joue pour des points, jamais pour de l'argent.",
       link: { label: 'Lancer une partie de Jambo', url: `${APP}/jambo` },
     },
     {
