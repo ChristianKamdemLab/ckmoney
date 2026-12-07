@@ -59,3 +59,13 @@ export const requestNotice = (doc: Record<string, unknown>) => {
   const name = String(doc.borrowerName || doc.borrowerNickname || '').trim().split(/\s+/)[0].replace(/[<>]/g, '').slice(0, 30) || 'Un proche';
   return { title: 'Nouvelle demande', message: `${name} te demande ${doc.amount} ${String(doc.currency).replace(/[<>]/g, '')}.` };
 };
+
+/** L'emprunteur peut-il recevoir l'IBAN et le nom du prêteur (/api/remind, action « lenderIban ») ?
+ *  Oui pour une offre du prêteur. Pour une demande de l'ami, seulement une fois acceptée par le prêteur
+ *  (signature ou contrat écrits) : une simple demande, que n'importe quel compte peut créer vers n'importe
+ *  quel prêteur, ne donne pas accès à son IBAN (audit du 07/12). */
+export const canSeeLenderIban = (loan: any, uid: string) => {
+  if (!loan || !uid || loan.borrowerUid !== uid) return false;
+  if (loan.initiatedBy !== 'borrower') return true;
+  return !!loan.lenderSignature || !!loan.contractHash;
+};
