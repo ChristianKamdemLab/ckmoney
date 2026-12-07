@@ -2,7 +2,7 @@ import { adminAuth, adminDb, pushToUser, verifiedEmail, lenderMailAllowed } from
 import { sendReminderMail } from './_lib/mail.js';
 import { computeSituation } from '../utils/schedule.js';
 import { LEGAL_INTEREST_RATE } from '../config/legal.js';
-import { checkRequest, requestNotice, MAX_PENDING, MAX_PER_DAY } from './_lib/loanRequest.js';
+import { checkRequest, requestNotice, canSeeLenderIban, MAX_PENDING, MAX_PER_DAY } from './_lib/loanRequest.js';
 import { acceptedDelay } from './_lib/delay.js';
 import { isRequestBanned } from './_lib/reminders.js';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -65,9 +65,10 @@ export default async function handler(req: any, res: any) {
     const snap = await ref.get();
     const loan: any = snap.exists ? { id: snap.id, ...snap.data() } : null;
     // IBAN actuel du prêteur, pour l'emprunteur de ce prêt seulement (30/11) : utile aux prêts créés
-    // avant que le prêteur renseigne son IBAN. Jamais exposé à d'autres membres.
+    // avant que le prêteur renseigne son IBAN. Jamais exposé à d'autres membres, ni sur une simple demande
+    // pas encore acceptée (audit du 07/12 : tout compte peut créer une demande vers n'importe quel prêteur).
     if (input.action === 'lenderIban') {
-      if (!loan || loan.borrowerUid !== caller.uid || caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).end();
+      if (!canSeeLenderIban(loan, caller.uid) || caller.firebase?.sign_in_provider === 'anonymous') return res.status(403).end();
       const p = (await adminDb.collection('profiles').doc(loan.lenderUid).get()).data();
       return res.status(200).json({ iban: String(p?.iban || loan.lenderIban || '').trim(), holder: String(p?.fullName || loan.lenderName || '') });
     }
