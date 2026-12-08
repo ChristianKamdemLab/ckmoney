@@ -4,7 +4,7 @@ import { Screen, TopBar, Amount, Button, Card, Field, inputClass, inputStyle, No
 import { computeSituation, effectiveLateRate, toISODate } from '../../utils/schedule';
 import { LEGAL_INTEREST_RATE, rateCapFor } from '../../config/legal';
 import {
-  recordPaymentByLender, reviewPayment, markLoanPaid, declarePayment, requestDelay, respondToDelay, deleteOffer, inviteLinkFor,
+  recordPaymentByLender, reviewPayment, markLoanPaid, declarePayment, respondToDelay, deleteOffer, inviteLinkFor,
   getLenderCard, payUrl, payProvider, markFundsSent, verifyContract,
 } from '../../services/loanService';
 import ContractPreview from '../ContractPreview';
@@ -40,7 +40,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
   const lateRate = effectiveLateRate(loan, LEGAL_INTEREST_RATE);
   const other = isLender ? (loan.borrowerNickname || firstName(loan.borrowerName)) : firstName(loan.lenderName);
   const pending = loan.status === 'pending_borrower';
-  const [sheet, setSheet] = useState<null | 'pay' | 'delay' | 'more' | 'remind'>(null);
+  const [sheet, setSheet] = useState<null | 'pay' | 'more' | 'remind'>(null);
   const [fix, setFix] = useState<null | 'waive' | Payment>(null); // correction du prêteur à confirmer
   const [showContract, setShowContract] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -48,7 +48,6 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
   const [payAmount, setPayAmount] = useState(String(Math.round((s.isOverdue ? s.overdueAmount + s.lateInterest + s.penalty : (s.nextInstallment ? s.nextInstallment.outstanding + s.lateInterest + s.penalty : s.totalDueNow)) * 100) / 100));
   const [payDate, setPayDate] = useState(toISODate(new Date()));
   const [payMethod, setPayMethod] = useState('Virement');
-  const [delayDate, setDelayDate] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
   const [contractCheck, setContractCheck] = useState(loan.contractCheck);
   useEffect(() => {
@@ -225,7 +224,6 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         ) : (
           <>
             <Action icon="check" label="J'ai payé" tone="mango" onClick={() => setSheet('pay')} />
-            <Action icon="calendar" label="Délai" onClick={() => setSheet('delay')} />
             <Action icon="file" label="Contrat" onClick={() => setShowContract(true)} />
             {payLink ? <Action icon="arrow" label="Payer" tone="green" href={payLink} onClick={() => undefined} /> : <div />}
           </>
@@ -431,18 +429,6 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
       </Sheet>
 
       {/* Délai */}
-      <Sheet open={sheet === 'delay'} onClose={() => setSheet(null)} title="Proposer une nouvelle date">
-        <div className="flex flex-col gap-4">
-          <Field label="Nouvelle date souhaitée" htmlFor="dd"><input id="dd" type="date" min={toISODate(new Date())} value={delayDate} onChange={e => setDelayDate(e.target.value)} className={inputClass} style={inputStyle} /></Field>
-          {delayDate && <QuoteTable date={delayDate} />}
-          {lateRate > 0 || delayRateApplies ? (
-            <Note tone="warn">
-              En proposant cette date, tu acceptes {delayRateApplies ? <>le taux de report de <strong>{delayRate.toLocaleString('fr-FR')} % par an</strong> fixé par {other}, appliqué depuis l'échéance manquée</> : <>que les intérêts de retard ({lateRate.toLocaleString('fr-FR')} % par an) continuent de courir</>} jusqu'au paiement. {other} reçoit ta proposition avec ce détail, et l'accepte ou la refuse.
-            </Note>
-          ) : <Note>{other} reçoit ta proposition et l'accepte ou la refuse.</Note>}
-          <Button disabled={!delayDate || loan.status !== 'active'} busy={busy === 'delay'} onClick={() => run('delay', () => requestDelay(loan, delayDate, quoteAt(delayDate) || undefined, delayRate), 'Proposition envoyée')}>Envoyer la proposition</Button>
-        </div>
-      </Sheet>
 
       {/* Plus */}
       <Sheet open={sheet === 'remind'} onClose={() => setSheet(null)} title={`Relancer ${other}`}>

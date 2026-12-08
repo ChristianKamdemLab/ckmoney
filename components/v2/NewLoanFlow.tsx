@@ -77,7 +77,8 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
   const [lateMode, setLateMode] = useState<'legal' | 'none' | 'custom'>(editLoan?.lateRateMode || 'legal');
   const [lateRate, setLateRate] = useState(editLoan?.lateRateMode === 'custom' ? (editLoan.lateInterestRate || 3) : 3);
   const [penaltyRate, setPenaltyRate] = useState<number>(editLoan ? (editLoan.penaltyRate || 0) : (profile.penaltyRate || 0));
-  const [delayRate, setDelayRate] = useState<number>(editLoan ? (editLoan.delayRate || 0) : (profile.delayRate || 0));
+  // Plus de taux de report pour les nouveaux prêts : les demandes de délai ont été retirées (08/12)
+  const delayRate = editLoan ? (editLoan.delayRate || 0) : 0;
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [drawnSig, setDrawnSig] = useState('');
@@ -354,10 +355,6 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
                 <input type="range" min={0.5} max={cap} step={0.25} value={lateRate} onChange={e => setLateRate(parseFloat(e.target.value))} className="w-full accent-[#0E1533]" />
               </Field>
             )}
-            <Field label={`Taux de report : ${delayRate ? `${Math.min(cap, delayRate).toLocaleString('fr-FR')} % par an` : 'taux de retard'}`}
-              hint={`Appliqué si ton proche demande une nouvelle date, depuis l'échéance manquée. Maximum ${cap.toLocaleString('fr-FR')} % pour ce montant.`}>
-              <input type="range" min={0} max={cap} step={0.5} value={Math.min(cap, delayRate)} onChange={e => setDelayRate(parseFloat(e.target.value))} className="w-full accent-[#0E1533]" />
-            </Field>
             <div>
               <Field label="Devise" htmlFor="cur">
                 <select id="cur" value={currency} onChange={e => setCurrency(e.target.value)} className={inputClass} style={inputStyle}>

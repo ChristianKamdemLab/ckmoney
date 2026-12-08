@@ -111,11 +111,7 @@ service cloud.firestore {
         && !changed().hasAny(termsFields())
         && request.resource.data.borrowerSignedHash == request.resource.data.contractHash;
 
-      //      3) demande un report d'échéance.
-      allow update: if isBorrowerOf(resource.data)
-        && resource.data.status == 'active'
-        && request.resource.data.status == 'delay_requested'
-        && changed().hasOnly(['status', 'delayProposedDate', 'delayRequestDate']);
+      //      3) (retiré le 08/12) : plus de demande de report d'échéance par l'emprunteur.
 
       allow delete: if isLenderOf(resource.data) && resource.data.status in ['pending_borrower', 'declined'];
 
