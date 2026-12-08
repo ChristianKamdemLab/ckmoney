@@ -44,7 +44,7 @@ export const overdueSlot = (now = new Date()) => {
 /** Avertissement des relances (choix de Christian le 05/12) : après 3 relances sans remboursement, le
  *  proche ne peut plus JAMAIS faire de demande de prêt (blocage définitif, même s'il rembourse ensuite).
  *  Le blocage est posé au 4e jour de relance, s'il n'a toujours ni payé, ni déclaré son paiement, ni
- *  demandé un délai : il a donc eu trois avertissements. Le prêteur peut toujours lui proposer un prêt. */
+ *  demandé un délai (les demandes de délai ont été retirées le 08/12) : il a donc eu trois avertissements. Le prêteur peut toujours lui proposer un prêt. */
 export const BAN_AFTER = 3;
 export const overdueWarning = (round: number) =>
   round < BAN_AFTER ? ` Attention : sans remboursement après la ${BAN_AFTER}e relance, tu ne pourras plus jamais faire de demande de prêt sur CKMoney.`
@@ -91,7 +91,7 @@ export const sendOverdueRounds = async (now = new Date()) => {
     const total = Math.round((s.overdueAmount + s.lateInterest + s.penalty) * 100) / 100;
     const interest = (s.penalty > 0 ? ` Pénalité de retard : ${eur(s.penalty, loan.currency)}.` : '') + (s.lateInterest > 0 ? ` Intérêts de retard à ce jour : ${eur(s.lateInterest, loan.currency)}.` : '');
     sent += await notify(loan.borrowerUid, loan.id, 'danger', `Remboursement en retard de ${s.daysLate} jour${s.daysLate > 1 ? 's' : ''}`,
-      `${eur(s.overdueAmount, loan.currency)} dus à ${lender} depuis le ${fmtDate(oldest.dueDate)}.${interest} Paie ou propose une nouvelle date dans CKMoney.${overdueWarning(round)}`,
+      `${eur(s.overdueAmount, loan.currency)} dus à ${lender} depuis le ${fmtDate(oldest.dueDate)}.${interest} Rembourse dès que possible depuis CKMoney.${overdueWarning(round)}`,
       borrowerMail ? { to: borrowerMail, replyTo: lenderMail, fromName: lender || 'CKMoney', payUrl: payUrl(card?.paymentLink || loan.lenderPaymentLink, total, loan.currency) } : undefined);
   }
   return { slot, sent };

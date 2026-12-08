@@ -218,17 +218,16 @@ export const BorrowerSignFlow: React.FC<{
           ['Intérêts', loan.interestRate ? `${loan.interestRate.toLocaleString('fr-FR')} % par an` : 'Aucun'],
           ['Intérêts de retard', loan.lateRateMode === 'none' ? 'Aucun' : loan.lateRateMode === 'legal' ? `Taux légal, ${LEGAL_INTEREST_RATE.toLocaleString('fr-FR')} % par an` : `${(loan.lateInterestRate || 0).toLocaleString('fr-FR')} % par an`],
           ...(loan.penaltyRate ? [['Pénalité si retard', `${loan.penaltyRate.toLocaleString('fr-FR')} % des sommes impayées, une fois`] as [string, string]] : []),
-          ...(loan.delayRate ? [['Si tu demandes un délai', `${loan.delayRate.toLocaleString('fr-FR')} % par an depuis l'échéance`] as [string, string]] : []),
         ]} />
       </div>
       <div className="px-6 pt-4">
         {overdueFrom ? (
           <Note tone="warn">
             Le remboursement était prévu le {dateFr(overdueFrom, { day: 'numeric', month: 'long' })}. En signant, tu reconnais devoir cette somme.
-            Tu pourras ensuite rembourser tout de suite, ou proposer une nouvelle date à {lender}
+            Pense à rembourser {lender} dès que possible
             {loan.lateRateMode !== 'none' ? <> : les intérêts de retard ({lateRateNum.toLocaleString('fr-FR')} % par an) courent alors depuis le {dateFr(overdueFrom, { day: 'numeric', month: 'long' })} jusqu'au paiement</> : null}.
           </Note>
-        ) : <Note>Tu peux rembourser plus tôt, sans frais. Si tu as besoin de plus de temps, tu pourras demander un délai depuis l'appli.</Note>}
+        ) : <Note>Tu peux rembourser plus tôt, sans frais. Pense à rembourser à la date prévue : des rappels te seront envoyés.</Note>}
       </div>
       <Footer><Button onClick={() => setStep(needsIdentity ? 'identity' : 'sign')}>Continuer</Button></Footer>
     </Screen>
@@ -260,12 +259,12 @@ export const BorrowerSignFlow: React.FC<{
 
   return (
     <Done title="C'est signé" sub={overdueFrom
-      ? <>{lender} est prévenu. Le remboursement est en retard : règle-le maintenant, ou propose une nouvelle date avec le bouton « Délai » de ton prêt.</>
+      ? <>{lender} est prévenu. Le remboursement est en retard : règle-le dès que possible.</>
       : <>{lender} est prévenu. Tu retrouves ton prêt, tes échéances et le contrat dans ton espace.</>}>
       {overdueFrom && payLinkUrl && (
         <a href={payLinkUrl} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Payer maintenant</a>
       )}
-      <Button variant={overdueFrom && payLinkUrl ? 'secondary' : 'primary'} onClick={onDone}>{overdueFrom ? 'Proposer une nouvelle date' : 'Voir mon espace'}</Button>
+      <Button variant={overdueFrom && payLinkUrl ? 'secondary' : 'primary'} onClick={onDone}>Voir mon espace</Button>
     </Done>
   );
 };
@@ -375,7 +374,7 @@ export const RequestFlow: React.FC<{
           <Note>
             Sans intérêt. Si tu dépasses la date : intérêts de retard au taux légal ({LEGAL_INTEREST_RATE.toLocaleString('fr-FR')} % par an)
             {card?.penaltyRate ? <>, plus une pénalité de {card.penaltyRate.toLocaleString('fr-FR')} % des sommes impayées</> : null}
-            {card?.delayRate ? <> ; si tu demandes ensuite un délai, {Math.min(rateCapFor(amount), card.delayRate).toLocaleString('fr-FR')} % par an depuis la date manquée</> : null}. Tu recevras un rappel.
+            . Tu recevras un rappel.
           </Note>
         </div>
         <Footer><Button disabled={!validDue || !receiveValid(receive)} onClick={() => setStep(needsIdentity ? 'identity' : 'sign')}>Continuer</Button></Footer>
