@@ -107,6 +107,15 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-11-adresse-saint-cyr',
+    sendAt: '2026-12-11T16:35:00.000Z', // demandé par Christian le 11/12 ; infos du site saintcyrparis.fr ; son avis viendra après
+    places: [{
+      id: 'saint-cyr-paris', name: 'Saint-Cyr', address: '42 boulevard Gouvion-Saint-Cyr, 75017 Paris', url: 'https://saintcyrparis.fr/',
+      budget: 'Plats de 25 à 48 €, cocktails de 15 à 25 €', hours: 'Du mardi au dimanche, 18 h – 2 h ; restaurant italien puis lounge, réservation conseillée le week-end',
+      review: '',
+    }],
+  },
+  {
     id: '2026-11-29-radio-joly',
     sendAt: '2026-11-29T12:10:00.000Z', // recommandé par Christian à 13 h 09, texte validé à 13 h 11, avec notification
     radio: RADIO_2026_11_29_JOLY,
