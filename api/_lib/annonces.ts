@@ -107,6 +107,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-11-saint-cyr-photo',
+    sendAt: '2026-12-11T16:50:00.000Z', // photo de la salle envoyée par Christian (recadrée en 16/9, sans personne, sans métadonnées)
+    placeImages: [{ id: 'saint-cyr-paris', image: 'https://ck-money.vercel.app/places/saint-cyr.jpg' }],
+  },
+  {
     id: '2026-12-11-adresse-saint-cyr',
     sendAt: '2026-12-11T16:35:00.000Z', // demandé par Christian le 11/12 ; infos du site saintcyrparis.fr ; son avis viendra après
     places: [{
