@@ -107,6 +107,16 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-12-notif-saint-cyr',
+    sendAt: '2026-12-12T12:16:00.000Z', // accord de Christian le 12/12 à 13 h 10
+    push: { title: 'Nouvelle adresse : le Saint-Cyr', body: "Restaurant italien et lounge à la Porte Maillot, testé par Christian : son avis dans Mes adresses.", url: '/?adresses' },
+  },
+  {
+    id: '2026-12-12-avis-saint-cyr',
+    sendAt: '2026-12-12T12:12:00.000Z', // avis de Christian du 12/12, orthographe et syntaxe corrigées, validé par lui
+    placeReviews: [{ id: 'saint-cyr-paris', review: "Cadre agréable, avec un DJ afro qui vous passe de bons sons tout au long de la soirée (22 h – 2 h). L'espace a été aménagé différemment de l'époque des anciens propriétaires (le Mathis Lounge). Pour les amoureux de chicha, le prix reste abordable : 50 €. La salle est tenue par trois serveuses très agréables et à votre disposition. Et pour ceux qui veulent se déhancher un peu, tout est possible." }],
+  },
+  {
     id: '2026-12-11-serpent-photo-2',
     sendAt: '2026-12-11T17:00:00.000Z', // nouvelle photo choisie parmi celles de Christian : la cave voûtée en entier (sans personne, sans métadonnées)
     placeImages: [{ id: 'serpent-a-plume', image: 'https://ck-money.vercel.app/places/serpent-a-plume-2.jpg' }],
