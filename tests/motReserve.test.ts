@@ -13,14 +13,16 @@ describe('réserve du mot du jour', () => {
       return { ...real, FR_WORDS: fr, LOCAL_WORDS: local };
     });
     const after = await import('../games/mot');
-    const localDays = Array.from({ length: 400 }, (_, k) => k + 1).filter(n => after.isLocalDay(n));
-    // Les 44 premiers jours du 237 et les 260 premiers jours français restent identiques
-    const firstLocal = localDays.slice(0, 44);
+    const real: any = await vi.importActual('../games/motWords');
+    const nLocal = real.LOCAL_WORDS.length, nFr = real.FR_WORDS.length; // la réserve grandit chaque mois (01/12)
+    const localDays = Array.from({ length: 1200 }, (_, k) => k + 1).filter(n => after.isLocalDay(n));
+    // Tous les jours déjà prévus (avec les listes actuelles) restent identiques
+    const firstLocal = localDays.slice(0, nLocal).filter(n => n <= 400);
     for (const n of firstLocal) expect(after.puzzleFor(n).word).toBe(words[n - 1]);
-    const frDays = Array.from({ length: 400 }, (_, k) => k + 1).filter(n => !after.isLocalDay(n)).slice(0, 260);
+    const frDays = Array.from({ length: 400 }, (_, k) => k + 1).filter(n => !after.isLocalDay(n)).slice(0, nFr);
     for (const n of frDays) expect(after.puzzleFor(n).word).toBe(words[n - 1]);
-    // Le 45e jour du 237 prend un mot du nouveau paquet
-    expect(after.puzzleFor(localDays[44]).word.startsWith('MOTLO')).toBe(true);
+    // Le premier jour du 237 après la réserve actuelle prend un mot du nouveau paquet
+    expect(after.puzzleFor(localDays[nLocal]).word.startsWith('MOTLO')).toBe(true);
     vi.doUnmock('../games/motWords');
   });
 });
