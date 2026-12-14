@@ -7,6 +7,7 @@ import { LEGAL_INTEREST_RATE } from '../../config/legal';
 import SignaturePad from '../SignaturePad';
 import { receiveLabel } from './ReceiveFields';
 import { openLoanWith } from '../../utils/requests';
+import { lateTermsLabel } from '../../utils/wording';
 
 /** Lien affiché sans « https://www. » : plus court, toujours lisible (27/11). */
 const short = (t: string) => t.replace(/https?:\/\/(www\.)?/gi, '');
@@ -51,7 +52,8 @@ const RequestReview: React.FC<{
         <KV rows={[
           ['Remboursement', s.length > 1 ? `${s.length} × ${euro2(s[0].amount, loan.currency)}` : `En une fois`],
           [s.length > 1 ? 'Échéances' : 'Date', s.length > 1 ? `du ${dateFr(s[0].dueDate, { day: 'numeric', month: 'short' })} au ${dateFr(s[s.length - 1].dueDate, { day: 'numeric', month: 'short' })}` : dateFr(s[0]?.dueDate || loan.repaymentDate)],
-          ['Intérêts · retard', `${loan.interestRate ? `${loan.interestRate} %` : 'Aucun'} · ${loan.lateRateMode === 'none' ? 'rien' : 'taux légal'}`],
+          // Ce que la demande prévoit en cas de retard, pénalité forfaitaire comprise (Testeur, 14/11)
+          ['Intérêts · retard', `${loan.interestRate ? `${loan.interestRate.toLocaleString('fr-FR')} %` : 'Aucun'} · ${(t => t.charAt(0).toLowerCase() + t.slice(1))(lateTermsLabel(loan.lateRateMode, loan.lateInterestRate || 0, loan.penaltyRate))}`],
           ['Pour recevoir', receiveCell(loan.borrowerReceive ? receiveLabel(loan.borrowerReceive) : loan.borrowerPaymentLink || 'Non précisé')],
           ['Vos prêts passés', past.length ? `${past.length} prêt(s), ${paidOnTime === past.length ? 'à jour' : 'retard en cours'}` : 'Premier prêt'],
         ]} />

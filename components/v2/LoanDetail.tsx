@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { formatIban, Loan, Payment, Profile, User } from '../../types';
 import { Screen, TopBar, Amount, Button, Card, Field, inputClass, inputStyle, Note, Sheet, Icon, IconName, C, euro2, dateFr, relDays, firstName, Avatar, Toast } from './ui';
 import { computeSituation, effectiveLateRate, toISODate } from '../../utils/schedule';
+import { installmentNote } from '../../utils/echeances';
 import { LEGAL_INTEREST_RATE, rateCapFor } from '../../config/legal';
 import {
   recordPaymentByLender, reviewPayment, markLoanPaid, declarePayment, respondToDelay, deleteOffer, inviteLinkFor,
@@ -351,7 +352,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           {s.schedule.map((i, idx) => {
             const paid = i.outstanding <= 0.004;
             const last = idx === s.schedule.length - 1;
-            const note = paid ? 'Payée' : i.isOverdue ? `En retard de ${i.daysLate} jour${i.daysLate > 1 ? 's' : ''}` : relDays(i.dueDate);
+            const note = installmentNote(i, relDays(i.dueDate), n => euro2(n, loan.currency)); // « reste … » sur une échéance entamée (Testeur, 19/11)
             return (
               <div key={i.index} className="flex gap-3.5 px-4" style={{ borderTop: idx ? `1px solid ${C.line}` : undefined }}>
                 <div className="flex flex-col items-center pt-3">
