@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { registerBack } from '../../utils/backNav';
+import { avecPremier } from '../../utils/dates';
 
 // Briques d'interface CKMoney v2, charte « Ndop la nuit » (20/11/2026) : l'indigo du ndop, les aplats
 // du wax (mangue, corail, turquoise), titres en Unbounded, texte en Manrope ; coins peu arrondis.
@@ -325,7 +326,7 @@ export const euro2 = (n: number, currency = 'EUR') =>
 export const firstName = (s: string) => (s || '').trim().split(/\s+/)[0] || s;
 export const dateFr = (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) => {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', opts);
+  return avecPremier(new Date(y, m - 1, d).toLocaleDateString('fr-FR', opts));
 };
 export const daysFromNow = (iso: string) => {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);

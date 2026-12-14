@@ -5,6 +5,13 @@
  * « 15,00 € de pénalité et 0,42 € d'intérêts de retard ».
  * Un frais nul n'est pas cité ; chaîne vide s'il n'y en a aucun.
  */
+/**
+ * Ce qui est dû dès la signature quand l'échéance est déjà passée (contrat signé en retard) :
+ * la somme échue, la pénalité et les intérêts de retard déjà courus (Testeur, 14/11).
+ */
+export const dueAtSigning = (s: { overdueAmount: number; penalty: number; lateInterest: number }) =>
+  ({ total: Math.round((s.overdueAmount + s.penalty + s.lateInterest) * 100) / 100 });
+
 export const lateFeesDetail = (penalty: number, lateInterest: number, money: (n: number) => string): string =>
   [
     penalty > 0.004 ? `${money(penalty)} de pénalité` : '',
