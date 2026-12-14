@@ -70,7 +70,7 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
   .brand { display:flex; align-items:center; justify-content:space-between; padding:6px 0 22px; }
   .brand b { font-weight:800; letter-spacing:.06em; font-size:15px; }
   .brand b i { color:var(--ochre); font-style:normal; }
-  .brand a { color:var(--ochreText); font-weight:700; font-size:14px; text-decoration:none; padding:10px 0 10px 12px; }
+  .brand a { color:var(--ochreText); font-weight:700; font-size:14px; text-decoration:none; display:inline-flex; align-items:center; min-height:44px; padding:0 0 0 12px; }
   .kicker { color:var(--ochreText); font-size:13px; font-weight:700; }
   h1 { font-size:${title.length > 90 ? 22 : title.length > 55 ? 24 : 27}px; line-height:1.28; font-weight:800; letter-spacing:-.2px; margin:8px 0 0; }
   .by { color:var(--mute); font-size:14px; margin-top:14px; padding-bottom:22px; border-bottom:1px solid var(--line); }

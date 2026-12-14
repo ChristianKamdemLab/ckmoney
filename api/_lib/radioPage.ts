@@ -45,7 +45,7 @@ export const radioPage = (origin: string, id: string, d: any | null): string => 
   .brand { display:flex; align-items:center; justify-content:space-between; padding:6px 0 18px; }
   .brand b { font-weight:800; letter-spacing:.06em; font-size:15px; }
   .brand b i { color:var(--ochre); font-style:normal; }
-  .brand a { color:var(--ochreText); font-weight:700; font-size:14px; text-decoration:none; padding:10px 0 10px 12px; }
+  .brand a { color:var(--ochreText); font-weight:700; font-size:14px; text-decoration:none; display:inline-flex; align-items:center; min-height:44px; padding:0 0 0 12px; }
   .cover { position:relative; border-radius:20px; overflow:hidden; aspect-ratio:16/9; background:var(--ink); }
   .cover .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(14px); transform:scale(1.2); opacity:.7; }
   .cover .fg { position:relative; display:block; height:100%; margin:0 auto; ${video ? 'width:100%; object-fit:cover;' : 'aspect-ratio:1/1; object-fit:cover;'} }

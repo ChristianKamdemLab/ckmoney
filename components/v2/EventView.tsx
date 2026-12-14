@@ -144,7 +144,7 @@ export const EventDetail: React.FC<{ event: AppEvent; rsvp?: RsvpState; extra?: 
     <>
       {e.image && <EventBanner src={e.image} title={e.title} />}
       <div className="px-5 pt-1">
-        <div className="rounded-[22px] p-5 pt-4" style={{ background: C.ink, color: '#fff' }}>
+        <div className="rounded-[20px] p-5 pt-4" style={{ background: C.ink, color: '#fff' }}>
           <div className="flex items-center gap-2 flex-wrap">
             {live ? (
               <span className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full" style={{ background: 'rgba(46,139,98,.25)', color: '#7FD4AE' }}><LiveDot color="#7FD4AE" /> En ce moment</span>

@@ -56,7 +56,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
   .brand { display:flex; align-items:center; justify-content:space-between; padding:6px 0 14px; }
   .brand b { font-weight:800; letter-spacing:.06em; font-size:15px; }
   .brand b i { color:var(--ochre); font-style:normal; }
-  .brand a { color:var(--ochreText); font-weight:700; font-size:14px; text-decoration:none; padding:10px 0 10px 12px; }
+  .brand a { color:var(--ochreText); font-weight:700; font-size:14px; text-decoration:none; display:inline-flex; align-items:center; min-height:44px; padding:0 0 0 12px; }
   .head { background:var(--ink); color:#fff; border-radius:20px; padding:20px; position:relative; overflow:hidden; }
   .head:after { content:''; position:absolute; width:110px; height:110px; border-radius:50%; background:var(--ochre); top:-62px; right:-36px; }
   .head .k { color:var(--ochre); font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
@@ -76,7 +76,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
   .src { margin-top:16px; }
   .src b { display:block; color:var(--mute); font-size:12.5px; font-weight:700; }
   .src div { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-  .src a, .src span { display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border-radius:999px; background:#EEECE6; color:var(--ink); font-size:13.5px; font-weight:700; text-decoration:none; }
+  .src a, .src span { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:999px; background:#EEECE6; color:var(--ink); font-size:13.5px; font-weight:700; text-decoration:none; }
   .cta { background:var(--ink); color:#fff; border-radius:18px; padding:22px 20px; margin:22px 0 max(env(safe-area-inset-bottom),28px); }
   .cta h3 { margin:0; font-size:18px; line-height:1.3; font-weight:800; }
   .cta p { margin:8px 0 18px; color:rgba(255,255,255,.75); font-size:14.5px; line-height:1.55; }

@@ -220,7 +220,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
                 </button>
               ))}
             </div>
-            <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-12 rounded-xl text-[14.5px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
+            <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-[52px] rounded-xl text-[16px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
               Tout lire <Icon name="chevron" size={16} />
             </button>
           </div>
@@ -345,14 +345,14 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
       </div>
       <div className="flex gap-2 overflow-x-auto px-5" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
         {ZONES.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-[38px] px-4 rounded-full text-[14px]"
+          <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-4 rounded-full text-[15px] font-semibold"
             style={zone === id ? { background: C.ink, color: '#fff', fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${C.border}`, fontWeight: 700 }}>{label}</button>
         ))}
       </div>
       <div className="px-5 pt-4 flex flex-col gap-2.5">
         {shown.map(it => {
           return (
-            <div key={it.key} className="rounded-[18px] px-4 pt-3.5 pb-4" style={{ background: C.card }}>
+            <div key={it.key} className="rounded-2xl px-4 pt-3.5 pb-4" style={{ background: C.card }}>
               <button onClick={it.open} className="w-full text-left">
                 <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: C.mute }}>
                   <span className="shrink-0 whitespace-nowrap first-letter:uppercase">{dayLabel(it.at)}</span><span aria-hidden="true">·</span>
@@ -424,7 +424,7 @@ export const AmisTab: React.FC<{ nav: Nav }> = ({ nav }) => {
         ))}
       </div>
 
-      <Section title="Événements à venir" action="Tout voir" onAction={() => nav.onEvents()} />
+      <Section title="Sorties à venir" action="Tout voir" onAction={() => nav.onEvents()} />
       <div className="px-5">
         {next.length ? (
           <Card>

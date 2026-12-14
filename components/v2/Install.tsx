@@ -178,29 +178,17 @@ export const InstallCard: React.FC<{ slot?: 'top' | 'bottom' | 'end' }> = ({ slo
     } catch { /* ignore */ }
     window.dispatchEvent(new Event('ck-install'));
   };
-  if (slot === 'bottom' || slot === 'end') return (
-    <div className="px-5 pt-7 no-print">
-      <div className="rounded-2xl px-4 py-3 flex items-center gap-3" style={{ background: C.card }}>
-        <div className="w-9 h-9 rounded-lg flex items-center justify-center font-black text-[12px] shrink-0" style={{ background: C.ochre, color: C.ink }}>CK</div>
-        <div className="flex-1 min-w-0">
-          <div className="text-[14px] font-semibold leading-tight">L'appli sur ton écran d'accueil</div>
-          <button onClick={later} className="text-[12.5px] font-semibold min-h-[44px] -my-3 pr-3 flex items-center" style={{ color: C.text2 }}>Plus tard</button>
-        </div>
-        <button onClick={() => setOpen(true)} className="h-11 px-4 rounded-xl text-[14px] font-bold shrink-0" style={{ background: C.ink, color: '#fff' }}>Installer</button>
-      </div>
-      <InstallSheet open={open} onClose={() => setOpen(false)} />
-    </div>
-  );
+  // Une seule présentation partout (revue UX 14/12) : icône CK à gauche, texte et « Plus tard » alignés, « Installer » à droite
   return (
-    <div className="px-5 pt-4 no-print">
-      <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: C.ink, color: '#fff' }}>
+    <div className={`px-5 ${slot === 'top' || !slot ? 'pt-4' : 'pt-7'} no-print`}>
+      <div className="rounded-2xl px-4 py-3 flex items-center gap-3" style={{ background: C.card }}>
         <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-[14px] shrink-0" style={{ background: C.ochre, color: C.ink }}>CK</div>
         <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-bold leading-tight">Installe l'appli sur ton téléphone</div>
-          <div className="text-[12.5px] mt-0.5 leading-snug" style={{ color: 'rgba(255,255,255,.7)' }}>Une icône sur ton écran d'accueil et les rappels en notification.</div>
-          <button onClick={later} className="text-[13px] font-semibold min-h-[44px] -mb-3 pr-3 flex items-center" style={{ color: 'rgba(255,255,255,.8)' }}>Plus tard</button>
+          <div className="text-[14.5px] font-bold leading-tight">L'appli sur ton écran d'accueil</div>
+          <div className="text-[12.5px] mt-0.5 leading-snug" style={{ color: C.mute }}>Une icône et les rappels en notification.</div>
+          <button onClick={later} className="text-[13px] font-semibold min-h-[44px] -my-2.5 pr-3 flex items-center" style={{ color: C.text2 }}>Plus tard</button>
         </div>
-        <button onClick={() => setOpen(true)} className="h-11 px-4 rounded-xl text-[14px] font-bold shrink-0" style={{ background: C.ochre, color: C.ink }}>Installer</button>
+        <button onClick={() => setOpen(true)} className="h-11 px-4 rounded-xl text-[14px] font-bold shrink-0" style={{ background: C.ink, color: '#fff' }}>Installer</button>
       </div>
       <InstallSheet open={open} onClose={() => setOpen(false)} />
     </div>

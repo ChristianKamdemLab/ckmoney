@@ -386,7 +386,7 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
   const shown = (list || []).filter(i => filter === 'all' || i.kind === filter);
   return withToast(
     <Screen bottomPad={asTab}>
-      <NightHeader onBack={onBack} title="Radio CK" accent={C.coral} desc="Les podcasts et vidéos que Christian a aimés. Écoute, puis dis ce que tu en penses."
+      <NightHeader onBack={onBack} tab={asTab} title="Radio CK" accent={C.coral} desc="Les podcasts et vidéos que Christian a aimés. Écoute, puis dis ce que tu en penses."
         right={author ? <button onClick={() => go({ k: 'edit' })} aria-label="Ajouter une reco" className="w-10 h-10 rounded-full flex items-center justify-center relative z-[1]" style={{ background: C.coral, color: C.ink }}><Icon name="plus" size={20} /></button> : undefined} />
       {kinds.length > 1 && (
         <div className="px-5 pb-3">
@@ -402,9 +402,10 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
               <button key={i.id} onClick={() => go({ k: 'read', id: i.id })} className="w-full text-left flex items-start gap-3.5 px-4 py-3.5" style={{ borderTop: n ? `1px solid ${C.line}` : undefined }}>
                 <Thumb item={i} />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2"><div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>{KIND_LABEL[i.kind]} · {ago(i.publishedAt)}</div>{isNewSince(i.publishedAt, since) && <NewPill />}</div>
+                  <div className="flex items-center gap-2 min-w-0">{isNewSince(i.publishedAt, since) && <NewPill />}<div className="text-[12px] font-bold uppercase tracking-wide whitespace-nowrap" style={{ color: C.ochreText }}>{KIND_LABEL[i.kind]}</div></div>
                   <div className="text-[15px] font-extrabold leading-[1.3] mt-0.5 line-clamp-3">{i.title}</div>
-                  {i.show && <div className="text-[13px] mt-0.5 truncate" style={{ color: C.mute }}>{i.show}</div>}
+                  {/* La date passe avec l'émission : la ligne du haut ne se coupe plus (revue UX 14/12) */}
+                  <div className="text-[13px] mt-0.5 truncate" style={{ color: C.mute }}>{i.show ? `${i.show} · ` : ''}{ago(i.publishedAt)}</div>
                   <div className="mt-1"><Reactions item={i} compact /></div>
                 </div>
               </button>

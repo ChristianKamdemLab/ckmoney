@@ -21,7 +21,7 @@ interface Props {
 
 const Action: React.FC<{ icon: IconName; label: string; tone?: 'mango' | 'green' | 'plain'; onClick: () => void; href?: string }> = ({ icon, label, tone = 'plain', onClick, href }) => {
   const bg = tone === 'mango' ? C.mango : tone === 'green' ? '#25D366' : C.card;
-  const fg = tone === 'green' ? '#fff' : C.ink;
+  const fg = C.ink; // texte bleu nuit sur le vert WhatsApp : contraste 8,7 (revue UX 14/12)
   const inner = (
     <>
       <span className="w-[54px] h-[54px] rounded-full flex items-center justify-center" style={{ background: bg, color: fg }}><Icon name={icon} /></span>
@@ -149,7 +149,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         const pill: [string, string, string] = pending ? [isLender ? 'En attente de signature' : 'À signer', C.mango, C.ink]
           : done ? ['Remboursé', C.green, '#fff']
           : loan.status === 'delay_requested' ? ['Délai demandé', C.mango, C.ink]
-          : s.isOverdue ? [`En retard de ${s.daysLate} jour${s.daysLate > 1 ? 's' : ''}`, C.coral, '#fff']
+          : s.isOverdue ? [`En retard de ${s.daysLate} jour${s.daysLate > 1 ? 's' : ''}`, C.coral, C.ink]
           : declared.length ? ['Paiement à confirmer', C.mango, C.ink]
           : s.nextInstallment ? [`Prochaine échéance ${relDays(s.nextInstallment.dueDate)}`, 'rgba(255,255,255,.14)', C.nightText] : ['En cours', 'rgba(255,255,255,.14)', C.nightText];
         // Un paiement à confirmer ne cache plus le retard : les deux pastilles côte à côte (revue UX 30/11)
@@ -158,7 +158,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         return (
           <div className="relative overflow-hidden px-5 pt-[max(env(safe-area-inset-top),10px)] pb-6 rounded-b-[28px]" style={{ background: C.night, color: C.nightText }}>
             <span aria-hidden="true" className="absolute rounded-full" style={{ width: 140, height: 140, background: C.mango, top: -92, right: -56 }} />
-            <span aria-hidden="true" className="absolute rounded-full box-border" style={{ width: 76, height: 76, border: `12px solid ${C.coral}`, bottom: -30, right: -18 }} />
+            <span aria-hidden="true" className="absolute rounded-full box-border" style={{ width: 56, height: 56, border: `10px solid ${C.coral}`, bottom: -34, right: -22 }} />
             <div className="relative z-[1] flex items-center justify-between min-h-[52px]">
               <button onClick={onBack} aria-label="Retour" className="w-11 h-11 -ml-2.5 flex items-center justify-center rounded-full active:bg-white/10"><Icon name="back" /></button>
             </div>
@@ -166,7 +166,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               <Avatar name={other} size={44} />
               <div className="min-w-0">
                 <div className="text-[17px] font-extrabold truncate">{isLender ? other : `Prêt de ${other}`}</div>
-                <div className="flex flex-wrap gap-1.5 mt-1">{pills.map(([t, bg, fg]) => <span key={t} className="inline-block text-[12px] font-extrabold px-2.5 py-[3px] rounded-full" style={{ background: bg, color: fg }}>{t}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5 mt-1">{pills.map(([t, bg, fg]) => <span key={t} className="inline-block text-[13px] font-extrabold px-2.5 py-[3px] rounded-full" style={{ background: bg, color: fg }}>{t}</span>)}</div>
               </div>
             </div>
             {pending ? (
@@ -181,7 +181,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
                 <div className="relative z-[1] text-[13px] mt-1.5 mr-12" style={{ color: C.nightMute }}>
                   sur {euro2(loan.amount, loan.currency)} {isLender ? 'prêtés' : 'reçus'} le {dateFr(loan.loanDate, { day: 'numeric', month: 'short' })}{lateFees > 0.004 && !loan.lateFeesWaivedAt ? ` · dont ${euro2(lateFees, loan.currency)} de frais de retard` : ''}
                 </div>
-                <div aria-hidden="true" className="relative z-[1] mt-3.5 h-1.5 rounded-full overflow-hidden mr-12" style={{ background: 'rgba(255,255,255,.14)' }}><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: C.mango }} /></div>
+                <div aria-hidden="true" className="relative z-[1] mt-3.5 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,.14)' }}><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: C.mango }} /></div>
                 <div className="relative z-[1] text-[12px] mt-1.5" style={{ color: C.nightMute }}>{pct} % remboursés · {s.schedule.filter(i => i.outstanding <= 0.004).length}/{s.schedule.length} échéance{s.schedule.length > 1 ? 's' : ''}</div>
               </>
             )}
@@ -253,7 +253,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               </>
             )}
             {payLink && (
-              <a href={payLink} target="_blank" rel="noopener noreferrer" className="mt-3 h-12 rounded-[14px] flex items-center justify-center gap-2 text-[15px] font-bold text-white" style={{ background: C.ink }}>
+              <a href={payLink} target="_blank" rel="noopener noreferrer" className="mt-3 h-[52px] rounded-xl text-[16px] font-extrabold flex items-center justify-center gap-2 text-white" style={{ background: C.ink }}>
                 Payer {euro2(dueNow, loan.currency)} avec {payProvider(lenderLink)}
               </a>
             )}
@@ -282,7 +282,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               return (
                 <>
                   <div className="text-sm mt-1 leading-relaxed" style={{ color: C.text2 }}>
-                    {!rcv ? <>Il n'a pas indiqué où recevoir l'argent. Demande-lui son PayPal ou son RIB.</>
+                    {!rcv ? <>{other} n'a pas encore indiqué où recevoir l'argent. Demande-lui son lien PayPal ou son IBAN.</>
                       : rcv.method === 'virement' ? (
                         <span className="flex flex-col gap-0.5">
                           <span>Par virement instantané :</span>
@@ -293,11 +293,11 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
                       : <>À envoyer sur {payProvider(rcv.value)}. Le montant est déjà rempli.</>}
                   </div>
                   <div className="grid grid-cols-2 gap-2 mt-3">
-                    {!rcv ? <a href={ask} target="_blank" rel="noopener noreferrer" className="h-12 rounded-[14px] flex items-center justify-center text-[15px] font-bold text-white" style={{ background: C.green }}>Lui demander</a>
+                    {!rcv ? <a href={ask} target="_blank" rel="noopener noreferrer" className="h-[52px] rounded-xl flex items-center justify-center text-[16px] font-extrabold text-white" style={{ background: C.green }}>Lui demander</a>
                       : rcv.method === 'virement' ? <Button onClick={() => copy(rcv.value.replace(/\s/g, ''), 'IBAN copié')}>Copier l'IBAN</Button>
                       : isEmail ? <Button onClick={() => copy(rcv.value, 'Adresse PayPal copiée')}>Copier l'adresse</Button>
-                      : <a href={url!} target="_blank" rel="noopener noreferrer" className="h-12 rounded-[14px] flex items-center justify-center text-[15px] font-bold text-white" style={{ background: C.ink }}>Envoyer</a>}
-                    <button disabled={busy === 'sent'} onClick={() => run('sent', () => markFundsSent(loan), "Noté, c'est envoyé")} className="h-12 rounded-[14px] text-[15px] font-bold" style={{ background: C.soft, color: C.ink }}>C'est envoyé</button>
+                      : <a href={url!} target="_blank" rel="noopener noreferrer" className="h-[52px] rounded-xl flex items-center justify-center text-[16px] font-extrabold text-white" style={{ background: C.ink }}>Envoyer</a>}
+                    <button disabled={busy === 'sent'} onClick={() => run('sent', () => markFundsSent(loan), "Noté, c'est envoyé")} className="h-[52px] rounded-xl text-[16px] font-extrabold" style={{ background: C.soft, color: C.ink }}>C'est envoyé</button>
                   </div>
                 </>
               );
@@ -438,7 +438,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
             try {
               const r = await sendReminderNow(loan.id);
               setToast(r.status === 200 ? `Rappel envoyé${r.data.mailed ? ' par e-mail' : ''}${r.data.pushed ? (r.data.mailed ? ' et notification' : ' par notification') : ''}${!r.data.mailed && !r.data.pushed ? ' dans son appli' : ''}`
-                : r.status === 429 ? "Déjà relancé aujourd'hui" : r.status === 409 ? "Il n'a pas encore signé" : "Le rappel n'a pas pu partir");
+                : r.status === 429 ? "Déjà relancé aujourd'hui" : r.status === 409 ? `${other} n'a pas encore signé` : "Le rappel n'a pas pu partir");
               setSheet(null);
             } catch { setToast("Le rappel n'a pas pu partir"); }
             setBusy(null);
