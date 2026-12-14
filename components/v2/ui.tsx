@@ -60,13 +60,17 @@ export const TopBar: React.FC<{ onBack?: () => void; title?: string; right?: Rea
 };
 
 /** En-tête « nuit » des rubriques (Sorties, Radio CK, vendredi…) : flèche, grand titre, une forme du wax. */
-export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: React.ReactNode; right?: React.ReactNode; accent?: string; children?: React.ReactNode }> = ({ onBack, title, desc, right, accent = C.mango, children }) => (
-  <div className="relative overflow-hidden pb-6 mb-4" style={{ background: C.night, color: C.nightText }}>
+/** `tab` : en-tête d'un onglet de la barre du bas (Podcasts) : pas de barre de retour, titre de 26 px à 22 px
+ *  du haut, comme Actu, Mes prêts, Entre amis et Profil (revue UX 14/12 : le titre ne saute plus). */
+export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: React.ReactNode; right?: React.ReactNode; accent?: string; children?: React.ReactNode; tab?: boolean }> = ({ onBack, title, desc, right, accent = C.mango, children, tab }) => (
+  <div className={`relative overflow-hidden ${tab ? 'pb-5' : 'pb-6'} mb-4`} style={{ background: C.night, color: C.nightText }}>
     <span aria-hidden="true" className="absolute rounded-full" style={{ width: 150, height: 150, background: accent, top: -70, right: -50 }} />
     <div className="relative">
-      <TopBar onBack={onBack} tone="night" right={right} />
-      <div className="px-5 pt-3">
-        <h1 className="display text-[28px] leading-[1.08] pr-16">{title}</h1>
+      {!tab && <TopBar onBack={onBack} tone="night" right={right} />}
+      <div className={tab ? 'px-5 pt-[max(env(safe-area-inset-top),22px)]' : 'px-5 pt-3'}>
+        {tab
+          ? <div className="flex items-start justify-between gap-3"><h1 className="display text-[26px] leading-tight">{title}</h1>{right}</div>
+          : <h1 className="display text-[28px] leading-[1.08] pr-16">{title}</h1>}
         {desc && <p className="text-[14.5px] leading-relaxed mt-2 font-medium" style={{ color: C.nightMute }}>{desc}</p>}
       </div>
       {children && <div className="px-5 pt-4">{children}</div>}
@@ -107,7 +111,7 @@ export const Button: React.FC<{
 };
 
 export const Card: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties }> = ({ children, className = '', style }) => (
-  <div className={`rounded-[10px] ${className}`} style={{ background: C.card, ...style }}>{children}</div>
+  <div className={`rounded-2xl ${className}`} style={{ background: C.card, ...style }}>{children}</div>
 );
 
 export const KV: React.FC<{ rows: [React.ReactNode, React.ReactNode][] }> = ({ rows }) => (
@@ -357,7 +361,7 @@ export const ShareBar: React.FC<{ url: string; text?: string; onToast: (m: strin
     <div>
       <div className="grid grid-cols-2 gap-2">
         <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"
-          className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-extrabold" style={{ background: '#25D366', color: '#fff' }}>
+          className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-extrabold" style={{ background: '#25D366', color: C.ink }}>
           <WhatsAppMark /> WhatsApp
         </a>
         <button onClick={share} className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-extrabold"

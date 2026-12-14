@@ -13,7 +13,7 @@ export const MotTile: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   const g = h[n] || [], done = isOver(g, p.word), streak = stats(h, n).streak;
   const line = done ? (isWon(g, p.word) ? `Trouvé en ${g.length}/${MAX_TRIES}` : 'Raté aujourd’hui') : g.length ? `${g.length}/${MAX_TRIES} essais · à finir` : `${p.word.length} lettres${p.local ? ' · mot du 237' : ''} · à toi de jouer`;
   return (
-    <button onClick={onClick} className="col-span-full text-left rounded-[10px] p-3.5 flex items-center gap-3.5" style={{ background: C.teal, color: C.ink }}>
+    <button onClick={onClick} className="col-span-full text-left rounded-2xl p-3.5 flex items-center gap-3.5" style={{ background: C.teal, color: C.ink }}>
       <span className="w-[54px] h-[54px] rounded-lg grid grid-cols-2 gap-[3px] p-[7px] shrink-0" style={{ background: C.ink }} aria-hidden="true">
         {[C.teal, C.mango, '#F7F3EA', C.teal].map((bg, i) => <span key={i} className="rounded-[4px]" style={{ background: bg }} />)}
       </span>
@@ -35,7 +35,7 @@ export const InviteCard: React.FC = () => {
   const [toast, setToast] = useState<string | null>(null);
   return (
     <div className="px-5 pt-7">
-      <div className="rounded-[10px] p-4" style={{ background: C.teal, color: C.ink }}>
+      <div className="rounded-2xl p-4" style={{ background: C.teal, color: C.ink }}>
         <div className="display text-[17px] leading-tight">Fais découvrir CKMoney</div>
         <p className="text-[14px] leading-snug mt-1.5 font-semibold" style={{ color: 'rgba(14,21,51,.8)' }}>Invite un ami à rejoindre l’appli : l’actu en 3 points, le mot du jour, les films, les sorties… Rien à voir avec un prêt.</p>
         {/* Bloc de partage commun (revue UX 07/12) */}

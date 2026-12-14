@@ -83,7 +83,7 @@ const ShareTiles: React.FC<{ s: Share; dark?: boolean }> = ({ s, dark }) => (
     extra={<button onClick={s.sharePdf} disabled={s.busy} className="min-h-[44px] px-2 text-[14px] font-bold underline underline-offset-4 disabled:opacity-50" style={{ color: dark ? 'rgba(255,255,255,.8)' : C.text2 }}>{s.busy ? 'PDF…' : 'En PDF'}</button>} />
 );
 const ShareCard: React.FC<{ s: Share; press?: boolean }> = ({ s, press }) => (
-  <div className="relative overflow-hidden rounded-[22px] mt-9 px-5 pt-5 pb-5" style={{ background: C.night, color: C.nightText }}>
+  <div className="relative overflow-hidden rounded-[20px] mt-9 px-5 pt-5 pb-5" style={{ background: C.night, color: C.nightText }}>
     <span aria-hidden="true" className="absolute rounded-full" style={{ width: 120, height: 120, background: C.mango, top: -64, right: -40 }} />
     <div className="relative">
       <div className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>Partager</div>
@@ -135,7 +135,8 @@ const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () =>
       <TopBar onBack={onBack} right={right} />
       <article className="px-5 pt-3 pb-10">
         <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.mute }}>Revue de presse</div>
-        <div className="serif text-[22px] font-semibold mt-1" style={{ color: C.ochreText }}>{a.source}</div>
+        {/* L'étiquette du journal à sa couleur, comme dans Actu (revue UX 14/12) */}
+        <div className="mt-2 flex"><BrandTag a={a} /></div>
         {a.sourceSection && <div className="text-[13px] font-semibold mt-0.5" style={{ color: C.mute }}>{a.sourceSection}</div>}
         <h1 className={`${titleCls(a.title)} mt-4`}>{frTypo(a.title)}</h1>
         <div className="text-[13px] mt-3" style={{ color: C.mute }}>{day(a)}{a.sourceAuthor ? ` · ${a.sourceAuthor}` : ''}</div>
@@ -145,6 +146,11 @@ const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () =>
             <div className="text-[13px] font-bold uppercase tracking-wide mb-3" style={{ color: C.ochreText }}>L'essentiel</div>
             {paras.map((p, i) => <p key={i} className="text-[16.5px] leading-[1.7] mb-4" style={{ color: C.ink }}>{frTypo(p)}</p>)}
           </div>
+        )}
+        {a.sourceUrl && (
+          <a href={a.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 w-full min-h-[44px] rounded-xl flex items-center justify-center gap-1.5 px-4 text-[14.5px] font-bold text-center" style={{ background: '#ECEEF6', color: C.ink }}>
+            Lire l’article sur le site {/^[aeiouhéè]/i.test(a.source || '') ? 'd’' : 'de '}{a.source || 'du journal'} <Icon name="arrow" size={15} />
+          </a>
         )}
         <div className="mt-6 pt-5 text-[13px] leading-relaxed" style={{ borderTop: `1px solid ${C.line}`, color: C.mute }}>
           Source : {a.source}{a.sourceSection ? `, « ${a.sourceSection} »` : ''}, {day(a)}. Synthèse rédigée pour CKMoney et partagée par {a.authorName.split(' ')[0] || 'Christian'} ; l'article complet est sur le site du journal.

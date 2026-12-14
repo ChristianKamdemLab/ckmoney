@@ -44,14 +44,14 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
 
   return (
     <Screen>
-      {onCancel ? <TopBar onBack={onCancel} title={lending ? 'Prêter à mes proches' : 'Mes informations'} /> : <div className="px-6 pt-[max(env(safe-area-inset-top),24px)]"><CKLogo size="sm" /></div>}
+      {onCancel ? <TopBar onBack={onCancel} title={lending ? 'Prêter à mes proches' : 'Mes informations'} /> : <div className="px-5 pt-[max(env(safe-area-inset-top),24px)]"><CKLogo size="sm" /></div>}
       <H1 desc={lending
         ? "Contrats signés avec le doigt, rappels automatiques, suivi des remboursements. Ces informations figurent dans les contrats où tu prêtes ; tes emprunts et tes demandes restent à part, et personne d'autre que tes emprunteurs ne voit que tu prêtes."
         : "Elles figurent dans chaque contrat où tu es le prêteur. Tu ne les saisis qu'une fois et tu peux les modifier à tout moment."}>
         {lending ? 'Toi aussi, prête à tes proches' : onCancel ? 'Tes informations' : 'Tes informations, une fois pour toutes'}
       </H1>
 
-      <div className="px-6 pt-5 flex flex-col gap-4">
+      <div className="px-5 pt-5 flex flex-col gap-4">
         <Chips options={[{ id: 'M.', label: 'M.' }, { id: 'Mme', label: 'Mme' }]} value={p.civility} onChange={v => setP({ ...p, civility: v as Profile['civility'] })} />
         <Field label="Prénom et nom" htmlFor="pf-name">
           <input id="pf-name" autoComplete="name" value={p.fullName} onChange={e => setP({ ...p, fullName: e.target.value })} className={inputClass} style={inputStyle} />
@@ -65,8 +65,8 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         </Field>
       </div>
 
-      <div className="px-6 pt-8 pb-1 text-[17px] font-bold">Pour être remboursé</div>
-      <div className="px-6 pt-3 flex flex-col gap-4">
+      <div className="px-5 pt-8 pb-1 text-[17px] font-bold">Pour être remboursé</div>
+      <div className="px-5 pt-3 flex flex-col gap-4">
         <Field label="Lien de paiement" htmlFor="pf-link" hint="Ton lien PayPal.me : tes proches auront un bouton « Payer » avec le montant déjà rempli. Un lien Revolut ou Lydia marche aussi.">
           <input id="pf-link" autoCapitalize="none" autoComplete="off" value={p.paymentLink} onChange={e => setP({ ...p, paymentLink: e.target.value })} placeholder="paypal.me/ton-nom" className={inputClass} style={inputStyle} />
         </Field>
@@ -75,17 +75,17 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         </Field>
       </div>
 
-      <div className="px-6 pt-8 pb-1 text-[17px] font-bold">En cas de retard</div>
-      <div className="px-6 pt-1 text-[13px]" style={{ color: C.mute }}>Tes réglages par défaut, repris dans chaque nouveau contrat. Tu peux les changer prêt par prêt.</div>
-      <div className="px-6 pt-4 flex flex-col gap-5">
+      <div className="px-5 pt-8 pb-1 text-[17px] font-bold">En cas de retard</div>
+      <div className="px-5 pt-1 text-[13px]" style={{ color: C.mute }}>Tes réglages par défaut, repris dans chaque nouveau contrat. Tu peux les changer prêt par prêt.</div>
+      <div className="px-5 pt-4 flex flex-col gap-5">
         <Field label={`Pénalité forfaitaire : ${p.penaltyRate ? `${p.penaltyRate.toLocaleString('fr-FR')} %` : 'aucune'}`} hint="Due une fois si une échéance n'est pas payée à temps. Maximum 10 %.">
           <input type="range" min={0} max={10} step={1} value={p.penaltyRate || 0} onChange={e => setP({ ...p, penaltyRate: parseFloat(e.target.value) || undefined })} className="w-full accent-[#0E1533]" />
         </Field>
       </div>
 
-      <div className="px-6 pt-8 pb-1 text-[17px] font-bold">Ta signature</div>
-      <div className="px-6 pt-1 text-[13px]" style={{ color: C.mute }}>Enregistrée ici, elle est reprise dans tes contrats. Tu valides toujours chaque contrat en glissant pour signer.</div>
-      <div className="px-6 pt-3">
+      <div className="px-5 pt-8 pb-1 text-[17px] font-bold">Ta signature</div>
+      <div className="px-5 pt-1 text-[13px]" style={{ color: C.mute }}>Enregistrée ici, elle est reprise dans tes contrats. Tu valides toujours chaque contrat en glissant pour signer.</div>
+      <div className="px-5 pt-3">
         {p.signature && !redraw ? (
           <Card className="p-3 flex items-center justify-between gap-4">
             <img src={p.signature} alt="Signature enregistrée" className="h-16 object-contain" />
@@ -96,7 +96,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         )}
       </div>
 
-      <div className="px-6 pt-5 flex flex-col gap-2.5">
+      <div className="px-5 pt-5 flex flex-col gap-2.5">
         <Note>Ces informations ne sont visibles que par toi, et par tes proches dans les contrats qui les concernent.</Note>
         {error && <Note tone="danger" icon="alert">{error}</Note>}
       </div>

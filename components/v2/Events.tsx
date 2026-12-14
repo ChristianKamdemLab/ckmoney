@@ -380,7 +380,7 @@ const EventsScreen: React.FC<{ isAdmin: boolean; me?: string; onBack: () => void
 
   return withToast(
     <Screen>
-      <NightHeader onBack={onBack} title="Événements à venir" accent={C.mango} desc="Événements, spots et chills. Partage-les à qui tu veux : la page s'ouvre sans compte.">
+      <NightHeader onBack={onBack} title="Sorties" accent={C.mango} desc="À venir et passées : événements, spots et chills. Partage-les à qui tu veux, la page s'ouvre sans compte.">
         <button onClick={() => go({ k: 'edit' })} className="w-full h-13 min-h-[52px] rounded-xl flex items-center justify-center gap-2 text-[15.5px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={20} /> Nouvelle sortie</button>
       </NightHeader>
       <div className="px-5 flex flex-col gap-2 pb-[max(env(safe-area-inset-bottom),28px)]">

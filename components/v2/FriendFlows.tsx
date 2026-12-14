@@ -536,9 +536,9 @@ export const BorrowerSpace: React.FC<{
             </div>
             <div className={`grid ${nextLink ? "grid-cols-2" : "grid-cols-1"} gap-2 mt-3`}>
               {nextLink
-                ? <a href={nextLink} target="_blank" rel="noopener noreferrer" className="h-12 rounded-[14px] flex items-center justify-center text-[15px] font-bold text-white" style={{ background: C.ink }}>Payer</a>
+                ? <a href={nextLink} target="_blank" rel="noopener noreferrer" className="h-[52px] rounded-xl flex items-center justify-center text-[16px] font-extrabold text-white" style={{ background: C.ink }}>Payer</a>
                 : null}
-              <button onClick={() => p.onOpenLoan(nextDue.l)} className="h-12 rounded-[14px] text-[15px] font-bold" style={{ background: C.soft, color: C.ink }}>J'ai payé</button>
+              <button onClick={() => p.onOpenLoan(nextDue.l)} className="h-[52px] rounded-xl text-[16px] font-extrabold" style={{ background: C.soft, color: C.ink }}>J'ai payé</button>
             </div>
           </Card>
         </div>
