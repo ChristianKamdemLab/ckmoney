@@ -82,11 +82,14 @@ export const cleanReco = (raw: any): (Omit<RadioInput, 'id'> & Pick<Media, 'plat
   return {
     url: media.url, platform: media.platform, embedUrl: media.embedUrl, kind, title, show: s(raw?.show, 120),
     thumbnail: /^https:\/\/\S+$/i.test(thumb) ? thumb : media.thumbnail || '',
-    comment: String(raw?.comment ?? '').replace(/[<>]/g, '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500),
+    comment: String(raw?.comment ?? '').replace(/[<>]/g, '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_RECO_COMMENT),
   };
 };
 
 export const MAX_COMMENT = 500;
+/** « Pourquoi je le recommande » : 3 000 caractères (le 15/12, un commentaire de 1 505 caractères était coupé). */
+export const MAX_RECO_COMMENT = 3000;
+
 export const cleanComment = (v: unknown) => String(v ?? '').replace(/[<>]/g, '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_COMMENT);
 export const isReaction = (v: unknown): v is string => typeof v === 'string' && (REACTIONS as readonly string[]).includes(v);
 

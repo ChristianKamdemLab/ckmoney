@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
 import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment, likeRadioComment, radioMembers } from '../../services/radioService';
-import { RadioItem, RadioComment, RadioMember, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
+import { RadioItem, RadioComment, RadioMember, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, MAX_RECO_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
 
 /** Lien public d'une reco (page /r/ID, sans compte). */
 const recoUrl = (id: string) => `${window.location.origin}/r/${encodeURIComponent(id)}`;
@@ -341,7 +341,7 @@ const Editor: React.FC<{ initial?: RadioItem; onBack: () => void; onSaved: (id?:
             <Field label="Titre" htmlFor="rt"><input id="rt" value={f.title} onChange={set('title')} className={inputClass} style={inputStyle} /></Field>
             <Field label="Émission ou chaîne" htmlFor="rs"><input id="rs" value={f.show} onChange={set('show')} className={inputClass} style={inputStyle} /></Field>
             <Field label="Pourquoi tu le recommandes" htmlFor="rc" hint="Ce qui t'a marqué, ce qu'il faut écouter en premier…">
-              <textarea id="rc" value={f.comment} onChange={set('comment')} rows={5} maxLength={1500}
+              <textarea id="rc" value={f.comment} onChange={set('comment')} rows={5} maxLength={MAX_RECO_COMMENT}
                 className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533]" style={inputStyle} />
             </Field>
             {!initial?.notified && <Toggle on={notify} onChange={setNotify} label="Prévenir par notification" sub="Tous ceux qui ont activé les notifications" />}
