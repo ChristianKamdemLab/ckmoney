@@ -35,7 +35,7 @@ export interface Announcement {
   eventImages?: { id: string; page?: string; clear?: boolean }[]; // visuel officiel (og:image de la page, sinon de l'adresse de la sortie) ; clear : retire le visuel
   radio?: RadioSeed[];  // recos Radio CK à publier (voir radioSeed.ts)
   radioRemove?: string[];   // recos à retirer (doublons), avec leurs commentaires
-  radioComments?: { id: string; comment: string }[]; // « pourquoi je le recommande » à compléter, sans notification
+  radioComments?: { id: string; comment: string; replace?: boolean }[]; // « pourquoi je le recommande » à compléter, sans notification
   placeReviews?: { id: string; review: string }[]; // avis de Christian sur une adresse déjà publiée
   placeImages?: { id: string; image: string }[]; // photo d'une adresse déjà publiée (remplace celle tirée du lien)
   places?: (Omit<Place, 'updatedAt'>)[]; // « Mes adresses » à ajouter (identifiant fixe, jamais recréées)
@@ -106,6 +106,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-12-15-radio-colorisme-complet',
+    sendAt: '2026-12-15T18:00:00.000Z', // le commentaire du 15/12 avait été coupé à 1 500 caractères : remis en entier, sans notification
+    radioComments: [{ id: 'brut-colorisme-femme-claire', comment: RADIO_2026_12_15_COLORISME[0].comment || '', replace: true }],
+  },
   {
     id: '2026-12-15-radio-colorisme',
     sendAt: '2026-12-15T17:41:00.000Z', // reco de Christian du 15/12, commentaire corrigé et validé par lui ; notification demandée

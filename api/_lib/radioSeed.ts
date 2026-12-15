@@ -1,6 +1,6 @@
 import { adminAuth, adminDb, isAdmin } from './admin.js';
 import { fetchMeta } from './radioMeta.js';
-import { cleanReco } from '../../utils/radio.js';
+import { cleanReco, MAX_RECO_COMMENT } from '../../utils/radio.js';
 
 // Recos Radio CK publiées d'un coup au nom de Christian (quand il envoie des liens dans la conversation),
 // sans notification individuelle : l'annonce qui les publie envoie une seule notification.
@@ -34,14 +34,15 @@ export const importRadio = async (list: RadioSeed[], now = Date.now()) => {
 
 /** Complète « pourquoi je le recommande » d'une reco déjà publiée, seulement s'il est encore vide
  *  (une modification faite par Christian dans l'appli n'est jamais écrasée). */
-export const fillRadioComments = async (list: { id: string; comment: string }[]) => {
+export const fillRadioComments = async (list: { id: string; comment: string; replace?: boolean }[]) => {
   let filled = 0, kept = 0, missing = 0;
   for (const c of list) {
     const ref = adminDb.collection('radio').doc(`seed-${c.id}`.slice(0, 40));
     const d = (await ref.get()).data();
     if (!d) { missing++; continue; }
-    if (String(d.comment || '').trim()) { kept++; continue; }
-    await ref.set({ comment: String(c.comment).slice(0, 1500), updatedAt: new Date().toISOString() }, { merge: true });
+    // replace : remplacer un commentaire coupé (validé par Christian), sinon on ne touche jamais à un commentaire existant
+    if (!c.replace && String(d.comment || '').trim()) { kept++; continue; }
+    await ref.set({ comment: String(c.comment).slice(0, MAX_RECO_COMMENT), updatedAt: new Date().toISOString() }, { merge: true });
     filled++;
   }
   return { filled, kept, missing };
