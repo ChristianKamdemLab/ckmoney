@@ -5,7 +5,7 @@ import type { Place } from '../../utils/vendredi.js';
 import { sendMail } from './mail.js';
 import { importEvents, SeedEvent, SALONS_2026_2027 } from './salons.js';
 import { pageImage } from './radioMeta.js';
-import { importRadio, RadioSeed, RADIO_LANCEMENT, RADIO_2026_11_19, RADIO_2026_11_19_SOIR, RADIO_2026_11_20_ARTE, RADIO_2026_11_21_MEDIAS, LOGEMENT_POURQUOI, fillRadioComments, HEURE_DU_MONDE_POURQUOI, RADIO_2026_11_27_HDM, RADIO_2026_11_29_JOLY } from './radioSeed.js';
+import { importRadio, RadioSeed, RADIO_LANCEMENT, RADIO_2026_11_19, RADIO_2026_11_19_SOIR, RADIO_2026_11_20_ARTE, RADIO_2026_11_21_MEDIAS, LOGEMENT_POURQUOI, fillRadioComments, HEURE_DU_MONDE_POURQUOI, RADIO_2026_11_27_HDM, RADIO_2026_11_29_JOLY, RADIO_2026_12_15_COLORISME } from './radioSeed.js';
 
 // Annonces : une notification et/ou un e-mail envoyés une seule fois, à l'heure prévue.
 //  - notification : à tous les appareils inscrits (l'appli installée avec les notifications) ;
@@ -106,6 +106,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-12-15-radio-colorisme',
+    sendAt: '2026-12-15T17:41:00.000Z', // reco de Christian du 15/12, commentaire corrigé et validé par lui ; notification demandée
+    radio: RADIO_2026_12_15_COLORISME,
+    push: { title: 'Nouvelle reco sur Radio CK', body: "« Femme claire, mon combat » (Brut Afrique) : le colorisme, avec le commentaire de Christian.", url: '/?radio=seed-brut-colorisme-femme-claire' },
+  },
   {
     id: '2026-12-12-notif-saint-cyr',
     sendAt: '2026-12-12T12:16:00.000Z', // accord de Christian le 12/12 à 13 h 10
