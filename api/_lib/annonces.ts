@@ -1,6 +1,6 @@
 import { adminAuth, adminDb, pushToUser, isAdmin, authorEmail } from './admin.js';
 import type { Film } from '../../utils/films.js';
-import { FILMS_2026_11_21 } from './filmsSeed.js';
+import { FILMS_2026_11_21, FILMS_2026_12_21_HOLMES } from './filmsSeed.js';
 import type { Place } from '../../utils/vendredi.js';
 import { sendMail } from './mail.js';
 import { importEvents, SeedEvent, SALONS_2026_2027 } from './salons.js';
@@ -106,6 +106,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-12-21-film-holmes',
+    sendAt: '2026-12-21T22:55:00.000Z', // avis envoyé par Christian le 21/12 à 23 h 53 ; sans notification (la nuit)
+    films: FILMS_2026_12_21_HOLMES,
+  },
   {
     id: '2026-12-22-la-table',
     sendAt: '2026-12-21T22:39:00.000Z', // pour tous, le titre seul ; envoi immédiat demandé par Christian le 21/12 à 23 h 39
