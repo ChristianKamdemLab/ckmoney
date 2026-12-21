@@ -4,12 +4,12 @@ import { InfoDay, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJo
 import { frTypo } from '../../utils/articleText';
 import { Film } from '../../utils/films';
 import { MotState, tableLetters } from '../../utils/table';
+import { SHADOW } from './tableLook';
 
 // « La table » (21/12, maquette F choisie par Christian) : le haut de l'accueil est une table vue d'en haut,
 // chaque rubrique est un objet à toucher. Étape 1 : la table du matin, visible par Christian seul.
 // À venir : l'ardoise des prêts (étape 2) et la table du vendredi soir (étape 3).
 
-const SHADOW = 'rgba(122,74,0,.28)';
 const DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.ochre, monde: C.coral };
 
 /** Les objets se posent un par un à l'ouverture de l'appli, pas à chaque retour sur l'accueil. */
@@ -39,13 +39,17 @@ const Coffee = () => (
   </svg>
 );
 
-const RadioFace = () => (
-  <svg aria-hidden="true" viewBox="0 0 150 54" className="block w-full">
-    <rect width="150" height="54" rx="8" fill={C.night} />
-    <path d="M14 13H76M14 22H76M14 31H76M14 40H76" stroke={C.coral} strokeWidth="4" strokeLinecap="round" />
-    <circle cx="114" cy="27" r="19" fill={C.nightText} /><path d="M114 27 124 15" stroke={C.ink} strokeWidth="4" strokeLinecap="round" />
-  </svg>
-);
+export const RadioFace: React.FC<{ wide?: boolean }> = ({ wide }) => {
+  const w = wide ? 322 : 150;
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${w} 54`} className="block w-full">
+      <rect width={w} height="54" rx="8" fill={C.night} />
+      {wide && <><path d="M118 27H262" stroke={C.nightMute} strokeWidth="2" />{[0, 1, 2, 3, 4, 5, 6].map(i => <path key={i} d={`M${124 + i * 22} ${i % 3 ? 22 : 17}V27`} stroke={C.nightMute} strokeWidth="2" />)}<path d="M176 11V43" stroke={C.mango} strokeWidth="4" strokeLinecap="round" /></>}
+      <path d={['13', '22', '31', '40'].map(y => `M14 ${y}H${wide ? 96 : 76}`).join('')} stroke={C.coral} strokeWidth="4" strokeLinecap="round" />
+      <circle cx={w - 36} cy="27" r="19" fill={C.nightText} /><path d={`M${w - 36} 27 ${w - 26} 15`} stroke={C.ink} strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+};
 
 const TableTop: React.FC<Props> = p => {
   const [setting] = useState(() => !alreadySet);

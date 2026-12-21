@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { C, Icon, ShareBar, Toast } from './ui';
+import { Postcard, useTable } from './tableLook';
 import { dayNumber, puzzleFor, isOver, isWon, stats, MAX_TRIES } from '../../games/mot';
 
 // Les deux cases encore utilisées de l'ancien « À découvrir » (remplacé par les onglets le 26/11) :
@@ -33,6 +34,12 @@ const INVITE_URL = 'https://ck-money.vercel.app';
 /** « Inviter un ami » : partage l'appli elle-même (pas un lien de demande de prêt). */
 export const InviteCard: React.FC = () => {
   const [toast, setToast] = useState<string | null>(null);
+  if (useTable()) return (
+    <div className="px-5 pt-9">
+      <Postcard url={INVITE_URL} text={`${INVITE_TEXT}\n${INVITE_URL}`} onToast={setToast} />
+      <Toast text={toast} onDone={() => setToast(null)} />
+    </div>
+  );
   return (
     <div className="px-5 pt-7">
       <div className="rounded-2xl p-4" style={{ background: C.teal, color: C.ink }}>

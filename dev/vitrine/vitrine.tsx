@@ -127,13 +127,14 @@ import LegalDocs from '../../components/LegalDocs';
 // Nouvelle interface (26/11)
 import { HomeTab, ActuTab, AmisTab } from '../../components/v2/Home';
 import { TabBar, MainTab } from '../../components/v2/ui';
+import { TableLook } from '../../components/v2/tableLook';
 if (v.startsWith('shell')) {
   const Shell = () => {
     const [tab, setTab] = React.useState<MainTab>((new URLSearchParams(location.search).get('tab') as MainTab) || 'home');
     const nav: any = new Proxy({}, { get: (_t, k) => k === 'onTab' ? setTab : () => {} });
     const fake: any[] = [{ id: 'l1', lenderUid: 'me', borrowerUid: 'b1', borrowerName: 'Ami Test', lenderName: 'Christian', amount: 300, currency: 'EUR', status: 'active', loanDate: '2026-10-20', repaymentDate: '2026-11-20', dueDate: '2026-11-20', firstDueDate: '2026-11-20', repaymentType: 'single', createdAt: '2026-10-20T10:00:00Z', payments: [], installments: 1, frequency: 'once' },
       { id: 'd1', lenderUid: 'me', borrowerUid: 'b2', borrowerNickname: 'Inès', borrowerName: 'Inès', amount: 20, currency: 'EUR', status: 'declined', initiatedBy: 'borrower', createdAt: new Date(Date.now() - 6 * 86400_000).toISOString(), payments: [], schedule: [] }];
-    return (<>
+    return (<TableLook.Provider value={new URLSearchParams(location.search).get('table') === '1'}>
       {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem' } as any} loans={fake} isLender nav={nav} table={new URLSearchParams(location.search).get('table') === '1'} onTable={() => {}} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
@@ -141,7 +142,7 @@ if (v.startsWith('shell')) {
       {tab === 'loans' && <LenderTabs tab="loans" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
       {tab === 'profile' && <LenderTabs tab="profile" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
       <TabBar tab={tab} onTab={setTab} badge={1} />
-    </>);
+    </TableLook.Provider>);
   };
   el = <Shell />;
 }

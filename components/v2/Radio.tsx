@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
+import { useTable, TableBand, Paper, CLOTH, PAPER, SHADOW } from './tableLook';
+import { RadioFace } from './TableTop';
 import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment, likeRadioComment, radioMembers } from '../../services/radioService';
 import { RadioItem, RadioComment, RadioMember, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, MAX_RECO_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
 
@@ -366,6 +368,7 @@ const Editor: React.FC<{ initial?: RadioItem; onBack: () => void; onSaved: (id?:
 
 const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: boolean }> = ({ onBack, initialId, asTab }) => {
   const [list, setList] = useState<RadioItem[] | null>(null);
+  const table = useTable() && !!asTab;
   const [author, setAuthor] = useState(false);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
@@ -384,11 +387,26 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
 
   const kinds = (['podcast', 'video', 'musique'] as RadioKind[]).filter(k => (list || []).some(i => i.kind === k));
   const shown = (list || []).filter(i => filter === 'all' || i.kind === filter);
+  const List = table ? Paper : Card;
+  const addBtn = author ? <button onClick={() => go({ k: 'edit' })} aria-label="Ajouter une reco" className="w-11 h-11 rounded-full flex items-center justify-center relative z-[1]" style={{ background: table ? C.card : C.coral, color: C.ink }}><Icon name="plus" size={20} /></button> : undefined;
   return withToast(
-    <Screen bottomPad={asTab}>
-      <NightHeader onBack={onBack} tab={asTab} title="Radio CK" accent={C.coral} desc="Les podcasts et vidéos que Christian a aimés. Écoute, puis dis ce que tu en penses."
-        right={author ? <button onClick={() => go({ k: 'edit' })} aria-label="Ajouter une reco" className="w-10 h-10 rounded-full flex items-center justify-center relative z-[1]" style={{ background: C.coral, color: C.ink }}><Icon name="plus" size={20} /></button> : undefined} />
-      {kinds.length > 1 && (
+    <Screen bottomPad={asTab} bg={table ? CLOTH : undefined}>
+      {table ? (
+        <TableBand title="Radio CK" sub="Les podcasts et vidéos que Christian a aimés." right={addBtn}>
+          {/* Le poste de radio ; ses touches sont les filtres */}
+          <div className="mt-5 rounded-[18px] p-3.5" style={{ background: C.coral, boxShadow: `9px 11px 0 ${SHADOW}` }}>
+            <RadioFace wide />
+            <div className="flex gap-2 mt-3">
+              {['all', ...(kinds.length > 1 ? kinds : [])].map(k => (
+                <button key={k} onClick={() => setFilter(k as Filter)} aria-pressed={filter === k} className="flex-1 h-11 rounded-lg text-[14px] font-extrabold"
+                  style={filter === k ? { background: C.ink, color: C.mango } : { background: PAPER, color: C.ink, boxShadow: '0 4px 0 rgba(14,21,51,.3)' }}>{k === 'all' ? 'Tout' : k === 'musique' ? 'Musique' : `${KIND_LABEL[k as RadioKind]}s`}</button>
+              ))}
+            </div>
+          </div>
+        </TableBand>
+      ) : <NightHeader onBack={onBack} tab={asTab} title="Radio CK" accent={C.coral} desc="Les podcasts et vidéos que Christian a aimés. Écoute, puis dis ce que tu en penses."
+        right={addBtn} />}
+      {!table && kinds.length > 1 && (
         <div className="px-5 pb-3">
           <Chips options={[{ id: 'all', label: 'Tout' }, ...kinds.map(k => ({ id: k, label: k === 'musique' ? 'Musique' : `${KIND_LABEL[k]}s` }))]} value={filter} onChange={v => setFilter(v as Filter)} />
         </div>
@@ -397,7 +415,7 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
         {!list && <><Skeleton h={96} /><Skeleton h={96} /></>}
         {failed && <Note tone="warn">Radio CK n'a pas pu être chargée. Vérifie ta connexion.</Note>}
         {shown.length > 0 && (
-          <Card>
+          <List>
             {shown.map((i, n) => (
               <button key={i.id} onClick={() => go({ k: 'read', id: i.id })} className="w-full text-left flex items-start gap-3.5 px-4 py-3.5" style={{ borderTop: n ? `1px solid ${C.line}` : undefined }}>
                 <Thumb item={i} />
@@ -410,7 +428,7 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
                 </div>
               </button>
             ))}
-          </Card>
+          </List>
         )}
         {list && !failed && !shown.length && (
           <Card className="px-5 py-8 text-center">

@@ -10,6 +10,7 @@ import {
 import { checkAutomaticNotifications } from './services/notificationService';
 import { refreshPushToken } from './services/push';
 import { isAdminEmail } from './config/legal';
+import { TableLook } from './components/v2/tableLook';
 import { Screen, TabBar, MainTab, Button, Note, Toast, C, euro2, dateFr } from './components/v2/ui';
 import { HomeTab, ActuTab, AmisTab, ActivityScreen, FriendProfile, Nav } from './components/v2/Home';
 import LenderTabs from './components/v2/LenderTabs';
@@ -442,6 +443,7 @@ const App: React.FC = () => {
   };
   return (
     <ErrorBoundary>
+     <TableLook.Provider value={isAdmin && table}>
       {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav}
         table={isAdmin && table} onTable={isAdmin ? changeTable : undefined} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
@@ -458,6 +460,7 @@ const App: React.FC = () => {
         : <FriendProfile user={user} profile={profile} loans={loans} nav={nav} onEditIdentity={() => setOverlay({ k: 'identity' })}
             onOpenContract={l => setOverlay({ k: 'contract', id: l.id })} onBecomeLender={() => setOverlay({ k: 'lend' })}
             onLegal={v => setOverlay({ k: 'legal', v })} onLogout={logout} />)}
+     </TableLook.Provider>
       <TabBar tab={tab} onTab={goTab} badge={toHandle} />
       <Toast text={toast} onDone={() => setToast(null)} />
     </ErrorBoundary>
