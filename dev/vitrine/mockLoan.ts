@@ -20,6 +20,7 @@ export const inviteLinkFor = (t: string) => `https://x/p/${t}`;
 export const payProvider = () => 'paypal';
 export const markFundsSent = async () => undefined;
 export const verifyContract = async () => null;
+export const verifyContractForBorrower = async () => null;
 export const createOffer = async (a: any) => { (window as any).__offer = { amount: a.terms.amount, counterOf: a.counterOf, nickname: a.nickname }; return { loanId: 'new1', token: 'sara-100-abc' }; };
 export const updateOffer = async () => undefined;
 export const knownFriends = () => [];

@@ -150,6 +150,9 @@ const App: React.FC = () => {
   const user: User | null = fbUser && !fbUser.isAnonymous ? toUser(fbUser) : null;
   // Christian administre l'appli ; tout compte peut prêter à ses proches (« Prêter à mes proches »)
   const isAdmin = !!user && isAdminEmail(user.email);
+  // « La table » (21/12) : nouvel accueil à l'essai, pour Christian seul ; son choix est gardé sur le téléphone
+  const [table, setTable] = useState(() => { try { return localStorage.getItem('ck_table') !== '0'; } catch { return true; } });
+  const changeTable = (on: boolean) => { setTable(on); try { localStorage.setItem('ck_table', on ? '1' : '0'); } catch { /* stockage indisponible */ } };
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -439,7 +442,8 @@ const App: React.FC = () => {
   };
   return (
     <ErrorBoundary>
-      {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav} />}
+      {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav}
+        table={isAdmin && table} onTable={isAdmin ? changeTable : undefined} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <Suspense fallback={<Splash />}><RadioScreen asTab /></Suspense>}

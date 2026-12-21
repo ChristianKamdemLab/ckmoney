@@ -46,3 +46,14 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   outline: 3px solid #F2B135;
   outline-offset: 2px;
 }
+
+/* « La table » (accueil, 21/12) : les objets se posent un par un, le café fume. */
+.ck-obj { transition: translate .2s, scale .2s; }
+.ck-obj:active { scale: .97; }
+.ck-set { animation: ck-set .65s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.ck-steam { animation: ck-steam 3.2s ease-in-out infinite; }
+@keyframes ck-set { from { translate: 0 -46px; scale: 1.14; } }
+@keyframes ck-steam { 0% { translate: 0 8px; opacity: 0; } 40% { opacity: .8; } 100% { translate: 0 -14px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ck-obj, .ck-set, .ck-steam { animation: none; transition: none; }
+}
