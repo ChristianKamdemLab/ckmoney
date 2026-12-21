@@ -226,7 +226,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           <>
             <Action icon="check" label="J'ai payé" tone="mango" onClick={() => setSheet('pay')} />
             <Action icon="file" label="Contrat" onClick={() => setShowContract(true)} />
-            {payLink ? <Action icon="arrow" label="Payer" tone="green" href={payLink} onClick={() => undefined} /> : <div />}
+            {/* « Payer » : seulement le grand bouton de la carte, juste dessous (revue UX 21/12) */}
           </>
         )}
       </div>
