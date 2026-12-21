@@ -43,7 +43,7 @@ const Coffee: React.FC<{ night?: boolean }> = ({ night }) => (
 /** Le cocktail (choix de Christian, 21/12) : des proches sortent vendredi. Le nombre seulement, jamais de prénom. */
 const Cocktail: React.FC<{ n: number; onClick: () => void }> = ({ n, onClick }) => (
   <button onClick={onClick} aria-label={`${n} ${n > 1 ? 'proches viennent' : 'proche vient'} vendredi, voir le Vendredi Show`} className="ck-obj absolute z-[2] flex flex-col items-end" style={{ right: -22, bottom: -34 }}>
-    <svg aria-hidden="true" width="84" height="98" viewBox="0 0 84 98" className="mr-3">
+    <svg aria-hidden="true" width="69" height="80" viewBox="0 0 84 98" className="mr-3">
       <ellipse cx="46" cy="91" rx="24" ry="5" fill={C.night} opacity=".3" />
       <path d="M58 26 70 4" stroke={C.teal} strokeWidth="4" strokeLinecap="round" />
       <path d="M8 20H76L42 58Z" fill="#fff" stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />
@@ -140,7 +140,7 @@ const TableTop: React.FC<Props> = p => {
               )) : p.ready
                 ? <p className="py-4 text-[15px] leading-relaxed font-semibold" style={{ color: C.text2 }}>L'édition du jour n'est pas encore arrivée.</p>
                 : <div aria-hidden="true" className="py-3 flex flex-col gap-4 animate-pulse">{[0, 1, 2].map(i => <span key={i} className="block h-[42px]" style={{ background: C.soft }} />)}</div>}
-              <button onClick={() => p.day ? p.onInfo() : p.onActu()} className="min-h-[44px] pr-4 text-[15px] font-extrabold" style={{ color: C.ochreText }}>{p.day ? 'Ouvrir le journal' : 'Voir les dernières nouvelles'}</button>
+              <button onClick={() => p.day ? p.onInfo() : p.onActu()} className={`min-h-[44px] pr-4 text-[15px] font-extrabold ${p.coming ? 'mt-7' : ''}`} style={{ color: C.ochreText }}>{p.day ? 'Ouvrir le journal' : 'Voir les dernières nouvelles'}</button>
             </div>
           </div>
           {p.coming > 0 && <Cocktail n={p.coming} onClick={p.onFriday} />}
