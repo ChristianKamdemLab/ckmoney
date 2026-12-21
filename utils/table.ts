@@ -14,8 +14,11 @@ export const radioLine = (fresh: number): string =>
 const paris = (now: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
   .formatToParts(now).map(p => [p.type, p.value]));
 
-/** La table du vendredi soir : le vendredi à partir de 17 h, heure de Paris. */
-export const isFridayNight = (now: Date = new Date()): boolean => { const p = paris(now); return p.weekday === 'Fri' && Number(p.hour) >= 17; };
+/** La table du vendredi soir : le vendredi à partir de 14 h, heure de Paris. */
+export const isFridayNight = (now: Date = new Date()): boolean => { const p = paris(now); return p.weekday === 'Fri' && Number(p.hour) >= 14; };
+
+/** Le 25 décembre, à Paris : « Joyeux Noël » à la place du bonjour. */
+export const isChristmas = (now: Date = new Date()): boolean => { const p = paris(now); return p.month === '12' && p.day === '25'; };
 
 /** Le gâteau : mon propre anniversaire (AAAA-MM-JJ) ; né un 29 février, le 28 les autres années. */
 export const isBirthday = (birthDate: string | undefined, now: Date = new Date()): boolean => {
