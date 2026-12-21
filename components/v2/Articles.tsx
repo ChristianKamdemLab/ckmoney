@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Article, User } from '../../types';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Avatar, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
-import { useTable, PAPER, SHADOW } from './tableLook';
+import { PAPER, SHADOW } from './tableLook';
 import { pressCover, CK_COVER, BrandTag } from './pressLook';
 import { listArticles, saveArticle, importArticles, deleteArticle, savePress, ArticleInput, PressInput } from '../../services/articleService';
 import { parseBody, blocksToBody, readMinutes, frTypo, Block, shareUrl } from '../../utils/articleText';
@@ -115,9 +115,7 @@ const ShareSheet: React.FC<{ s: Share; press?: boolean }> = ({ s, press }) => (
 );
 
 /** Sur la table, l'article est une page de journal posée sur la nappe ; sinon, à même l'écran. */
-const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => useTable()
-  ? <article className="mx-3 mt-1 mb-8 px-4 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>
-  : <article className="px-5 pt-3 pb-10">{children}</article>;
+const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => <article className="mx-3 mt-1 mb-8 px-4 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>;
 
 const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () => void; onEdit: () => void }> = ({ article: a, isAuthor, onBack, onEdit }) => {
   useEffect(() => { window.scrollTo(0, 0); }, [a.id]);

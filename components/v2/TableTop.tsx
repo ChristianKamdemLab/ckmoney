@@ -181,7 +181,7 @@ const TableTop: React.FC<Props> = p => {
   );
 };
 
-/** Si la table casse, l'accueil classique prend sa place : jamais d'écran blanc. */
+/** Si la table casse, un haut d'accueil tout simple prend sa place : jamais d'écran blanc. */
 export class TableGuard extends React.Component<{ fallback: React.ReactNode; children?: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }

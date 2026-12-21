@@ -143,8 +143,8 @@ if (v.startsWith('shell')) {
     const homeLoans = cas ? cases[cas] : fake;
     // Vue d'un proche qui emprunte : ?proche=1
     const proche = q.get('proche') === '1', sesPrêts = homeLoans.map(l => ({ ...l, lenderUid: 'chris', lenderName: 'Christian Kamdem', borrowerUid: 'me' })) as any[];
-    return (<TableLook.Provider value={new URLSearchParams(location.search).get('table') === '1'}>
-      {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem', birthDate: q.get('anniv') ? `1990-${iso(0).slice(5)}` : '' } as any} loans={proche ? sesPrêts : homeLoans} isLender={!proche} nav={nav} fridayNight={q.get('soir') === '1'} table={new URLSearchParams(location.search).get('table') === '1'} onTable={proche ? undefined : () => {}} />}
+    return (<TableLook.Provider value>
+      {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem', birthDate: q.get('anniv') ? `1990-${iso(0).slice(5)}` : '' } as any} loans={proche ? sesPrêts : homeLoans} isLender={!proche} nav={nav} fridayNight={q.get('soir') === '1'} canPreview={!proche} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <RadioScreen asTab />}

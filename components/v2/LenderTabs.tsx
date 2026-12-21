@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loan, Profile, User } from '../../types';
-import { Screen, Card, Avatar, Icon, Skeleton, Button, Sheet, Toast, C, euro2, firstName, relDays, dateFr, Note } from './ui';
+import { Screen, Avatar, Icon, Skeleton, Button, Sheet, Toast, C, euro2, firstName, relDays, dateFr, Note } from './ui';
 import { InstallButton } from './Install';
 import { ratesOutdated, RATES_VALID_UNTIL } from '../../config/legal';
 import { sendTestReminder } from '../../services/push';
@@ -11,7 +11,7 @@ import { fetchExchangeRate } from '../../services/exchangeRate';
 
 type Tab = 'loans' | 'profile';
 
-import { useTable, TableBand, Ticket, SHADOW, Paper, CLOTH } from './tableLook';
+import { TableBand, Ticket, SHADOW, Paper, CLOTH } from './tableLook';
 
 interface Props {
   tab: Tab;
@@ -68,8 +68,6 @@ const priority = (l: Loan) => {
 };
 
 const LenderTabs: React.FC<Props> = (p) => {
-  const table = useTable();
-  const List = table ? Paper : Card;
   const mine = p.loans.filter(l => l.lenderUid === p.user.id && l.status !== 'declined');
   const open = mine.filter(l => !['paid'].includes(l.status) && !computeSituation(l, LEGAL_INTEREST_RATE).isFullyPaid || l.status === 'pending_borrower' || l.status === 'requested');
   const [owed, setOwed] = useState<number | null>(null);
@@ -119,9 +117,8 @@ const LenderTabs: React.FC<Props> = (p) => {
     const declined = p.loans.filter(l => l.lenderUid === p.user.id && l.status === 'declined' && l.initiatedBy === 'borrower' && !l.lenderHidden && !hidden.includes(l.id)
       && (l.createdAt || '') > since && !p.loans.some(x => x.counterOf === l.id));
     return (
-      <Screen bottomPad bg={table ? CLOTH : undefined}>
-        {table && (
-          <TableBand title="Mes prêts">
+      <Screen bottomPad bg={CLOTH}>
+        <TableBand title="Mes prêts">
             <div className="mt-4 mr-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}>
               <Ticket red={overdueCount > 0}>
                 <div className="text-[13px] font-semibold" style={{ color: C.mute }}>On te doit</div>
@@ -134,24 +131,8 @@ const LenderTabs: React.FC<Props> = (p) => {
               <button onClick={() => setShareOpen(true)} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.card, color: C.ink }}><Icon name="chat" size={18} /> Mon lien</button>
             </div>
           </TableBand>
-        )}
         {/* Bandeau façon relevé (26/11) : le montant passe au premier plan, les ronds du wax restent dans les coins */}
-        {!table && <div className="relative overflow-hidden px-5 pt-[max(env(safe-area-inset-top),22px)] pb-6 rounded-b-[28px]" style={{ background: C.night, color: C.nightText }}>
-          <span aria-hidden="true" className="absolute rounded-full" style={{ width: 140, height: 140, background: C.mango, top: -92, right: -56 }} />
-          <span aria-hidden="true" className="absolute rounded-full box-border" style={{ width: 56, height: 56, border: `10px solid ${C.coral}`, bottom: -34, right: -22 }} />
-          <div className="relative z-[1]">
-            <h1 className="display text-[26px]">Mes prêts</h1>
-            <div className="mt-4 text-[13px] font-semibold" style={{ color: C.nightMute }}>On te doit</div>
-            {owed === null ? <Skeleton h={40} className="w-40 mt-1 opacity-20" /> : <div className="display text-[34px] leading-none mt-1.5 tabular-nums whitespace-nowrap">{euro2(owed)}</div>}
-            <div className="text-[13px] mt-2 font-semibold" style={{ color: C.nightMute }}>
-              {countLine}{overdueCount ? ` · ${overdueCount} en retard` : ''}
-            </div>
-            <div className="flex gap-2.5 mt-5">
-              <button onClick={p.onCreate} className="h-[52px] pl-4 pr-5 rounded-xl flex items-center gap-2 text-[15px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={19} /> Prêter</button>
-              <button onClick={() => setShareOpen(true)} className="h-[52px] px-4 rounded-full flex items-center gap-2 text-[14.5px] font-bold" style={{ color: C.nightText, border: '1.5px solid rgba(247,243,234,.3)' }}><Icon name="chat" size={18} /> Mon lien</button>
-            </div>
-          </div>
-        </div>}
+        
         {ratesOutdated() && (
           <div className="px-5 pt-4"><Note tone="warn">Les taux légaux enregistrés dans l'appli datent d'avant le {dateFr(RATES_VALID_UNTIL, { day: 'numeric', month: 'long', year: 'numeric' })}. La mise à jour préparée par l'agent de veille attend ta validation sur GitHub.</Note></div>
         )}
@@ -164,21 +145,21 @@ const LenderTabs: React.FC<Props> = (p) => {
         )}
         <div className="px-5 pt-6 pb-3 text-[18px] font-extrabold">En cours</div>
         <div className="px-5">
-          {open.length ? <List>{sorted.map((l, i) => <LoanRow key={l.id} loan={l} onOpen={p.onOpenLoan} first={i === 0} />)}</List>
+          {open.length ? <Paper>{sorted.map((l, i) => <LoanRow key={l.id} loan={l} onOpen={p.onOpenLoan} first={i === 0} />)}</Paper>
             : <div className="text-sm" style={{ color: C.mute }}>Aucun prêt en cours.</div>}
         </div>
         {p.onBorrowerSpace && <div className="px-5 pt-4"><Button variant="secondary" onClick={p.onBorrowerSpace}>Voir ce que je dois</Button></div>}
         {done.length > 0 && (
           <>
             <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Remboursés</div>
-            <div className="px-5"><List>{done.map((l, i) => <LoanRow key={l.id} loan={l} onOpen={p.onOpenLoan} first={i === 0} />)}</List></div>
+            <div className="px-5"><Paper>{done.map((l, i) => <LoanRow key={l.id} loan={l} onOpen={p.onOpenLoan} first={i === 0} />)}</Paper></div>
           </>
         )}
         {declined.length > 0 && (
           <>
             <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Demandes refusées</div>
             <div className="px-5">
-              <List>
+              <Paper>
                 {declined.map((l, i) => (
                   <div key={l.id} className="flex items-center gap-3 px-4 py-3.5" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
                     <Avatar name={l.borrowerNickname || firstName(l.borrowerName)} />
@@ -193,7 +174,7 @@ const LenderTabs: React.FC<Props> = (p) => {
                       onClick={async () => { setHidden(h => [...h, l.id]); try { await hideDeclined(l); } catch { setHidden(h => h.filter(x => x !== l.id)); setToast("Ça n'a pas marché, réessaie."); } }}><Icon name="close" size={18} /></button>
                   </div>
                 ))}
-              </List>
+              </Paper>
               <div className="text-[12.5px] mt-2 px-1" style={{ color: C.mute }}>« Reprendre » la repasse en « à traiter », pour l'accepter ou faire une contre-proposition. La croix la retire de ta liste.</div>
             </div>
           </>
@@ -205,8 +186,8 @@ const LenderTabs: React.FC<Props> = (p) => {
 
   // Profil
   return (
-    <Screen bottomPad bg={table ? CLOTH : undefined}>
-      {table ? <TableBand title="Profil" /> : <div className="px-5 pt-[max(env(safe-area-inset-top),22px)]"><h1 className="display text-[26px]">Profil</h1></div>}
+    <Screen bottomPad bg={CLOTH}>
+      <TableBand title="Profil" />
       <div className="px-5 pt-5 flex items-center gap-3.5">
         <Avatar name={p.profile?.fullName || p.user.name} size={56} />
         <div>
@@ -215,7 +196,7 @@ const LenderTabs: React.FC<Props> = (p) => {
         </div>
       </div>
       <div className="px-5 pt-6 flex flex-col gap-2.5">
-        <List>
+        <Paper>
           {[
             ['Mes informations pour les contrats', p.onEditProfile],
             ['Mon lien de demande', () => setShareOpen(true)],
@@ -235,7 +216,7 @@ const LenderTabs: React.FC<Props> = (p) => {
               {label as string}<Icon name="chevron" size={18} />
             </button>
           ))}
-        </List>
+        </Paper>
         {p.profile?.paymentLink ? <Note>Tes proches voient un bouton «&nbsp;Payer&nbsp;» vers {/paypal/i.test(p.profile.paymentLink) ? 'ton PayPal, avec le montant déjà rempli' : 'ton lien de paiement'}.</Note> : <Note tone="warn">Ajoute ton lien PayPal.me dans tes informations : tes proches auront un bouton «&nbsp;Payer&nbsp;» avec le montant déjà rempli.</Note>}
         {p.profile?.iban?.trim()
           ? <Note>Ton IBAN est inscrit dans tes contrats : tes proches le voient sur la fiche du prêt pour te rembourser par virement.</Note>
