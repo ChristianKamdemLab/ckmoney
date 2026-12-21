@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Profile, User, isProfileComplete, formatIban } from '../types';
+import { Profile, User, formatIban } from '../types';
 import CityInput from './CityInput';
 import SignaturePad from './SignaturePad';
 import CKLogo from './brand/CKLogo';
 import { saveProfile } from '../services/profileService';
 import { cityOf } from '../utils/contract';
+import { missingIdentity } from '../utils/identite';
 import { Screen, TopBar, H1, Field, Chips, Card, Note, Footer, Button, inputClass, inputStyle, C, DateInput } from './v2/ui';
 
 interface ProfileSetupProps {
@@ -19,15 +20,20 @@ interface ProfileSetupProps {
 /** Saisie unique de l'identité du prêteur, réutilisée dans tous ses contrats. */
 const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onCancel, lending }) => {
   const [p, setP] = useState<Profile>(initial || {
-    civility: 'M.', fullName: user.name, birthDate: '', birthPlace: '', address: '', iban: '', paymentLink: '', signature: '',
+    civility: '' as Profile['civility'], fullName: user.name, birthDate: '', birthPlace: '', address: '', iban: '', paymentLink: '', signature: '',
   });
   const [redraw, setRedraw] = useState(!initial?.signature);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const complete = isProfileComplete(p);
 
   const submit = async () => {
-    if (!complete) { setError('Complète les champs obligatoires (la ville de naissance au format « Ville, Pays »).'); return; }
+    // Le bouton reste actif : il dit ce qui manque et descend au premier champ vide (revue UX 21/12)
+    const missing = missingIdentity(p);
+    if (missing.length) {
+      setError(`Il manque\u00a0: ${missing.map(m => m.label).join(', ')}.`);
+      document.getElementById(missing[0].id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!cityOf(p.address)) { setError('Ajoute la ville à ton adresse, juste après le code postal : elle figure sur les contrats.'); return; }
     setSaving(true);
     setError(null);
@@ -52,14 +58,14 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
       </H1>
 
       <div className="px-5 pt-5 flex flex-col gap-4">
-        <Chips options={[{ id: 'M.', label: 'M.' }, { id: 'Mme', label: 'Mme' }]} value={p.civility} onChange={v => setP({ ...p, civility: v as Profile['civility'] })} />
+        <div id="pf-civility"><Chips options={[{ id: 'M.', label: 'M.' }, { id: 'Mme', label: 'Mme' }]} value={p.civility} onChange={v => setP({ ...p, civility: v as Profile['civility'] })} /></div>
         <Field label="Prénom et nom" htmlFor="pf-name">
           <input id="pf-name" autoComplete="name" value={p.fullName} onChange={e => setP({ ...p, fullName: e.target.value })} className={inputClass} style={inputStyle} />
         </Field>
         <Field label="Date de naissance" htmlFor="pf-birth">
           <DateInput id="pf-birth" value={p.birthDate || ''} onChange={e => setP({ ...p, birthDate: e.target.value })} />
         </Field>
-        <CityInput label="Ville de naissance" value={p.birthPlace} onChange={v => setP({ ...p, birthPlace: v })} required />
+        <div id="pf-city"><CityInput label="Ville de naissance" value={p.birthPlace} onChange={v => setP({ ...p, birthPlace: v })} required /></div>
         <Field label="Adresse complète" htmlFor="pf-addr">
           <input id="pf-addr" autoComplete="street-address" value={p.address} onChange={e => setP({ ...p, address: e.target.value })} placeholder="Numéro et rue, code postal, ville" className={inputClass} style={inputStyle} />
         </Field>
@@ -100,7 +106,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         <Note>Ces informations ne sont visibles que par toi, et par tes proches dans les contrats qui les concernent.</Note>
         {error && <Note tone="danger" icon="alert">{error}</Note>}
       </div>
-      <Footer><Button disabled={!complete} busy={saving} onClick={submit}>{lending ? 'Commencer à prêter' : 'Enregistrer'}</Button></Footer>
+      <Footer><Button busy={saving} onClick={submit}>{lending ? 'Commencer à prêter' : 'Enregistrer'}</Button></Footer>
     </Screen>
   );
 };

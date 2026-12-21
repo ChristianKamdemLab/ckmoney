@@ -25,7 +25,7 @@ import { LEGAL_INTEREST_RATE, rateCapFor } from '../../config/legal';
 import { lateFeesDetail, dueAtSigning } from '../../utils/wording';
 
 const identityOf = (p: Partial<Profile> | null | undefined, user: User): BorrowerIdentity => ({
-  civility: p?.civility || 'M.',
+  civility: p?.civility || ('' as BorrowerIdentity['civility']), // à choisir, jamais supposée (revue UX 21/12)
   fullName: p?.fullName || (user.name.includes(' ') ? user.name : ''),
   birthDate: p?.birthDate || '',
   birthPlace: p?.birthPlace || '',
@@ -75,7 +75,7 @@ const IdentityStep: React.FC<{
   const [b, setB] = useState<BorrowerIdentity>(identityOf(profile, user));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const ok = isIdentityComplete(b) && b.fullName.trim().includes(' ');
+  const ok = !!b.civility && isIdentityComplete(b) && b.fullName.trim().includes(' ');
   const save = async () => {
     setBusy(true); setErr(null);
     try { await mergeProfile(user.id, { ...b, fullName: b.fullName.trim(), address: b.address.trim(), updatedAt: new Date().toISOString() }); onDone(b); }
@@ -105,6 +105,7 @@ const IdentityStep: React.FC<{
         {!ok && (() => {
           // Dire ce qui manque, plutôt qu'un bouton gris sans explication
           const miss = [
+            !b.civility && 'ta civilité (M. ou Mme)',
             !b.fullName.trim().includes(' ') && 'ton prénom et ton nom',
             !b.birthDate && 'ta date de naissance',
             b.birthPlace.trim().length < 2 && 'ton lieu de naissance',
@@ -178,7 +179,7 @@ const Done: React.FC<{ title: string; sub: React.ReactNode; children?: React.Rea
 export const BorrowerSignFlow: React.FC<{
   loan: Loan; user: User; profile: Profile | null; onBack: () => void; onDone: () => void; onProfileChanged: () => void;
 }> = ({ loan, user, profile, onBack, onDone, onProfileChanged }) => {
-  const needsIdentity = !isIdentityComplete(profile);
+  const needsIdentity = !isIdentityComplete(profile) || !profile?.civility;
   const total = needsIdentity ? 3 : 2;
   const [step, setStep] = useState<'offer' | 'identity' | 'sign' | 'done'>('offer');
   const [identity, setIdentity] = useState<BorrowerIdentity>(identityOf(profile, user));
@@ -284,7 +285,7 @@ export const RequestFlow: React.FC<{
   user: User; profile: Profile | null; lenderUid: string; lenderFirstName: string;
   onBack: () => void; onDone: () => void; onProfileChanged: () => void;
 }> = ({ user, profile, lenderUid, lenderFirstName, onBack, onDone, onProfileChanged }) => {
-  const needsIdentity = !isIdentityComplete(profile);
+  const needsIdentity = !isIdentityComplete(profile) || !profile?.civility;
   const total = needsIdentity ? 4 : 3;
   const [step, setStep] = useState<'amount' | 'when' | 'identity' | 'sign' | 'done'>('amount');
   const [value, setValue] = useState('0');
