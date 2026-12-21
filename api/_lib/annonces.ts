@@ -107,6 +107,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-22-film-holmes-texte',
+    sendAt: '2026-12-21T22:58:00.000Z', // texte réagencé, demandé par Christian juste après l'envoi ; sans notification
+    films: FILMS_2026_12_21_HOLMES,
+    filmsReplace: true,
+  },
+  {
     id: '2026-12-21-film-holmes',
     sendAt: '2026-12-21T22:55:00.000Z', // avis envoyé par Christian le 21/12 à 23 h 53 ; sans notification (la nuit)
     films: FILMS_2026_12_21_HOLMES,
