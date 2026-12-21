@@ -5,6 +5,7 @@ import {
   C, euro, euro2, firstName, dateFr, relDays,
   NightHero, DateInput,
 } from './ui';
+import { useTable, TableBand, Slate, Paper, CLOTH } from './tableLook';
 import CKLogo from '../brand/CKLogo';
 import PushCard from './PushCard';
 import { InviteCard } from './Discover';
@@ -456,6 +457,9 @@ export const BorrowerSpace: React.FC<{
   onBecomeLender?: () => void;   // « Prêter à mes proches » (absent si déjà prêteur)
   embedded?: boolean;            // onglet « Prêts » de la nouvelle interface (26/11) : seulement les emprunts
 }> = (p) => {
+  // Le style de la table, dans l'onglet Prêts seulement (21/12)
+  const table = useTable() && !!p.embedded;
+  const List = table ? Paper : Card;
   const mine = p.loans.filter(l => l.borrowerUid === p.user.id);
   const open = mine.filter(l => ['active', 'delay_requested', 'pending_borrower', 'requested'].includes(l.status));
   const closed = mine.filter(l => !open.includes(l));
@@ -506,31 +510,33 @@ export const BorrowerSpace: React.FC<{
   // Rien en cours : pas de gros « 0,00 € », on met en avant ce qui change chaque jour
   const quiet = !p.loading && open.length === 0;
 
+  const owedBlock = quiet ? (
+      <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien en cours. Tu ne dois rien{targets.length === 1 && cards[targets[0]]?.firstName ? ` à ${cards[targets[0]]!.firstName}` : ''}.</div>
+    ) : !p.loading && !open.some(l => l.status === 'active' || l.status === 'delay_requested') ? (
+      <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien à rembourser pour l'instant.</div>
+    ) : (
+      <>
+        <div className="mt-4 text-[13px] font-semibold" style={{ color: C.nightMute }}>Tu dois</div>
+        {p.loading ? <Skeleton h={44} className="w-40 mt-1 opacity-20" /> : <div className="display text-[36px] leading-none mt-1 tabular-nums">{euro2(owed)}</div>}
+      </>
+    );
+
   return (
-    <Screen bottomPad={p.embedded}>
-      <NightHero>
+    <Screen bottomPad={p.embedded} bg={table ? CLOTH : undefined}>
+      {table ? <TableBand title="Mes emprunts"><div className="mt-4 mr-2 pb-2"><Slate><div className="[&>*:first-child]:!mt-0">{owedBlock}</div></Slate></div></TableBand> : <NightHero>
         <div className="px-5 pt-[max(env(safe-area-inset-top),20px)] flex items-center justify-between">
           {p.onBack ? <button onClick={p.onBack} aria-label="Retour" className="w-10 h-10 -ml-2 flex items-center justify-center"><Icon name="back" /></button> : p.embedded ? <span /> : <CKLogo size="sm" tone="light" />}
           {!p.embedded && <button onClick={() => setMenu(true)} aria-label="Mon compte" className="rounded-full" style={{ boxShadow: `0 0 0 2px ${C.night}` }}><Avatar name={p.profile?.fullName || p.user.name} size={36} /></button>}
         </div>
         <div className={p.embedded ? 'px-5 pt-2' : 'px-5 pt-14'}>
           {p.embedded ? <h1 className="display text-[26px]">Mes emprunts</h1> : <h1 className="display text-[26px] leading-[1.1]">Bonjour<br />{firstName(p.profile?.fullName || p.user.name)}.</h1>}
-          {quiet ? (
-            <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien en cours. Tu ne dois rien{targets.length === 1 && cards[targets[0]]?.firstName ? ` à ${cards[targets[0]]!.firstName}` : ''}.</div>
-          ) : !p.loading && !open.some(l => l.status === 'active' || l.status === 'delay_requested') ? (
-            <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien à rembourser pour l'instant.</div>
-          ) : (
-            <>
-              <div className="mt-4 text-[13px] font-semibold" style={{ color: C.nightMute }}>Tu dois</div>
-              {p.loading ? <Skeleton h={44} className="w-40 mt-1 opacity-20" /> : <div className="display text-[36px] leading-none mt-1 tabular-nums">{euro2(owed)}</div>}
-            </>
-          )}
+          {owedBlock}
         </div>
-      </NightHero>
+      </NightHero>}
 
       {nextDue && (
         <div className="px-5 pt-5">
-          <Card className="p-4">
+          <List className="p-4">
             <div className="text-[15px] font-semibold" style={{ color: nextDue.s.isOverdue ? C.red : C.ink }}>
               {nextDue.s.isOverdue ? `En retard de ${nextDue.s.daysLate} jour${nextDue.s.daysLate > 1 ? 's' : ''}` : `Prochain paiement ${relDays(nextDue.s.nextInstallment!.dueDate)}`}
             </div>
@@ -545,7 +551,7 @@ export const BorrowerSpace: React.FC<{
                 : null}
               <button onClick={() => p.onOpenLoan(nextDue.l)} className="h-[52px] rounded-xl text-[16px] font-extrabold" style={{ background: C.soft, color: C.ink }}>J'ai payé</button>
             </div>
-          </Card>
+          </List>
         </div>
       )}
 
@@ -555,7 +561,7 @@ export const BorrowerSpace: React.FC<{
         <div className="px-5 pt-4 flex flex-col gap-2">
           {notifs.map(n => (
             <button key={n.id} onClick={() => { markNotificationAsRead(n.id); setNotifs(x => x.filter(y => y.id !== n.id)); const l = p.loans.find(x => x.id === n.loanId); if (l) p.onOpenLoan(l); }}
-              className="text-left rounded-2xl px-4 py-3 flex gap-3" style={{ background: C.ochreSoft }}>
+              className="text-left rounded-2xl px-4 py-3 flex gap-3" style={{ background: table ? C.card : C.ochreSoft }}>
               <span className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: C.ochre }} />
               <span><span className="text-[14px] font-semibold block">{n.title}</span><span className="text-[13px]" style={{ color: C.text2 }}>{n.message}</span></span>
             </button>
@@ -567,7 +573,7 @@ export const BorrowerSpace: React.FC<{
         <>
           <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">En cours</div>
           <div className="px-5">
-            {p.loading ? <div className="flex flex-col gap-2"><Skeleton /><Skeleton /></div> : <Card>{open.map(row)}</Card>}
+            {p.loading ? <div className="flex flex-col gap-2"><Skeleton /><Skeleton /></div> : <List>{open.map(row)}</List>}
           </div>
         </>
       )}
@@ -597,7 +603,7 @@ export const BorrowerSpace: React.FC<{
         <>
           <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Mes contrats</div>
           <div className="px-5">
-            <Card>
+            <List>
               {mine.filter(l => l.contractText).map((l, i) => (
                 <button key={l.id} onClick={() => p.onOpenContract(l)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
                   <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.ochreSoft, color: C.ochreText }}><Icon name="file" size={20} /></span>
@@ -608,14 +614,14 @@ export const BorrowerSpace: React.FC<{
                   <Icon name="chevron" size={18} />
                 </button>
               ))}
-            </Card>
+            </List>
           </div>
         </>
       )}
 
       {p.onBecomeLender && !p.loading && (
         <div className="px-5 pt-6">
-          <div className="rounded-2xl p-4" style={{ background: C.ochreSoft }}>
+          <div className="rounded-2xl p-4" style={{ background: table ? C.card : C.ochreSoft }}>
             <div className="flex items-start gap-3">
               <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.ochre, color: C.ink }}><Icon name="users" size={20} /></span>
               <div className="flex-1 min-w-0">
@@ -634,7 +640,7 @@ export const BorrowerSpace: React.FC<{
       {closed.length > 0 && (
         <>
           <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Terminés</div>
-          <div className="px-5"><Card>{closed.map(row)}</Card></div>
+          <div className="px-5"><List>{closed.map(row)}</List></div>
         </>
       )}
       <div className="h-10" />

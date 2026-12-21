@@ -125,7 +125,7 @@ import LegalDocs from '../../components/LegalDocs';
   if (v === 'cgu' || v === 'privacy') el = <LegalDocs view={v as any} onClose={() => {}} />;
 }
 // Nouvelle interface (26/11)
-import { HomeTab, ActuTab, AmisTab } from '../../components/v2/Home';
+import { HomeTab, ActuTab, AmisTab, FriendProfile } from '../../components/v2/Home';
 import { TabBar, MainTab } from '../../components/v2/ui';
 import { TableLook } from '../../components/v2/tableLook';
 if (v.startsWith('shell')) {
@@ -141,13 +141,17 @@ if (v.startsWith('shell')) {
     const dit = (amount: number) => [{ id: 'p1', amount, status: 'declared', date: iso(0), method: 'PayPal', declaredBy: 'borrower', declaredAt: iso(0) }];
     const cases: Record<string, any[]> = { aucun: [], semaine: [prêt('a', 'Ami', 150, iso(5))], declare: [prêt('a', 'Ami', 150, iso(5), dit(150))], partiel: [prêt('a', 'Ami', 150, iso(5), dit(50))], total: [prêt('a', 'Ami', 150, iso(-6)), prêt('b', 'Inès', 120, iso(4))] };
     const homeLoans = cas ? cases[cas] : fake;
+    // Vue d'un proche qui emprunte : ?proche=1
+    const proche = q.get('proche') === '1', sesPrêts = homeLoans.map(l => ({ ...l, lenderUid: 'chris', lenderName: 'Christian Kamdem', borrowerUid: 'me' })) as any[];
     return (<TableLook.Provider value={new URLSearchParams(location.search).get('table') === '1'}>
-      {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem', birthDate: q.get('anniv') ? `1990-${iso(0).slice(5)}` : '' } as any} loans={homeLoans} isLender nav={nav} fridayNight={q.get('soir') === '1'} table={new URLSearchParams(location.search).get('table') === '1'} onTable={() => {}} />}
+      {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem', birthDate: q.get('anniv') ? `1990-${iso(0).slice(5)}` : '' } as any} loans={proche ? sesPrêts : homeLoans} isLender={!proche} nav={nav} fridayNight={q.get('soir') === '1'} table={new URLSearchParams(location.search).get('table') === '1'} onTable={proche ? undefined : () => {}} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <RadioScreen asTab />}
-      {tab === 'loans' && <LenderTabs tab="loans" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
-      {tab === 'profile' && <LenderTabs tab="profile" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
+      {tab === 'loans' && proche && <BorrowerSpace embedded user={user} profile={null} loans={sesPrêts} loading={false} onOpenLoan={() => {}} onRequest={() => {}} onEditIdentity={() => {}} onLogout={() => {}} onLegal={() => {}} onOpenContract={() => {}} onBecomeLender={() => {}} />}
+      {tab === 'profile' && proche && <FriendProfile user={user} profile={null} loans={sesPrêts} nav={nav} onEditIdentity={() => {}} onOpenContract={() => {}} onBecomeLender={() => {}} onLegal={() => {}} onLogout={() => {}} />}
+      {tab === 'loans' && !proche && <LenderTabs tab="loans" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
+      {tab === 'profile' && !proche && <LenderTabs tab="profile" user={user} profile={null} loans={fake} loading={false} onOpenLoan={() => {}} onCreate={() => {}} onEditProfile={() => {}} onLogout={() => {}} onLegal={() => {}} requestLink="https://ck-money.vercel.app/christian" />}
       <TabBar tab={tab} onTab={setTab} badge={1} />
     </TableLook.Provider>);
   };

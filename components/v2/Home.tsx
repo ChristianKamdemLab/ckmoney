@@ -604,10 +604,12 @@ export const FriendProfile: React.FC<{
   onEditIdentity: () => void; onOpenContract: (l: Loan) => void; onBecomeLender: () => void;
   onLegal: (v: 'cgu' | 'privacy') => void; onLogout: () => void; nav: Nav;
 }> = (p) => {
+  const table = useTable();
+  const List = table ? Paper : Card;
   const contract = p.loans.filter(l => l.borrowerUid === p.user.id && l.contractText)[0];
   return (
-    <Screen bottomPad>
-      <div className="px-5 pt-[max(env(safe-area-inset-top),22px)]"><h1 className="display text-[26px]">Profil</h1></div>
+    <Screen bottomPad bg={table ? CLOTH : undefined}>
+      {table ? <TableBand title="Profil" /> : <div className="px-5 pt-[max(env(safe-area-inset-top),22px)]"><h1 className="display text-[26px]">Profil</h1></div>}
       <div className="px-5 pt-5 flex items-center gap-3.5">
         <Avatar name={p.profile?.fullName || p.user.name} size={56} />
         <div className="min-w-0">
@@ -616,24 +618,24 @@ export const FriendProfile: React.FC<{
         </div>
       </div>
       <div className="px-5 pt-6 flex flex-col gap-3">
-        <Card>
+        <List>
           <ListRow first icon="user" title="Mes informations" onClick={p.onEditIdentity} />
           {contract && <ListRow icon="file" title="Mon dernier contrat" onClick={() => p.onOpenContract(contract)} />}
           <ListRow icon="bell" title="Mes notifications" onClick={p.nav.onActivity} />
-        </Card>
-        <Card>
+        </List>
+        <List>
           <ListRow first icon="pin" title="Mes adresses" onClick={p.nav.onAdresses} />
           <ListRow icon="glass" title="Films et séries" onClick={p.nav.onFilms} />
-        </Card>
-        <div className="rounded-2xl p-4" style={{ background: C.ochreSoft }}>
+        </List>
+        <div className="rounded-2xl p-4" style={{ background: table ? C.card : C.ochreSoft }}>
           <div className="text-[15px] font-bold">Toi aussi, prête à tes proches</div>
           <div className="text-[13.5px] leading-snug mt-1" style={{ color: C.text2 }}>Contrat signé avec le doigt, rappels automatiques, suivi des remboursements.</div>
           <Button className="mt-3" onClick={p.onBecomeLender}>Prêter à mes proches</Button>
         </div>
-        <Card>
+        <List>
           <ListRow first icon="file" title="Conditions d'utilisation" onClick={() => p.onLegal('cgu')} />
           <ListRow icon="lock" title="Confidentialité" onClick={() => p.onLegal('privacy')} />
-        </Card>
+        </List>
         <InstallButton className="w-full" />
         <Button variant="danger" onClick={p.onLogout}><Icon name="logout" size={20} /> Se déconnecter</Button>
         <Note>CKMoney est un outil personnel de suivi de prêts entre proches. Il ne détient aucun fonds.</Note>

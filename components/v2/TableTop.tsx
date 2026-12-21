@@ -7,7 +7,7 @@ import { SHADOW, NIGHT_SHADOW, PAPER } from './tableLook';
 
 // « La table » (21/12, maquette F choisie par Christian) : le haut de l'accueil est une table vue d'en haut,
 // chaque rubrique est un objet à toucher. Le vendredi à partir de 17 h, la même table sous la lampe, avec le
-// Vendredi Show en premier. L'ardoise des prêts est dans Ardoise.tsx. Visible par Christian seul pour l'instant.
+// Vendredi Show en premier. L'ardoise des prêts est dans Ardoise.tsx.
 
 const DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.ochre, monde: C.coral };
 

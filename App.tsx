@@ -151,8 +151,9 @@ const App: React.FC = () => {
   const user: User | null = fbUser && !fbUser.isAnonymous ? toUser(fbUser) : null;
   // Christian administre l'appli ; tout compte peut prêter à ses proches (« Prêter à mes proches »)
   const isAdmin = !!user && isAdminEmail(user.email);
-  // « La table » (21/12) : nouvel accueil à l'essai, pour Christian seul ; son choix est gardé sur le téléphone
+  // « La table » (21/12) : ouverte à tous le soir même. Christian peut encore revoir l'appli classique ; son choix est gardé sur le téléphone
   const [table, setTable] = useState(() => { try { return localStorage.getItem('ck_table') !== '0'; } catch { return true; } });
+  const onTable = !isAdmin || table;
   const changeTable = (on: boolean) => { setTable(on); try { localStorage.setItem('ck_table', on ? '1' : '0'); } catch { /* stockage indisponible */ } };
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -443,9 +444,9 @@ const App: React.FC = () => {
   };
   return (
     <ErrorBoundary>
-     <TableLook.Provider value={isAdmin && table}>
+     <TableLook.Provider value={onTable}>
       {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav}
-        table={isAdmin && table} onTable={isAdmin ? changeTable : undefined} onOpenLoan={openLoan} onLoansChanged={refreshLoans} />}
+        table={onTable} onTable={isAdmin ? changeTable : undefined} onOpenLoan={openLoan} onLoansChanged={refreshLoans} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <Suspense fallback={<Splash />}><RadioScreen asTab /></Suspense>}
