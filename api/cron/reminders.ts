@@ -17,6 +17,8 @@ export default async function handler(req: any, res: any) {
   const snap = await adminDb.collection('loans').where('status', 'in', ['active', 'delay_requested']).get();
   let sent = 0;
   for (const d of snap.docs) {
+    // Un prêt en erreur (données écrites hors de l'appli) ne bloque pas toute la tâche (audit du 21/12)
+    try {
     const loan: any = { id: d.id, ...d.data() };
     if (!loan.borrowerUid) continue;
     const pay = await d.ref.collection('payments').get();
@@ -51,6 +53,7 @@ export default async function handler(req: any, res: any) {
           toBorrower(Math.round((next.outstanding + s.lateInterest + s.penalty) * 100) / 100));
       }
     }
+    } catch (e: any) { console.error('rappel', d.id, e?.message); }
   }
   // Relance de retard du jour (sinon au premier passage de /api/annonces après 8 h)
   const rounds = await sendOverdueRounds().catch(e => { console.error('relances', e?.message); return null; });

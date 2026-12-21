@@ -4,7 +4,7 @@ import {
 import { Loan, Payment, Invite, Profile, User, ReceiveInfo } from "../types";
 import { sendNotification } from "./notificationService";
 import { callApi } from "./push";
-import { Installment } from "../utils/schedule";
+import { Installment, cleanPayments } from "../utils/schedule";
 import { buildLoanContract, buildDebtAcknowledgment, sha256Hex, CONTRACT_VERSION, cityOf } from "../utils/contract";
 import { amountToFrenchWords } from "../utils/frenchNumbers";
 
@@ -481,7 +481,7 @@ export const getLoanPayments = async (loanId: string): Promise<Payment[]> => {
   const snap = await getDocs(paymentsCol(loanId));
   const out: Payment[] = [];
   snap.forEach(d => out.push({ id: d.id, ...d.data() } as Payment));
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  return cleanPayments(out).sort((a, b) => a.date.localeCompare(b.date));
 };
 
 export const declarePayment = async (loan: Loan, p: { amount: number; date: string; method: string; proof?: string | null }) => {

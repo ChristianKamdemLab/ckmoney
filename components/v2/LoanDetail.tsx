@@ -421,7 +421,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
             </select>
           </Field>
           {!isLender && <Note>{other} confirmera l'avoir reçu ; sa confirmation vaut quittance.</Note>}
-          <Button busy={busy === 'pay'} disabled={!(parseFloat(payAmount) > 0)} onClick={() => run('pay', () => isLender
+          <Button busy={busy === 'pay'} disabled={!(parseFloat(payAmount) > 0) || !payDate} onClick={() => run('pay', () => isLender
             ? recordPaymentByLender(loan, { amount: parseFloat(payAmount), date: payDate, method: payMethod })
             : declarePayment(loan, { amount: parseFloat(payAmount), date: payDate, method: payMethod }), isLender ? 'Paiement enregistré' : 'Paiement déclaré')}>
             {isLender ? 'Enregistrer' : 'Déclarer'}
