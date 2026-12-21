@@ -345,9 +345,8 @@ export const previewTexts = buildTexts;
  * « ok » si le texte est bien celui du modèle, « mismatch » s'il a été altéré.
  * Vérifié une seule fois, à la première ouverture après la signature, puis mémorisé.
  */
-export const verifyContract = async (loan: Loan): Promise<'ok' | 'mismatch' | null> => {
-  if (!loan.contractText || !loan.borrowerSignedAt || loan.contractCheck) return null;
-  if (loan.initiatedBy === 'borrower') return null;                 // texte produit par le prêteur lui-même
+/** Le texte enregistré est-il bien celui du modèle, recalculé à partir des conditions figées ? */
+const contractMatches = async (loan: Loan): Promise<'ok' | 'mismatch' | null> => {
   if (loan.contractVersion !== CONTRACT_VERSION) return null;       // modèle antérieur : non comparable
   if ((loan.amendments || []).length) return null;                  // échéancier déjà modifié par avenant
   const identity: BorrowerIdentity = {
@@ -361,8 +360,26 @@ export const verifyContract = async (loan: Loan): Promise<'ok' | 'mismatch' | nu
     const t = await buildTexts(v, identity);
     if (t.contractText === loan.contractText && t.acknowledgmentText === loan.acknowledgmentText && t.contractHash === loan.contractHash) { result = 'ok'; break; }
   }
+  return result;
+};
+
+export const verifyContract = async (loan: Loan): Promise<'ok' | 'mismatch' | null> => {
+  if (!loan.contractText || !loan.borrowerSignedAt || loan.contractCheck) return null;
+  if (loan.initiatedBy === 'borrower') return null;                 // texte produit par le prêteur lui-même : vérifié chez l'ami
+  const result = await contractMatches(loan);
+  if (!result) return null;
   await updateDoc(doc(db, LOANS, loan.id), { contractCheck: result, contractCheckedAt: new Date().toISOString() }).catch(() => undefined);
   return result;
+};
+
+/**
+ * Demande de l'ami acceptée par le prêteur : c'est le téléphone du prêteur qui écrit le texte du contrat.
+ * L'ami le recalcule de son côté et il est averti s'il diffère (audit de sécurité du 21/12, point M3).
+ * Rien n'est enregistré : la vérification est refaite à chaque ouverture (quelques millisecondes).
+ */
+export const verifyContractForBorrower = async (loan: Loan): Promise<'ok' | 'mismatch' | null> => {
+  if (loan.initiatedBy !== 'borrower' || !loan.contractText || !loan.lenderSignature) return null;
+  return contractMatches(loan);
 };
 
 /** L'ami accepte l'offre du prêteur : identité, mention en lettres, signature. */
