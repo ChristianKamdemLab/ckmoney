@@ -15,14 +15,16 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 const running = (l: Loan) => ['active', 'delay_requested', 'repayment_pending'].includes(l.status);
 
 /** Ce qui est dû dans la semaine (retard et frais compris) sur un prêt ; null si rien. */
-const dueSoon = (l: Loan, today: Date) => {
+const dueSoon = (l: Loan, today: Date, owe: boolean) => {
   const s = computeSituation(l, LEGAL_INTEREST_RATE, today);
   const limit = toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + WEEK));
   const parts = s.schedule.filter(i => i.outstanding > 0.004 && i.dueDate <= limit);
   const fees = s.lateInterest + s.penalty;
   if (s.isFullyPaid || (!parts.length && fees <= 0.004)) return null;
-  const amount = round2(parts.reduce((t, i) => t + i.outstanding, 0) + fees);
-  return { loan: l, amount, late: round2(s.overdueAmount + fees), date: parts[0]?.dueDate || toISODate(today), pending: s.pendingDeclared };
+  // Ce que l'emprunteur a déjà déclaré, en attente de confirmation, ne lui est pas redemandé
+  const amount = round2(parts.reduce((t, i) => t + i.outstanding, 0) + fees - (owe ? s.pendingDeclared : 0));
+  if (amount <= 0.004) return null;
+  return { loan: l, amount, late: round2(Math.min(amount, s.overdueAmount + fees)), date: parts[0]?.dueDate || toISODate(today) };
 };
 
 export const slateFor = (loans: Loan[], uid: string, today: Date = new Date()): Slate | null => {
@@ -37,7 +39,7 @@ export const slateFor = (loans: Loan[], uid: string, today: Date = new Date()): 
   // 2. Ce que je dois, puis ce qu'on me doit
   for (const side of ['owe', 'owed'] as const) {
     const list = loans.filter(l => running(l) && (side === 'owe' ? l.borrowerUid : l.lenderUid) === uid)
-      .map(l => dueSoon(l, today)).filter((d): d is NonNullable<typeof d> => !!d && !(side === 'owe' && d.pending >= d.amount - 0.004))
+      .map(l => dueSoon(l, today, side === 'owe')).filter((d): d is NonNullable<typeof d> => !!d)
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!list.length) continue;
     const same = list.filter(d => d.loan.currency === list[0].loan.currency); // jamais de total entre deux monnaies

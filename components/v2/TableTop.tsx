@@ -81,6 +81,9 @@ export const RadioFace: React.FC<{ wide?: boolean }> = ({ wide }) => {
 const TableTop: React.FC<Props> = p => {
   const [setting] = useState(() => !alreadySet);
   useEffect(() => { alreadySet = true; }, []);
+  // Un mot d'accueil, une seule fois : il part au premier objet touché
+  const [note, setNote] = useState(() => { try { return !localStorage.getItem('ck_table_note'); } catch { return false; } });
+  const touched = (e: React.MouseEvent) => { if (!note || !(e.target as HTMLElement).closest('button, a')) return; setTimeout(() => setNote(false), 0); try { localStorage.setItem('ck_table_note', '1'); } catch { /* stockage indisponible */ } };
   // L'objet n° i : posé un peu après le précédent, légèrement de travers
   const obj = (i: number, tilt: number, cls = '', style: React.CSSProperties = {}) => ({
     className: `ck-obj${setting ? ' ck-set' : ''} ${cls}`,
@@ -91,7 +94,7 @@ const TableTop: React.FC<Props> = p => {
   const found = p.mot.state === 'trouve';
 
   return (
-    <div className="relative overflow-hidden px-[18px] pb-8" style={{ background: night ? C.night : C.mango, color: night ? C.nightText : C.ink }}>
+    <div onClickCapture={touched} className="relative overflow-hidden px-[18px] pb-8" style={{ background: night ? C.night : C.mango, color: night ? C.nightText : C.ink }}>
       {/* Le soleil sur le bois ; le vendredi soir, la lampe au-dessus de la table */}
       {night ? <span aria-hidden="true" className="absolute left-1/2 top-[330px]">
         {([[660, '#151E45'], [510, '#202B5C'], [360, '#2F3C78']] as const).map(([d, bg]) => <span key={d} className={`absolute rounded-full ${d === 360 ? 'ck-lamp' : ''}`} style={{ width: d, height: d, left: -d / 2, top: -d / 2, background: bg }} />)}
@@ -109,6 +112,13 @@ const TableTop: React.FC<Props> = p => {
             <button onClick={p.onProfile} aria-label="Mon profil" className="rounded-full">{p.avatar}</button>
           </div>
         </div>
+
+        {note && (
+          <div className="mt-4 mx-1 pl-4 pr-1.5 py-1 flex items-center gap-2" style={{ background: C.teal, color: C.ink, transform: 'rotate(.6deg)', boxShadow: `5px 6px 0 ${shadow}` }}>
+            <span className="flex-1 py-1.5 text-[14.5px] leading-snug font-bold">Bienvenue à table ! Touche les objets pour les ouvrir.</span>
+            <button aria-label="Fermer ce mot" className="w-11 h-11 shrink-0 flex items-center justify-center"><Icon name="close" size={18} /></button>
+          </div>
+        )}
 
         {p.birthday && <div {...obj(0, 0, 'mt-4 flex items-center gap-3')}><Cake /><span className="display text-[18px] leading-[24px]">Joyeux anniversaire {p.name} !</span></div>}
 

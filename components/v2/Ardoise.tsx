@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { C, euro2, firstName, dateFr } from './ui';
 import { Loan } from '../../types';
 import { slateFor, settledSince } from '../../utils/ardoise';
-import { reviewPayment } from '../../services/loanService';
+import { reviewPayment, declarePayment, getLenderCard, payUrl, payProvider } from '../../services/loanService';
+import { toISODate } from '../../utils/schedule';
+import { Ticket } from './tableLook';
 
 // L'ardoise posée sur la table de l'accueil (étape 2) : règles dans utils/ardoise.ts, dessin des maquettes
 // validées par Christian. Remboursement complet : elle se déchire, « Quittes ! ».
@@ -10,16 +12,16 @@ import { reviewPayment } from '../../services/loanService';
 const KEY = 'ck_ardoise';
 const seenIds = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 const keep = (ids: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(ids.slice(-30))); } catch { /* stockage indisponible */ } };
-const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%';
+// « Régler » (21/12) : ouvre le lien de paiement du prêteur, puis demande « J'ai payé ? » au retour. Gardé une journée.
+const PAY_KEY = 'ck_regle';
+const METHODS = ['PayPal', 'Revolut', 'Lydia'];
+interface Started { id: string; amount: number; method: string; at: number }
+const started = (): Started | null => { try { const p = JSON.parse(localStorage.getItem(PAY_KEY) || 'null'); return p && Date.now() - p.at < 86_400_000 ? p : null; } catch { return null; } };
+const setStarted = (p: Started | null) => { try { p ? localStorage.setItem(PAY_KEY, JSON.stringify(p)) : localStorage.removeItem(PAY_KEY); } catch { /* stockage indisponible */ } };
 const TORN = '56% 0, 53% 14%, 57% 30%, 52% 46%, 56% 62%, 53% 78%, 56% 100%';
 
 const other = (l: Loan, uid: string) => l.lenderUid === uid ? l.borrowerNickname || firstName(l.borrowerName) || 'Ton proche' : firstName(l.lenderName) || 'ton prêteur';
 
-const Ticket: React.FC<{ red?: boolean; children: React.ReactNode }> = ({ red, children }) => (
-  <div style={{ background: red ? C.red : C.card, mask: ZIGZAG, WebkitMask: ZIGZAG, padding: red ? 4 : 0, paddingBottom: red ? 5 : 0 }}>
-    <div className="px-4 pt-3.5 pb-6" style={{ background: C.card, color: C.ink, mask: ZIGZAG, WebkitMask: ZIGZAG }}>{children}</div>
-  </div>
-);
 const Btn: React.FC<{ children: React.ReactNode; onClick: () => void; light?: boolean; disabled?: boolean }> = ({ children, onClick, light, disabled }) => (
   <button onClick={onClick} disabled={disabled} className="h-[46px] px-[18px] rounded-xl text-[15px] font-extrabold whitespace-nowrap shrink-0 disabled:opacity-50" style={light ? { background: C.soft, color: C.ink } : { background: C.ink, color: '#fff' }}>{children}</button>
 );
@@ -29,7 +31,18 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
   const [partial, setPartial] = useState<{ before: string; after: string; who: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [paying, setPaying] = useState<Started | null>(started);
+  const [sent, setSent] = useState<string | null>(null);
+  const [link, setLink] = useState<string>();
   const slate = slateFor(loans, uid);
+  // Ce que je dois sur un seul prêt : le lien de paiement à jour du prêteur
+  const owing = slate?.kind === 'due' && slate.side === 'owe' && slate.loans.length === 1 ? slate.loans[0] : null;
+  useEffect(() => {
+    setLink(owing?.lenderPaymentLink); let on = true;
+    if (owing?.lenderUid) getLenderCard(owing.lenderUid).then(c => { if (on && c?.paymentLink) setLink(c.paymentLink); });
+    return () => { on = false; };
+  }, [owing?.id]);
+  useEffect(() => { if (!sent) return; const t = setTimeout(() => { setSent(null); onChanged?.(); }, 3500); return () => clearTimeout(t); }, [sent]);
   const ids = slate ? slate.kind === 'due' ? slate.loans.map(l => l.id).join() : slate.loan.id : '';
 
   // Prêt remboursé depuis la dernière visite : la déchirure se joue une fois
@@ -64,6 +77,7 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
     );
   }
   if (partial) return wrap(<Ticket><div role="status"><div className="text-[14px] font-semibold" style={{ color: C.mute }}>Il reste à {partial.who}</div><div className="flex items-baseline gap-3"><s className="text-[16px] font-bold" style={{ color: C.mute }}>{partial.before}</s><span className="text-[21px] leading-[27px] font-extrabold">{partial.after}</span></div></div></Ticket>);
+  if (sent) return wrap(<Ticket><div role="status" className="text-[16px] leading-snug font-extrabold">C'est noté. {sent} n'a plus qu'à confirmer.</div></Ticket>);
   if (!slate) return null;
 
   if (slate.kind === 'declared') {
@@ -89,17 +103,35 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
 
   const one = slate.loans.length === 1 ? slate.loans[0] : null;
   const owe = slate.side === 'owe', late = slate.late > 0.004;
+  const url = owing && link ? payUrl(link, slate.total, slate.currency) : null;
+  if (owing && paying?.id === owing.id) {
+    const who = other(owing, uid);
+    const forget = () => { setStarted(null); setPaying(null); };
+    const paid = async () => {
+      setBusy(true); setFailed(false);
+      try { await declarePayment(owing, { amount: paying.amount, date: toISODate(new Date()), method: paying.method }); forget(); setSent(who); }
+      catch { setFailed(true); }
+      finally { setBusy(false); }
+    };
+    return wrap(
+      <Ticket>
+        <div className="text-[17px] leading-[23px] font-extrabold">Tu as payé {euro2(paying.amount, slate.currency)} à {who} ?</div>
+        <div className="flex gap-2.5 mt-3"><Btn disabled={busy} onClick={paid}>J'ai payé</Btn><Btn light disabled={busy} onClick={forget}>Pas encore</Btn></div>
+        {failed && <div role="alert" className="mt-2 text-[13px] font-bold" style={{ color: C.red }}>Ça n'a pas marché, réessaie.</div>}
+      </Ticket>);
+  }
+  const start = () => { const p = { id: owing!.id, amount: slate.total, method: METHODS.includes(payProvider(link)) ? payProvider(link) : 'Autre', at: Date.now() }; setStarted(p); setTimeout(() => setPaying(p), 300); };
   const open = () => one ? onOpen(one) : onAll();
   return wrap(
     <Ticket red={late}>
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
+        <button onClick={open} className="min-w-0 text-left">
           <div className="text-[13px] font-semibold" style={{ color: C.mute }}>{one ? owe ? `Tu dois à ${other(one, uid)}` : `${other(one, uid)} te doit` : owe ? 'Tu dois en tout' : 'On te doit en tout'}</div>
           <div className="text-[21px] leading-[27px] font-extrabold tabular-nums">{euro2(slate.total, slate.currency)}</div>
           <div className="text-[13.5px] leading-snug font-bold" style={{ color: late ? C.red : C.text2 }}>{late ? slate.late < slate.total - 0.004 ? `Dont ${euro2(slate.late, slate.currency)} en retard` : 'En retard' : `Avant le ${dateFr(slate.nextDate, { weekday: 'long', day: 'numeric', month: 'long' })}`}</div>
           {!one && <div className="text-[13px] font-semibold" style={{ color: C.mute }}>{slate.loans.length} prêts</div>}
-        </div>
-        <Btn onClick={open}>{owe ? 'Régler' : 'Voir'}</Btn>
+        </button>
+        {url ? <a href={url} target="_blank" rel="noopener noreferrer" onClick={start} className="h-[46px] px-[18px] rounded-xl text-[15px] font-extrabold flex items-center shrink-0" style={{ background: C.ink, color: '#fff' }}>Régler</a> : <Btn onClick={open}>{owe ? 'Régler' : 'Voir'}</Btn>}
       </div>
     </Ticket>);
 };

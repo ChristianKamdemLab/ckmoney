@@ -11,7 +11,7 @@ import { fetchExchangeRate } from '../../services/exchangeRate';
 
 type Tab = 'loans' | 'profile';
 
-import { useTable, TableBand, Slate, Paper, CLOTH } from './tableLook';
+import { useTable, TableBand, Ticket, SHADOW, Paper, CLOTH } from './tableLook';
 
 interface Props {
   tab: Tab;
@@ -122,12 +122,12 @@ const LenderTabs: React.FC<Props> = (p) => {
       <Screen bottomPad bg={table ? CLOTH : undefined}>
         {table && (
           <TableBand title="Mes prêts">
-            <div className="mt-4 mr-2">
-              <Slate>
-                <div className="text-[13px] font-semibold" style={{ color: C.nightMute }}>On te doit</div>
+            <div className="mt-4 mr-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}>
+              <Ticket red={overdueCount > 0}>
+                <div className="text-[13px] font-semibold" style={{ color: C.mute }}>On te doit</div>
                 {owed === null ? <Skeleton h={40} className="w-40 mt-1 opacity-20" /> : <div className="display text-[34px] leading-none mt-1.5 tabular-nums whitespace-nowrap">{euro2(owed)}</div>}
                 <div className="text-[13.5px] mt-2.5 font-semibold">{countLine}{overdueCount ? ` · ${overdueCount} en retard` : ''}</div>
-              </Slate>
+              </Ticket>
             </div>
             <div className="grid grid-cols-2 gap-2.5 mt-7">
               <button onClick={p.onCreate} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.ink, color: '#fff' }}><Icon name="plus" size={19} /> Prêter</button>
