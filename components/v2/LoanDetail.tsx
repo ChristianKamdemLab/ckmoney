@@ -6,7 +6,7 @@ import { installmentNote } from '../../utils/echeances';
 import { LEGAL_INTEREST_RATE, rateCapFor } from '../../config/legal';
 import {
   recordPaymentByLender, reviewPayment, markLoanPaid, declarePayment, respondToDelay, deleteOffer, inviteLinkFor,
-  getLenderCard, payUrl, payProvider, markFundsSent, verifyContract,
+  getLenderCard, payUrl, payProvider, markFundsSent, verifyContract, verifyContractForBorrower,
 } from '../../services/loanService';
 import ContractPreview from '../ContractPreview';
 import { sendReminderNow, cancelPayment, waiveLateFees, getLenderIban } from '../../services/push';
@@ -53,6 +53,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
   const [contractCheck, setContractCheck] = useState(loan.contractCheck);
   useEffect(() => {
     if (isLender && !loan.contractCheck) verifyContract(loan).then(r => { if (r) setContractCheck(r); }).catch(() => undefined);
+    if (!isLender) verifyContractForBorrower(loan).then(r => { if (r) setContractCheck(r); }).catch(() => undefined);
   }, [loan.id, loan.borrowerSignedAt]);
   const [lenderLink, setLenderLink] = useState<string | undefined>(loan.lenderPaymentLink || undefined);
   const [lenderDelayRate, setLenderDelayRate] = useState<number | undefined>(isLender ? profile?.delayRate : undefined);
@@ -307,6 +308,9 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         )}
         {isLender && contractCheck === 'mismatch' && (
           <Note tone="danger" icon="alert">Le texte du contrat enregistré lors de la signature de {other} ne correspond pas aux conditions que tu as signées. Ne te fie pas à ce document : compare-le avec les conditions affichées ici et demande-lui de signer à nouveau.</Note>
+        )}
+        {!isLender && contractCheck === 'mismatch' && (
+          <Note tone="danger" icon="alert">Le texte du contrat enregistré par {other} quand ta demande a été acceptée ne correspond pas aux conditions de ta demande. Ne te fie pas à ce document : compare-le avec les conditions affichées ici et parle-en avec {other}.</Note>
         )}
         {pending && isLender && <Note icon="clock">{other} n'a pas encore signé. Tu peux lui renvoyer le lien avec « Relancer ».</Note>}
         {loan.status === 'delay_requested' && loan.delayProposedDate && (
