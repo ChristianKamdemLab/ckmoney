@@ -445,7 +445,7 @@ const App: React.FC = () => {
     <ErrorBoundary>
      <TableLook.Provider value={isAdmin && table}>
       {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav}
-        table={isAdmin && table} onTable={isAdmin ? changeTable : undefined} />}
+        table={isAdmin && table} onTable={isAdmin ? changeTable : undefined} onOpenLoan={openLoan} onLoansChanged={refreshLoans} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <Suspense fallback={<Splash />}><RadioScreen asTab /></Suspense>}

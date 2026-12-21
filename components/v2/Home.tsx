@@ -10,8 +10,11 @@ import { InstallCard, InstallButton } from './Install';
 import { InviteCard, MotTile } from './Discover';
 import VendrediShow from './VendrediShow';
 import TableTop, { TableGuard } from './TableTop';
-import { useTable, TableBand, Paper, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW } from './tableLook';
-import { MotState, radioLine } from '../../utils/table';
+import { useTable, TableBand, Paper, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW, NIGHT_SHADOW } from './tableLook';
+import { MotState, radioLine, isFridayNight, isBirthday, friendsComing } from '../../utils/table';
+import { slateFor } from '../../utils/ardoise';
+import { Ardoise } from './Ardoise';
+import type { Show } from '../../utils/vendrediShow';
 import { listRadio } from '../../services/radioService';
 import { RadioItem } from '../../utils/radio';
 import { seenAt, isNewSince } from '../../utils/seen';
@@ -112,17 +115,17 @@ const motLine = () => {
 };
 
 /** Ce qui demande une action dans les prêts : une ligne en haut de l'accueil. */
-const loanAlert = (loans: Loan[], uid: string, isLender: boolean): string | null => {
+const loanAlert = (loans: Loan[], uid: string, isLender: boolean, onSlate?: 'declared' | 'owe' | 'owed'): string | null => {
   const mineL = loans.filter(l => l.lenderUid === uid);
-  const toHandle = mineL.filter(l => l.status === 'requested' || l.status === 'delay_requested' || (l.payments || []).some(p => p.status === 'declared')).length;
+  const toHandle = mineL.filter(l => l.status === 'requested' || l.status === 'delay_requested' || (l.payments || []).some(p => p.status === 'declared')).length - (onSlate === 'declared' ? 1 : 0); // déjà sur l'ardoise
   const late = mineL.filter(l => ['active', 'delay_requested'].includes(l.status) && computeSituation(l, LEGAL_INTEREST_RATE).isOverdue).length;
   const parts: string[] = [];
   if (isLender && toHandle) parts.push(`${toHandle} à traiter`);
-  if (isLender && late) parts.push(`${late} en retard`);
+  if (isLender && late && onSlate !== 'owed') parts.push(`${late} en retard`);
   const borrowed = loans.filter(l => l.borrowerUid === uid && ['active', 'delay_requested', 'pending_borrower'].includes(l.status));
   if (borrowed.some(l => l.status === 'pending_borrower')) parts.push('un contrat à signer');
   const dueSoon = borrowed.map(l => computeSituation(l, LEGAL_INTEREST_RATE)).find(s => s.isOverdue || (s.nextInstallment && s.nextInstallment.dueDate <= parisDay(new Date(Date.now() + 2 * 86_400_000))));
-  if (dueSoon) parts.push(dueSoon.isOverdue ? 'un remboursement en retard' : 'un remboursement à faire bientôt');
+  if (dueSoon && onSlate !== 'owe') parts.push(dueSoon.isOverdue ? 'un remboursement en retard' : 'un remboursement à faire bientôt');
   return parts.length ? parts.join(' · ') : null;
 };
 
@@ -154,16 +157,16 @@ const Games: React.FC<{ nav: Nav; small?: boolean }> = ({ nav, small }) => <>
 // ───────────────────────── Accueil ─────────────────────────
 
 /** Le haut de l'accueil en « table » (21/12) : charge les recos en plus, seulement quand elle est affichée. */
-const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; nav: Nav }> = ({ name, avatar, unread, day, ready, alert, nav }) => {
+const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; nav: Nav; night: boolean; birthday: boolean; coming: number; slate?: React.ReactNode; friday?: React.ReactNode }> = ({ name, avatar, unread, day, ready, alert, nav, ...rest }) => {
   const [radio] = useCached(() => listRadio().then(r => r.items), [] as RadioItem[], 'radio', l => l.slice(0, 10));
   const fresh = radio.filter(r => isNewSince(r.publishedAt, seenAt('radio'))).length;
   const date = day?.date || parisDay();
   return (
-    <TableTop name={name} avatar={<Avatar name={avatar} size={44} />} unread={unread} day={day} ready={ready} alert={alert}
+    <TableTop {...rest} name={name} avatar={<Avatar name={avatar} size={44} />} unread={unread} day={day} ready={ready} alert={alert}
       dateLabel={`${day && day.date !== parisDay() ? "L'édition d'hier, " : ''}${dateFr(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}
       mot={{ state: motState(), line: motLine() }} radio={radioLine(fresh)}
       onActivity={nav.onActivity} onProfile={() => nav.onTab('profile')} onLoans={() => nav.onTab('loans')} onInfo={nav.onInfo} onActu={() => nav.onTab('actu')}
-      onMot={nav.onMot} onRadio={() => nav.onTab('podcasts')} />
+      onMot={nav.onMot} onRadio={() => nav.onTab('podcasts')} onFriday={nav.onVendredi} />
   );
 };
 
@@ -233,7 +236,7 @@ const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places,
   </>
 );
 
-export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav; table?: boolean; onTable?: (on: boolean) => void }> = ({ user, profile, loans, isLender, nav, table, onTable }) => {
+export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav; table?: boolean; onTable?: (on: boolean) => void; onOpenLoan?: (l: Loan) => void; onLoansChanged?: () => void; fridayNight?: boolean }> = ({ user, profile, loans, isLender, nav, table, onTable, onOpenLoan, onLoansChanged, fridayNight }) => {
   const unread = useUnread(user.id);
   const [info, infoReady] = useCached(listInfo, [] as InfoDay[], 'info', l => l.slice(0, 1));
   const [articles] = useCached(() => listArticles(user.id, false), [] as Article[], 'articles', slimArticles);
@@ -247,6 +250,12 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
   const recos = films.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 10);
   const alert = loanAlert(loans, user.id, isLender);
   const name = firstName(profile?.fullName || user.name);
+  // La table : l'ardoise, la deuxième tasse et la lampe du vendredi soir
+  const [tryNight, setTryNight] = useState(!!fridayNight);
+  const night = !!table && (tryNight || isFridayNight());
+  const slate = table ? slateFor(loans, user.id) : null;
+  const [show, setShow] = useState<Show | null>(() => { try { return JSON.parse(localStorage.getItem('ck_c_show') || 'null'); } catch { return null; } });
+  const coming = show && show.date >= parisDay() ? friendsComing(show.choices) : 0;
 
   const classic = (
     <>
@@ -312,7 +321,10 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
   // mêmes titres ; la table ne change que l'habillage.
   return (
     <Screen bottomPad bg={table ? CLOTH : undefined}>
-      {table ? <TableGuard fallback={classic}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} alert={alert} nav={nav} /></TableGuard> : classic}
+      {table ? <TableGuard fallback={classic}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} nav={nav}
+        alert={loanAlert(loans, user.id, isLender, slate ? slate.kind === 'due' ? slate.side : 'declared' : undefined)}
+        night={night} birthday={isBirthday(profile?.birthDate)} coming={coming} friday={night ? <VendrediShow night onShow={setShow} /> : undefined}
+        slate={<Ardoise loans={loans} uid={user.id} night={night} shadow={night ? NIGHT_SHADOW : SHADOW} onOpen={l => onOpenLoan ? onOpenLoan(l) : nav.onTab('loans')} onAll={() => nav.onTab('loans')} onChanged={onLoansChanged} />} /></TableGuard> : classic}
 
       <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." : "L’actu en 3 points, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
 
@@ -345,7 +357,8 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
 
       <FilmsRail films={recos} onOpen={nav.onFilms} />
 
-      <VendrediShow />
+      {/* Le vendredi soir, il est déjà en haut, sous la lampe */}
+      {!night && <VendrediShow onShow={setShow} />}
 
       <Section title="Jouer entre amis" action="Tout voir" onAction={() => nav.onTab('amis')} />
       {table ? <div className="grid grid-cols-4 gap-3 px-5"><PlayingCard small letter="M" label="Mot du jour" color={C.ochreText} tilt={-2} onClick={nav.onMot} /><Games nav={nav} small /></div> : <div className="grid grid-cols-4 gap-2 px-5">
@@ -365,7 +378,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
       <InviteCard />
       <InstallCard slot="end" />
       {/* Essai réservé à Christian (21/12) : passer de la table à l'accueil classique, et retour */}
-      {onTable && <div className={`px-5 ${table ? 'pt-9' : 'pt-4'}`}><Button variant="secondary" onClick={() => { onTable(!table); window.scrollTo(0, 0); }}>{table ? "Revenir à l'appli classique" : 'Essayer la table'}</Button></div>}
+      {onTable && <div className={`px-5 flex flex-col gap-2.5 ${table ? 'pt-9' : 'pt-4'}`}>{table && !isFridayNight() && <Button variant="secondary" onClick={() => { setTryNight(!tryNight); window.scrollTo(0, 0); }}>{tryNight ? 'Revenir à la table du jour' : 'Voir la table du vendredi soir'}</Button>}<Button variant="secondary" onClick={() => { onTable(!table); window.scrollTo(0, 0); }}>{table ? "Revenir à l'appli classique" : 'Essayer la table'}</Button></div>}
     </Screen>
   );
 };

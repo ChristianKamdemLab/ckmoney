@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { C, Icon, Sheet, Field, Button, Note, Toast, inputClass, inputStyle, dateFr } from './ui';
-import { useTable, SHADOW } from './tableLook';
+import { useTable, SHADOW, NIGHT_SHADOW } from './tableLook';
 import { getShow, pickShow, addShow, removeShow } from '../../services/vendrediService';
 import type { Show, ShowChoice } from '../../utils/vendrediShow';
 
@@ -19,8 +19,8 @@ const Cover: React.FC<{ c: ShowChoice; h: number }> = ({ c, h }) => (
 );
 
 /** Sur la table : le plan servi dans une assiette. */
-const Plate: React.FC<{ c: ShowChoice }> = ({ c }) => (
-  <span className="relative block w-[136px] h-[136px] rounded-full p-[11px]" style={{ background: '#fff', boxShadow: `6px 7px 0 ${SHADOW}` }}>
+const Plate: React.FC<{ c: ShowChoice; night?: boolean }> = ({ c, night }) => (
+  <span className="relative block w-[136px] h-[136px] rounded-full p-[11px]" style={{ background: '#fff', boxShadow: `6px 7px 0 ${night ? NIGHT_SHADOW : SHADOW}` }}>
     <span className="relative overflow-hidden block w-full h-full rounded-full" style={{ background: c.kind === 'home' ? C.mango : C.night, color: c.kind === 'home' ? C.ink : C.mango, border: `2px solid ${C.border}` }}>
       <span className="absolute inset-0 flex items-center justify-center"><Icon name={c.kind === 'home' ? 'home' : 'pin'} size={34} /></span>
 {c.image && <img src={c.image} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />}
@@ -29,11 +29,11 @@ const Plate: React.FC<{ c: ShowChoice }> = ({ c }) => (
   </span>
 );
 
-const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
+const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (s: Show) => void }> = ({ standalone, night, onShow }) => {
   const table = useTable();
   // Dernière version gardée sur le téléphone : la rangée s'affiche tout de suite à sa place (27/11)
   const [show, setShowState] = useState<Show | null>(() => { try { return JSON.parse(localStorage.getItem('ck_c_show') || 'null'); } catch { return null; } });
-  const setShow = (s: Show) => { setShowState(s); try { localStorage.setItem('ck_c_show', JSON.stringify(s)); } catch { /* rien */ } };
+  const setShow = (s: Show) => { setShowState(s); onShow?.(s); try { localStorage.setItem('ck_c_show', JSON.stringify(s)); } catch { /* rien */ } };
   const [open, setOpen] = useState<ShowChoice | null>(null);
   const [adding, setAdding] = useState(false);
   const [kind, setKind] = useState<'place' | 'home'>('place');
@@ -59,6 +59,7 @@ const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
     const ok = await act('add', () => addShow(kind === 'home' ? { kind, address: form.address } : { kind, ...form }), kind === 'home' ? 'Ton chill est proposé' : 'Lieu ajouté');
     if (ok) { setAdding(false); setForm({ name: '', address: '', url: '' }); }
   };
+  const soft = night ? C.nightMute : C.mute;
   const friday = dateFr(show.date, { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
@@ -66,17 +67,17 @@ const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
       <div className={`px-5 ${standalone ? 'pt-2' : 'pt-7'} pb-3 flex items-end justify-between`}>
         <div>
           <h2 className="text-[18px] font-extrabold">Vendredi Show</h2>
-          <div className="text-[12.5px] first-letter:uppercase" style={{ color: C.mute }}>{friday} · touche « J'y vais »</div>
+          <div className="text-[12.5px] first-letter:uppercase" style={{ color: soft }}>{friday} · touche « J'y vais »</div>
         </div>
-        <button onClick={() => setAdding(true)} className="text-[14px] font-bold min-h-[44px] -my-3 pl-3 flex items-center" style={{ color: C.ochreText }}>Proposer</button>
+        <button onClick={() => setAdding(true)} className="text-[14px] font-bold min-h-[44px] -my-3 pl-3 flex items-center" style={{ color: night ? C.mango : C.ochreText }}>Proposer</button>
       </div>
       <div className="flex gap-3 overflow-x-auto px-5 pb-1" style={{ scrollbarWidth: 'none' }}>
         {show.choices.map(c => (
           <div key={c.id} className="shrink-0 w-[136px]">
             <button onClick={() => setOpen(c)} className="block w-full text-left">
-              {table ? <Plate c={c} /> : <Cover c={c} h={136} />}
+              {table ? <Plate c={c} night={night} /> : <Cover c={c} h={136} />}
               <span className={`text-[14px] font-extrabold leading-[1.3] line-clamp-1 ${table ? 'mt-3' : 'mt-1.5'}`}>{c.name}</span>
-              <span className="text-[12.5px] line-clamp-1" style={{ color: C.mute }}>{c.sub || ' '}</span>
+              <span className="text-[12.5px] line-clamp-1" style={{ color: soft }}>{c.sub || ' '}</span>
             </button>
             <button onClick={() => pick(c)} disabled={busy === c.id} className="mt-2 w-full h-11 rounded-xl text-[13.5px] font-extrabold flex items-center justify-center gap-1.5"
               style={c.me ? { background: C.green, color: '#fff' } : { background: C.card, color: C.ink, border: `1.5px solid ${C.border}` }}>
@@ -84,7 +85,7 @@ const VendrediShow: React.FC<{ standalone?: boolean }> = ({ standalone }) => {
             </button>
           </div>
         ))}
-        <button onClick={() => setAdding(true)} className={`shrink-0 w-[136px] h-[136px] ${table ? 'rounded-full px-5' : 'rounded-2xl'} flex flex-col items-center justify-center gap-2 text-[14px] font-extrabold`} style={{ border: `2px dashed ${table ? C.ochreText : C.border}`, color: C.text2 }}>
+        <button onClick={() => setAdding(true)} className={`shrink-0 w-[136px] h-[136px] ${table ? 'rounded-full px-5' : 'rounded-2xl'} flex flex-col items-center justify-center gap-2 text-[14px] font-extrabold`} style={{ border: `2px dashed ${night ? C.nightMute : table ? C.ochreText : C.border}`, color: night ? C.nightText : C.text2 }}>
           <Icon name="plus" size={24} />Proposer un plan
         </button>
       </div>

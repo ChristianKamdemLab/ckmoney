@@ -9,6 +9,8 @@ export const TableLook = createContext(false);
 export const useTable = () => useContext(TableLook);
 
 export const SHADOW = 'rgba(122,74,0,.28)';
+/** L'ombre des objets sous la lampe, le vendredi soir. */
+export const NIGHT_SHADOW = 'rgba(5,8,25,.55)';
 export const PAPER = '#FBF8F1';
 /** La nappe, plus claire, sous les listes. */
 export const CLOTH = '#FFF1D1';

@@ -3,11 +3,11 @@ import { C, Icon } from './ui';
 import { InfoDay, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
 import { MotState, tableLetters } from '../../utils/table';
-import { SHADOW } from './tableLook';
+import { SHADOW, NIGHT_SHADOW, PAPER } from './tableLook';
 
 // « La table » (21/12, maquette F choisie par Christian) : le haut de l'accueil est une table vue d'en haut,
-// chaque rubrique est un objet à toucher. Étape 1 : la table du matin, visible par Christian seul.
-// À venir : l'ardoise des prêts (étape 2) et la table du vendredi soir (étape 3).
+// chaque rubrique est un objet à toucher. Le vendredi à partir de 17 h, la même table sous la lampe, avec le
+// Vendredi Show en premier. L'ardoise des prêts est dans Ardoise.tsx. Visible par Christian seul pour l'instant.
 
 const DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.ochre, monde: C.coral };
 
@@ -22,12 +22,14 @@ interface Props {
   radio: string;
   onActivity: () => void; onProfile: () => void; onLoans: () => void; onInfo: (s?: InfoScope) => void; onActu: () => void;
   onMot: () => void; onRadio: () => void;
+  night?: boolean; birthday?: boolean; coming: number; onFriday: () => void;
+  slate?: React.ReactNode; friday?: React.ReactNode;
 }
 
-const Coffee = () => (
+const Coffee: React.FC<{ night?: boolean }> = ({ night }) => (
   <svg aria-hidden="true" width="136" height="144" viewBox="0 0 170 180" className="absolute pointer-events-none z-[2]" style={{ right: -34, top: -26 }}>
     <g transform="rotate(14 92 88)">
-      <rect x="34" y="42" width="116" height="116" fill={C.ochreText} opacity=".28" /><rect x="26" y="32" width="116" height="116" fill={C.night} />
+      <rect x="34" y="42" width="116" height="116" fill={C.ochreText} opacity=".28" /><rect x="26" y="32" width="116" height="116" fill={night ? C.teal : C.night} />
       <path d="M34 40H134V140H34ZM84 40 134 90 84 140 34 90Z" fill="none" stroke={C.nightText} strokeWidth="2.5" strokeDasharray="5 4" />
     </g>
     <circle cx="96" cy="98" r="50" fill={C.night} opacity=".35" /><circle cx="90" cy="90" r="50" fill="#fff" /><circle cx="90" cy="90" r="42" fill={C.soft} />
@@ -35,6 +37,28 @@ const Coffee = () => (
     <circle cx="90" cy="90" r="34" fill={C.coral} /><circle cx="90" cy="90" r="27" fill="#4A2412" />
     <path d="M72 84A19 19 0 0 1 92 71" fill="none" stroke="#B07A50" strokeWidth="4" strokeLinecap="round" />
     <path className="ck-steam" d="M80 84c-8-9 8-15 0-25M98 80c-8-9 8-15 0-25" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".6" />
+  </svg>
+);
+
+/** La deuxième tasse (idée du 21/12) : un proche vient vendredi. Le nombre seulement, jamais de prénom. */
+const SecondCup: React.FC<{ n: number; onClick: () => void }> = ({ n, onClick }) => (
+  <button onClick={onClick} aria-label={`${n} ${n > 1 ? 'proches viennent' : 'proche vient'} vendredi, voir le Vendredi Show`} className="ck-obj absolute z-[2] flex flex-col items-end" style={{ right: -22, bottom: -34 }}>
+    <svg aria-hidden="true" width="78" height="78" viewBox="0 0 100 100">
+      <circle cx="56" cy="58" r="40" fill={C.night} opacity=".35" /><circle cx="50" cy="50" r="40" fill="#fff" /><circle cx="50" cy="50" r="33" fill={C.soft} />
+      <rect x="4" y="62" width="28" height="13" rx="6.5" transform="rotate(-38 18 68)" fill={C.teal} /><circle cx="50" cy="50" r="27" fill={C.teal} /><circle cx="50" cy="50" r="21" fill="#4A2412" />
+      <path className="ck-steam" d="M43 46c-6-7 6-12 0-20M57 43c-6-7 6-12 0-20" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" opacity=".6" />
+    </svg>
+    <span className="-mt-2.5 px-2.5 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{n} {n > 1 ? 'viennent' : 'vient'} vendredi</span>
+  </button>
+);
+
+/** Le gâteau : le jour de mon anniversaire. */
+const Cake = () => (
+  <svg aria-hidden="true" width="92" height="84" viewBox="0 0 92 84" className="shrink-0">
+    <ellipse cx="50" cy="74" rx="40" ry="9" fill={C.night} opacity=".3" /><ellipse cx="46" cy="70" rx="42" ry="9" fill="#fff" />
+    <path d="M14 40H78V66a32 7 0 0 1-64 0Z" fill={C.coral} /><path d="M14 52H78" stroke={PAPER} strokeWidth="5" />
+    <path d="M12 40a34 9 0 0 1 68 0c0 8-9 9-10 3-1 9-12 9-13 1-2 9-13 9-14 0-2 8-12 8-14 0-2 6-17 6-17-4Z" fill={PAPER} />
+    {[28, 46, 64].map((x, i) => <g key={x}><rect x={x - 2.5} y={i === 1 ? 14 : 18} width="5" height="19" rx="2" fill={i === 1 ? C.mango : C.teal} stroke={C.ink} strokeWidth="1" /><path d={`M${x} ${i === 1 ? 2 : 6}c5 6 3 10 0 10s-5-4 0-10Z`} fill={C.coral} stroke={C.ink} strokeWidth="1" /></g>)}
   </svg>
 );
 
@@ -58,20 +82,23 @@ const TableTop: React.FC<Props> = p => {
     className: `ck-obj${setting ? ' ck-set' : ''} ${cls}`,
     style: { transform: `rotate(${tilt}deg)`, animationDelay: `${i * 0.08}s`, ...style },
   });
+  const night = !!p.night, shadow = night ? NIGHT_SHADOW : SHADOW;
   const letters = tableLetters(p.mot.state);
   const found = p.mot.state === 'trouve';
 
   return (
-    <div className="relative overflow-hidden px-[18px] pb-8" style={{ background: C.mango, color: C.ink }}>
-      {/* Le soleil sur le bois */}
-      <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />
+    <div className="relative overflow-hidden px-[18px] pb-8" style={{ background: night ? C.night : C.mango, color: night ? C.nightText : C.ink }}>
+      {/* Le soleil sur le bois ; le vendredi soir, la lampe au-dessus de la table */}
+      {night ? <span aria-hidden="true" className="absolute left-1/2 top-[330px]">
+        {([[660, '#151E45'], [510, '#202B5C'], [360, '#2F3C78']] as const).map(([d, bg]) => <span key={d} className={`absolute rounded-full ${d === 360 ? 'ck-lamp' : ''}`} style={{ width: d, height: d, left: -d / 2, top: -d / 2, background: bg }} />)}
+      </span> : <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />}
       <div className="relative">
         <div className="flex items-start justify-between pt-[max(env(safe-area-inset-top),18px)]">
           <div className="min-w-0 pr-3">
-            <h1 className="display text-[24px] leading-[30px] break-words">Bonjour<br />{p.name}</h1>
+            <h1 className="display text-[24px] leading-[30px] break-words">{night ? <>On sort<br />ce soir ?</> : <>Bonjour<br />{p.name}</>}</h1>
           </div>
           <div className="flex gap-2 shrink-0">
-            <button onClick={p.onActivity} aria-label={p.unread ? `Notifications, ${p.unread} nouvelles` : 'Notifications'} className="relative w-11 h-11 rounded-full flex items-center justify-center" style={{ background: C.card }}>
+            <button onClick={p.onActivity} aria-label={p.unread ? `Notifications, ${p.unread} nouvelles` : 'Notifications'} className="relative w-11 h-11 rounded-full flex items-center justify-center" style={{ background: C.card, color: C.ink }}>
               <Icon name="bell" size={21} />
               {p.unread > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-extrabold flex items-center justify-center" style={{ background: C.red, color: '#fff' }}>{p.unread > 9 ? '9+' : p.unread}</span>}
             </button>
@@ -79,19 +106,25 @@ const TableTop: React.FC<Props> = p => {
           </div>
         </div>
 
-        {/* En attendant l'ardoise (étape 2) : la même alerte que l'accueil classique, sur un bout de papier */}
+        {p.birthday && <div {...obj(0, 0, 'mt-4 flex items-center gap-3')}><Cake /><span className="display text-[18px] leading-[24px]">Joyeux anniversaire {p.name} !</span></div>}
+
+        {p.slate}
+
+        {/* Ce que l'ardoise ne dit pas : une demande à traiter, un contrat à signer */}
         {p.alert && (
-          <button onClick={p.onLoans} {...obj(0, 0.6, 'mt-4 w-full min-h-[48px] px-4 py-2.5 flex items-center gap-3 text-left', { boxShadow: `6px 7px 0 ${SHADOW}`, background: C.card, color: C.red, border: `2px solid ${C.red}` })}>
+          <button onClick={p.onLoans} {...obj(0, 0.6, 'mt-4 w-full min-h-[48px] px-4 py-2.5 flex items-center gap-3 text-left', { boxShadow: `6px 7px 0 ${shadow}`, background: C.card, color: C.red, border: `2px solid ${C.red}` })}>
             <span className="shrink-0"><Icon name="alert" size={20} /></span>
             <span className="flex-1 text-[14px] font-extrabold leading-snug">Prêts : {p.alert}</span>
             <span className="shrink-0"><Icon name="chevron" size={18} /></span>
           </button>
         )}
 
+        {p.friday && <div className="-mx-[18px]">{p.friday}</div>}
+
         {/* Le journal, et le café sur son sous-verre */}
         <div className="relative mt-6 mr-5">
-          <Coffee />
-          <div {...obj(1, -2, '', { background: '#FBF8F1', boxShadow: `10px 12px 0 ${SHADOW}` })}>
+          <Coffee night={night} />
+          <div {...obj(1, -2, '', { background: PAPER, color: C.ink, boxShadow: `10px 12px 0 ${shadow}` })}>
             <div className="px-[18px] pt-[18px] pb-1">
               <h2 className="display text-[22px] leading-[27px] pr-[72px]">{p.day ? infoTitle(p.day.items.length).replace(/ en (\d+) /, ' en\u00a0$1\u00a0') : 'Le journal'}</h2>
               <div className="mt-2 py-1 text-[12px] font-semibold first-letter:uppercase" style={{ borderTop: `3px solid ${C.ink}`, borderBottom: `1px solid ${C.ink}` }}>{p.dateLabel}</div>
@@ -106,15 +139,16 @@ const TableTop: React.FC<Props> = p => {
               <button onClick={() => p.day ? p.onInfo() : p.onActu()} className="min-h-[44px] pr-4 text-[15px] font-extrabold" style={{ color: C.ochreText }}>{p.day ? 'Ouvrir le journal' : 'Voir les dernières nouvelles'}</button>
             </div>
           </div>
+          {p.coming > 0 && <SecondCup n={p.coming} onClick={p.onFriday} />}
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 items-start">
+        <div className={`${p.coming ? 'mt-12' : 'mt-8'} grid grid-cols-2 gap-x-5 gap-y-7 items-start`}>
           {/* Le mot du jour */}
           <button onClick={p.onMot} {...obj(2, 1.5, 'text-left')}>
             <span aria-hidden="true" className="grid grid-cols-3 gap-2 max-w-[156px]">
               {letters.map((l, i) => (
                 <span key={i} className="display aspect-square rounded-lg flex items-center justify-center text-[19px]"
-                  style={{ transform: `rotate(${[-5, 3, -2, 4, -4, 6][i]}deg)`, boxShadow: `5px 6px 0 ${SHADOW}`, ...(found ? { background: C.teal, color: C.ink } : l === '?' ? { background: C.night, color: C.mango } : { background: C.card, color: C.ink }) }}>{l}</span>
+                  style={{ transform: `rotate(${[-5, 3, -2, 4, -4, 6][i]}deg)`, boxShadow: `5px 6px 0 ${shadow}`, ...(found ? { background: C.teal, color: C.ink } : l === '?' ? (night ? { background: C.mango, color: C.ink } : { background: C.night, color: C.mango }) : { background: C.card, color: C.ink }) }}>{l}</span>
               ))}
             </span>
             <span className="block mt-3.5 text-[16px] font-extrabold leading-[21px]">Le mot du jour</span>
@@ -122,7 +156,7 @@ const TableTop: React.FC<Props> = p => {
           </button>
 
           {/* Radio CK */}
-          <button onClick={p.onRadio} {...obj(3, 3, 'rounded-[18px] p-3.5 text-left', { background: C.coral, boxShadow: `9px 11px 0 ${SHADOW}` })}>
+          <button onClick={p.onRadio} {...obj(3, 3, 'rounded-[18px] p-3.5 text-left', { background: C.coral, color: C.ink, boxShadow: `9px 11px 0 ${shadow}` })}>
             <RadioFace />
             <span className="block mt-1.5 text-[16px] font-extrabold leading-[21px]">Radio CK</span>
             <span className="block text-[13px] font-semibold leading-[18px]">{p.radio}</span>

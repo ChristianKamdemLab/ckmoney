@@ -54,6 +54,16 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .ck-steam { animation: ck-steam 3.2s ease-in-out infinite; }
 @keyframes ck-set { from { translate: 0 -46px; scale: 1.14; } }
 @keyframes ck-steam { 0% { translate: 0 8px; opacity: 0; } 40% { opacity: .8; } 100% { translate: 0 -14px; opacity: 0; } }
+/* L'ardoise se déchire au remboursement complet ; la lampe du vendredi soir respire. */
+.ck-half-l, .ck-half-r { transition: translate 1s cubic-bezier(.4, 0, .8, .6), rotate 1s ease-in, opacity .35s .65s; }
+.ck-torn .ck-half-l { translate: -130px 260px; rotate: -44deg; opacity: 0; }
+.ck-torn .ck-half-r { translate: 120px 280px; rotate: 38deg; opacity: 0; }
+.ck-quittes { scale: .3; opacity: 0; pointer-events: none; transition: scale .5s cubic-bezier(.2, 1.7, .4, 1) .35s, opacity .25s .35s; }
+.ck-torn .ck-quittes { scale: 1; opacity: 1; }
+.ck-lamp { animation: ck-lamp 5s ease-in-out infinite; }
+@keyframes ck-lamp { 50% { scale: 1.05; } }
 @media (prefers-reduced-motion: reduce) {
+  .ck-half-l, .ck-half-r, .ck-quittes { transition: none; }
+  .ck-lamp { animation: none; }
   .ck-obj, .ck-set, .ck-steam { animation: none; transition: none; }
 }
