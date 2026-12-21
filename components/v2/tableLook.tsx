@@ -1,23 +1,19 @@
-import React, { createContext, useContext } from 'react';
-import { C, Icon, IconName, ShareBar } from './ui';
+import React from 'react';
+import { C, Icon, IconName, ShareBar, SOFT_SHADOW } from './ui';
+export { TableLook, useTable, CLOTH } from './ui';
 
 // Le style de « La table » dans toute l'appli (21/12, demandé par Christian) : l'accueil entier et les cinq
 // onglets. En haut de chaque onglet, un bandeau mangue avec son objet ; dessous, des papiers droits et
 // lisibles. Allumé par le même réglage que la table (App.tsx) ; sinon, l'appli classique.
-
-export const TableLook = createContext(false);
-export const useTable = () => useContext(TableLook);
+// Les pages ouvertes ensuite suivent par les briques communes (ui.tsx).
 
 export const SHADOW = 'rgba(122,74,0,.28)';
 /** L'ombre des objets sous la lampe, le vendredi soir. */
 export const NIGHT_SHADOW = 'rgba(5,8,25,.55)';
 export const PAPER = '#FBF8F1';
-/** La nappe, plus claire, sous les listes. */
-export const CLOTH = '#FFF1D1';
-const SOFT_SHADOW = 'rgba(122,74,0,.16)';
 
 /** Le haut d'un onglet : le bois mangue, le soleil, le titre à la même place partout, et l'objet à droite. */
-export const TableBand: React.FC<{ title: string; sub?: React.ReactNode; right?: React.ReactNode; object?: React.ReactNode; children?: React.ReactNode }> = ({ title, sub, right, object, children }) => (
+export const TableBand: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; object?: React.ReactNode; children?: React.ReactNode }> = ({ title, sub, right, object, children }) => (
   <div className="relative overflow-hidden px-5 pb-6 mb-4" style={{ background: C.mango, color: C.ink }}>
     <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />
     <div className="relative pt-[max(env(safe-area-inset-top),22px)]">

@@ -457,8 +457,7 @@ export const BorrowerSpace: React.FC<{
   onBecomeLender?: () => void;   // « Prêter à mes proches » (absent si déjà prêteur)
   embedded?: boolean;            // onglet « Prêts » de la nouvelle interface (26/11) : seulement les emprunts
 }> = (p) => {
-  // Le style de la table, dans l'onglet Prêts seulement (21/12)
-  const table = useTable() && !!p.embedded;
+  const table = useTable();
   const List = table ? Paper : Card;
   const mine = p.loans.filter(l => l.borrowerUid === p.user.id);
   const open = mine.filter(l => ['active', 'delay_requested', 'pending_borrower', 'requested'].includes(l.status));
@@ -524,7 +523,7 @@ export const BorrowerSpace: React.FC<{
 
   return (
     <Screen bottomPad={p.embedded} bg={table ? CLOTH : undefined}>
-      {table ? <TableBand title="Mes emprunts"><div className="mt-4 mr-2 pb-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}><Ticket red={!!nextDue?.s.isOverdue}><div className="[&>*:first-child]:!mt-0">{owedBlock}</div></Ticket></div></TableBand> : <NightHero>
+      {table ? <TableBand title={<>{p.onBack && <button onClick={p.onBack} aria-label="Retour" className="w-11 h-11 -ml-2.5 mb-1 flex items-center justify-center"><Icon name="back" /></button>}Mes emprunts</>} right={!p.embedded ? <button onClick={() => setMenu(true)} aria-label="Mon compte" className="rounded-full"><Avatar name={p.profile?.fullName || p.user.name} size={44} /></button> : undefined}><div className="mt-4 mr-2 pb-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}><Ticket red={!!nextDue?.s.isOverdue}><div className="[&>*:first-child]:!mt-0">{owedBlock}</div></Ticket></div></TableBand> : <NightHero>
         <div className="px-5 pt-[max(env(safe-area-inset-top),20px)] flex items-center justify-between">
           {p.onBack ? <button onClick={p.onBack} aria-label="Retour" className="w-10 h-10 -ml-2 flex items-center justify-center"><Icon name="back" /></button> : p.embedded ? <span /> : <CKLogo size="sm" tone="light" />}
           {!p.embedded && <button onClick={() => setMenu(true)} aria-label="Mon compte" className="rounded-full" style={{ boxShadow: `0 0 0 2px ${C.night}` }}><Avatar name={p.profile?.fullName || p.user.name} size={36} /></button>}
