@@ -116,6 +116,15 @@ export default async function handler(req: any, res: any) {
     loan.payments = (await ref.collection('payments').get()).docs.map(p => ({ id: p.id, ...p.data() }));
     const s = computeSituation(loan, LEGAL_INTEREST_RATE, new Date(today + 'T12:00:00'));
     if (s.isFullyPaid) return res.status(409).json({ error: 'rembourse' });
+    // La limite est tenue dans une collection fermée : le prêteur peut écrire sur son prêt, donc effacer
+    // lastManualReminderAt (audit du 21/12). La transaction arrête aussi deux envois simultanés.
+    const lim = adminDb.collection('remindLimits').doc(loan.id);
+    const free = await adminDb.runTransaction(async (tx: any) => {
+      if ((await tx.get(lim)).data()?.day === today) return false;
+      tx.set(lim, { day: today });
+      return true;
+    });
+    if (!free) return res.status(429).json({ error: 'deja_relance' });
     const lender = first(loan.lenderName);
     const card = (await adminDb.collection('lenders').doc(loan.lenderUid).get()).data();
     let title: string, body: string, amount: number;
@@ -131,7 +140,7 @@ export default async function handler(req: any, res: any) {
       body = `Prochaine échéance : ${eur(amount, loan.currency)} à rembourser à ${lender} le ${fmtDate(n.dueDate)}.`;
     }
     await adminDb.collection('notifications').add({ userId: loan.borrowerUid, loanId: loan.id, type: s.isOverdue ? 'danger' : 'info', title, message: body, date: new Date().toISOString(), read: false, pushedAt: new Date().toISOString() });
-    const pushed = await pushToUser(loan.borrowerUid, { title, body, url: `/?loan=${loan.id}`, tag: `${loan.id}-rappel` });
+    const pushed = await pushToUser(loan.borrowerUid, { title, body, url: `/?loan=${loan.id}`, tag: `${loan.id}-rappel` }).catch(() => 0);
     // E-mail si l'envoi est permis pour ce prêteur (roles.ts) ; sinon notification seulement
     const to = lenderMailAllowed(caller.email) ? await verifiedEmail(loan.borrowerUid) : undefined;
     const mailed = to ? await sendReminderMail({

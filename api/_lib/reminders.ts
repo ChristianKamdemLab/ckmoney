@@ -28,7 +28,7 @@ export const lenderCard = async (uid: string) => {
 export const notify = async (userId: string, loanId: string, type: string, title: string, message: string,
   mail?: { to?: string; replyTo?: string; fromName: string; payUrl?: string | null }) => {
   await adminDb.collection('notifications').add({ userId, loanId, type, title, message, date: new Date().toISOString(), read: false, pushedAt: new Date().toISOString() });
-  const pushed = await pushToUser(userId, { title, body: message, url: `/?loan=${loanId}`, tag: `${loanId}-rappel` });
+  const pushed = await pushToUser(userId, { title, body: message, url: `/?loan=${loanId}`, tag: `${loanId}-rappel` }).catch(() => 0);
   const mailed = mail?.to ? await sendReminderMail({ to: mail.to, replyTo: mail.replyTo, fromName: mail.fromName, subject: `CKMoney · ${title}`, title, body: message, loanId, payUrl: mail.payUrl, payLabel: 'Payer maintenant' }) : false;
   return pushed + (mailed ? 1 : 0);
 };
@@ -64,6 +64,8 @@ export const sendOverdueRounds = async (now = new Date()) => {
   const snap = await adminDb.collection('loans').where('status', '==', 'active').get();
   let sent = 0;
   for (const d of snap.docs) {
+    // Un prêt en erreur (données écrites hors de l'appli) ne bloque pas les relances des autres (audit du 21/12)
+    try {
     const loan: any = { id: d.id, ...d.data() };
     if (!loan.borrowerUid || loan.overdueSlot === slot) continue;
     const pay = await d.ref.collection('payments').get();
@@ -93,6 +95,7 @@ export const sendOverdueRounds = async (now = new Date()) => {
     sent += await notify(loan.borrowerUid, loan.id, 'danger', `Remboursement en retard de ${s.daysLate} jour${s.daysLate > 1 ? 's' : ''}`,
       `${eur(s.overdueAmount, loan.currency)} dus à ${lender} depuis le ${fmtDate(oldest.dueDate)}.${interest} Rembourse dès que possible depuis CKMoney.${overdueWarning(round)}`,
       borrowerMail ? { to: borrowerMail, replyTo: lenderMail, fromName: lender || 'CKMoney', payUrl: payUrl(card?.paymentLink || loan.lenderPaymentLink, total, loan.currency) } : undefined);
+    } catch (e: any) { console.error('relance', d.id, e?.message); }
   }
   return { slot, sent };
 };

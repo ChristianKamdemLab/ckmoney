@@ -137,6 +137,20 @@ export const effectiveLateRate = (loan: Loan, legalRate: number): number => {
 };
 
 /**
+ * Paiements exploitables (audit du 21/12). Un paiement est écrit directement dans Firestore par l'une des
+ * parties : un montant absent, nul ou négatif est ignoré (il gonflerait la dette ou ferait échouer le calcul) ;
+ * sans date lisible, on prend celle de la déclaration.
+ */
+export const cleanPayments = (payments: Payment[] | undefined): Payment[] => {
+  const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v);
+  return (payments || []).flatMap(p => {
+    if (!p || typeof p.amount !== 'number' || !Number.isFinite(p.amount) || p.amount <= 0) return [];
+    if (isDate(p.date)) return [p];
+    return isDate(p.declaredAt) ? [{ ...p, date: p.declaredAt.slice(0, 10) }] : [];
+  });
+};
+
+/**
  * Situation du prêt à une date donnée.
  * Les paiements confirmés s'imputent d'abord sur les intérêts de retard,
  * puis sur les échéances les plus anciennes (C. civ. art. 1343-1 et 1342-10).
@@ -146,7 +160,7 @@ export const effectiveLateRate = (loan: Loan, legalRate: number): number => {
 export const computeSituation = (loan: Loan, legalRate: number, today: Date = new Date()): LoanSituation => {
   const todayISO = toISODate(today);
   const base = scheduleForLoan(loan);
-  const payments: Payment[] = (loan.payments || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const payments: Payment[] = cleanPayments(loan.payments).sort((a, b) => a.date.localeCompare(b.date));
   const confirmed = payments.filter(p => p.status === 'confirmed');
   const pendingDeclared = round2(payments.filter(p => p.status === 'declared').reduce((s, p) => s + p.amount, 0));
   const lateRate = effectiveLateRate(loan, legalRate) / 100;
