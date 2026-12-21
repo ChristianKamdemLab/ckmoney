@@ -220,7 +220,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
       </div>
 
       <div className="px-5 pt-6 pb-[max(env(safe-area-inset-bottom),28px)]">
-        <div className="text-[17px] font-bold px-1 mb-3">{comments.length ? `Ce qu'on en dit (${comments.length})` : "Ce qu'on en dit"}</div>
+        <div className="text-[18px] font-extrabold px-1 mb-3">{comments.length ? `Ce qu'on en dit (${comments.length})` : "Ce qu'on en dit"}</div>
         {comments.length > 0 && (
           <Card>
             {/* Fils de discussion (29/11) : les réponses sous le commentaire de départ, un seul niveau */}
@@ -253,7 +253,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
             className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} />
           {text.trim() && <Button busy={busy === 'send'} onClick={send}>Envoyer</Button>}
           {error && <Note tone="danger">{error}</Note>}
-          <div className="text-[12px] px-1" style={{ color: C.mute }}>{isAuthor ? 'Tu vois les prénoms ; tes amis voient « Membre 1, 2… ».' : 'Tes commentaires sont anonymes : les autres voient « Membre 1, 2… ». Pour citer quelqu’un, écris @ suivi de son prénom.'}</div>
+          <div className="text-[12px] px-1" style={{ color: C.mute }}>{isAuthor ? 'Tu vois les prénoms ; tes amis voient «\u00a0Membre\u00a01, 2…\u00a0».' : 'Tes commentaires sont anonymes\u00a0: les autres voient «\u00a0Membre\u00a01, 2…\u00a0». Pour citer quelqu’un, écris @ suivi de son prénom.'}</div>
         </div>
         {isAuthor && <div className="mt-8"><Button variant="danger" onClick={() => setDropReco(true)}>Supprimer la reco</Button></div>}
       </div>

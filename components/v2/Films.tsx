@@ -178,11 +178,11 @@ const FilmsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   return (
     <Screen>
       <NightHeader onBack={onBack} title="Films et séries" accent={C.coral} desc="Ce que Christian a regardé : la bande-annonce, sa note et son avis.">
-        {data?.admin && <button onClick={() => setView({ k: 'edit' })} className="w-full min-h-[52px] rounded-xl flex items-center justify-center gap-2 text-[15.5px] font-extrabold" style={{ background: C.coral, color: C.ink }}><Icon name="plus" size={20} /> Ajouter un film ou une série</button>}
+        {data?.admin && <button onClick={() => setView({ k: 'edit' })} className="w-full min-h-[52px] rounded-xl flex items-center justify-center gap-2 text-[15.5px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={20} /> Ajouter un film ou une série</button>}
       </NightHeader>
       <div className="px-5 flex gap-2 pb-3">
         {([['all', 'Tout'], ['serie', 'Séries'], ['film', 'Films']] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setFilter(k)} className="h-10 px-4 rounded-full text-[14px] font-bold"
+          <button key={k} onClick={() => setFilter(k)} className="h-11 px-4 rounded-full text-[15px] font-bold"
             style={filter === k ? { background: C.ink, color: '#fff' } : { background: C.card, color: C.ink }}>{l}</button>
         ))}
       </div>

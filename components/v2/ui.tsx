@@ -62,8 +62,8 @@ export const TopBar: React.FC<{ onBack?: () => void; title?: string; right?: Rea
 
 /** En-tête « nuit » des rubriques (Sorties, Radio CK, vendredi…) : flèche, grand titre, une forme du wax. */
 /** `tab` : en-tête d'un onglet de la barre du bas (Podcasts) : pas de barre de retour, titre de 26 px à 22 px
- *  du haut, comme Actu, Mes prêts, Entre amis et Profil (revue UX 14/12 : le titre ne saute plus). */
-export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: React.ReactNode; right?: React.ReactNode; accent?: string; children?: React.ReactNode; tab?: boolean }> = ({ onBack, title, desc, right, accent = C.mango, children, tab }) => (
+ *  du haut, comme Actu, Mes prêts, Entre amis et Profil (revue UX 14/12 : le titre ne saute plus). `long` : titre de 24 px, sur une seule ligne (21/12). */
+export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: React.ReactNode; right?: React.ReactNode; accent?: string; children?: React.ReactNode; tab?: boolean; long?: boolean }> = ({ onBack, title, desc, right, accent = C.mango, children, tab, long }) => (
   <div className={`relative overflow-hidden ${tab ? 'pb-5' : 'pb-6'} mb-4`} style={{ background: C.night, color: C.nightText }}>
     <span aria-hidden="true" className="absolute rounded-full" style={{ width: 150, height: 150, background: accent, top: -70, right: -50 }} />
     <div className="relative">
@@ -71,7 +71,7 @@ export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: 
       <div className={tab ? 'px-5 pt-[max(env(safe-area-inset-top),22px)]' : 'px-5 pt-3'}>
         {tab
           ? <div className="flex items-start justify-between gap-3"><h1 className="display text-[26px] leading-tight">{title}</h1>{right}</div>
-          : <h1 className="display text-[28px] leading-[1.08] pr-16">{title}</h1>}
+          : <h1 className={`display ${long ? 'text-[24px] pr-6' : 'text-[28px] pr-16'} leading-[1.08]`}>{title}</h1>}
         {desc && <p className="text-[14.5px] leading-relaxed mt-2 font-medium" style={{ color: C.nightMute }}>{desc}</p>}
       </div>
       {children && <div className="px-5 pt-4">{children}</div>}

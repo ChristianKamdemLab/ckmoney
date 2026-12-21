@@ -65,9 +65,9 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         </Field>
       </div>
 
-      <div className="px-5 pt-8 pb-1 text-[17px] font-bold">Pour être remboursé</div>
+      <div className="px-5 pt-8 pb-1 text-[18px] font-extrabold">Pour recevoir tes remboursements</div>
       <div className="px-5 pt-3 flex flex-col gap-4">
-        <Field label="Lien de paiement" htmlFor="pf-link" hint="Ton lien PayPal.me : tes proches auront un bouton « Payer » avec le montant déjà rempli. Un lien Revolut ou Lydia marche aussi.">
+        <Field label="Lien de paiement" htmlFor="pf-link" hint="Ton lien PayPal.me&nbsp;: tes proches auront un bouton «&nbsp;Payer&nbsp;» avec le montant déjà rempli. Un lien Revolut ou Lydia marche aussi.">
           <input id="pf-link" autoCapitalize="none" autoComplete="off" value={p.paymentLink} onChange={e => setP({ ...p, paymentLink: e.target.value })} placeholder="paypal.me/ton-nom" className={inputClass} style={inputStyle} />
         </Field>
         <Field label="IBAN (facultatif)" htmlFor="pf-iban" hint={`${p.iban?.trim() ? `${formatIban(p.iban)}. ` : ''}Indiqué dans les contrats pour les remboursements par virement.`}>
@@ -75,7 +75,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         </Field>
       </div>
 
-      <div className="px-5 pt-8 pb-1 text-[17px] font-bold">En cas de retard</div>
+      <div className="px-5 pt-8 pb-1 text-[18px] font-extrabold">En cas de retard</div>
       <div className="px-5 pt-1 text-[13px]" style={{ color: C.mute }}>Tes réglages par défaut, repris dans chaque nouveau contrat. Tu peux les changer prêt par prêt.</div>
       <div className="px-5 pt-4 flex flex-col gap-5">
         <Field label={`Pénalité forfaitaire : ${p.penaltyRate ? `${p.penaltyRate.toLocaleString('fr-FR')} %` : 'aucune'}`} hint="Due une fois si une échéance n'est pas payée à temps. Maximum 10 %.">
@@ -83,7 +83,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ user, initial, onSaved, onC
         </Field>
       </div>
 
-      <div className="px-5 pt-8 pb-1 text-[17px] font-bold">Ta signature</div>
+      <div className="px-5 pt-8 pb-1 text-[18px] font-extrabold">Ta signature</div>
       <div className="px-5 pt-1 text-[13px]" style={{ color: C.mute }}>Enregistrée ici, elle est reprise dans tes contrats. Tu valides toujours chaque contrat en glissant pour signer.</div>
       <div className="px-5 pt-3">
         {p.signature && !redraw ? (

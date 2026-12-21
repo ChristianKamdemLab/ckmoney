@@ -86,7 +86,7 @@ const IdentityStep: React.FC<{
     <Screen>
       <TopBar onBack={onBack} progress={progress} />
       <H1 desc="Ces informations figurent sur le contrat. Tu ne les donnes qu'une fois : la prochaine fois, tu signeras directement.">Qui es-tu ?</H1>
-      <div className="px-6 pt-5 flex flex-col gap-4">
+      <div className="px-5 pt-5 flex flex-col gap-4">
         <Chips options={[{ id: 'M.', label: 'M.' }, { id: 'Mme', label: 'Mme' }]} value={b.civility} onChange={v => setB({ ...b, civility: v as 'M.' | 'Mme' })} />
         <Field label="Prénom et nom" htmlFor="fn" hint={b.fullName && !b.fullName.trim().includes(' ') ? 'Indique ton prénom et ton nom.' : undefined}>
           <input id="fn" autoComplete="name" value={b.fullName} onChange={e => setB({ ...b, fullName: e.target.value })} className={inputClass} style={inputStyle} placeholder="Ton prénom et ton nom" />
@@ -263,8 +263,8 @@ export const BorrowerSignFlow: React.FC<{
 
   return (
     <Done title="C'est signé" sub={overdueFrom
-      ? <>{lender} est prévenu. Le remboursement est en retard : règle-le dès que possible.</>
-      : <>{lender} est prévenu. Tu retrouves ton prêt, tes échéances et le contrat dans ton espace.</>}>
+      ? <>{lender} a reçu une notification. Le remboursement est en retard : règle-le dès que possible.</>
+      : <>{lender} a reçu une notification. Tu retrouves ton prêt, tes échéances et le contrat dans ton espace.</>}>
       {overdueFrom && payLinkUrl && (
         <a href={payLinkUrl} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Payer {euro2(lateNow.total, loan.currency)} maintenant</a>
       )}
@@ -418,9 +418,9 @@ export const RequestFlow: React.FC<{
 
   const wa = `https://wa.me/?text=${encodeURIComponent(`Je t'ai envoyé ma demande de ${euro2(amount)} sur CKMoney : ${window.location.origin}`)}`;
   return (
-    <Done title="Demande envoyée" sub={<>{lenderFirstName} la reçoit dans son appli. Tu seras prévenu dès qu'il répond.</>}>
+    <Done title="Demande envoyée" sub={<>{lenderFirstName} la reçoit dans son appli. Tu recevras une notification dès que {lenderFirstName} répond.</>}>
       <a href={wa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: '#1F7A55' }}>
-        <Icon name="chat" /> Le prévenir sur WhatsApp
+        <Icon name="chat" /> Prévenir {lenderFirstName} sur WhatsApp
       </a>
       <Button variant="secondary" onClick={onDone}>Voir mon espace</Button>
     </Done>
@@ -564,7 +564,7 @@ export const BorrowerSpace: React.FC<{
 
       {!quiet && (
         <>
-          <div className="px-5 pt-7 pb-3 text-[17px] font-bold">En cours</div>
+          <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">En cours</div>
           <div className="px-5">
             {p.loading ? <div className="flex flex-col gap-2"><Skeleton /><Skeleton /></div> : <Card>{open.map(row)}</Card>}
           </div>
@@ -594,7 +594,7 @@ export const BorrowerSpace: React.FC<{
 
       {mine.some(l => l.contractText) && (
         <>
-          <div className="px-5 pt-7 pb-3 text-[17px] font-bold">Mes contrats</div>
+          <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Mes contrats</div>
           <div className="px-5">
             <Card>
               {mine.filter(l => l.contractText).map((l, i) => (
@@ -632,7 +632,7 @@ export const BorrowerSpace: React.FC<{
       {!p.embedded && <InstallCard slot="bottom" />}
       {closed.length > 0 && (
         <>
-          <div className="px-5 pt-7 pb-3 text-[17px] font-bold">Terminés</div>
+          <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Terminés</div>
           <div className="px-5"><Card>{closed.map(row)}</Card></div>
         </>
       )}

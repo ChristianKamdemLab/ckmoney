@@ -47,7 +47,7 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1533">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
 <style>
   :root { --ink:#0E1533; --text:#22263A; --mute:#6E748C; --ochre:#F2A71B; --ochreText:#7A4A00; --bg:#F5F3EE; --cream:#FFF1D6; }
   * { box-sizing:border-box; }
@@ -66,10 +66,10 @@ export const infoPage = (origin: string, date: string, items: InfoItem[] | null)
   .topic:before { content:''; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--c); }
   .kick { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
   .num { width:24px; height:24px; border-radius:50%; background:var(--c); display:inline-flex; align-items:center; justify-content:center; }
-  h2 { font-family:'Newsreader', Georgia, serif; font-size:23px; line-height:1.2; font-weight:600; margin:10px 0 0; }
+  h2 { font-size:23px; line-height:1.2; font-weight:600; margin:10px 0 0; }
   .brief { font-weight:700; font-size:16px; line-height:1.5; margin:12px 0 0; }
-  .topic p { font-family:'Newsreader', Georgia, serif; font-size:17px; line-height:1.65; color:var(--text); margin:12px 0 0; }
-  .topic p.brief { font-family:inherit; color:var(--ink); }
+  .topic p { font-size:17px; line-height:1.65; color:var(--text); margin:12px 0 0; }
+  .topic p.brief { color:var(--ink); }
   .keep { background:var(--cream); border-radius:12px; padding:12px 14px; margin-top:16px; }
   .keep b { display:block; color:var(--ochreText); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
   .keep span { display:block; font-size:15px; line-height:1.45; margin-top:4px; font-weight:600; }

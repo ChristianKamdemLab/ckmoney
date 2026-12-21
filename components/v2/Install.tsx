@@ -119,7 +119,7 @@ export const InstallSheet: React.FC<{ open: boolean; onClose: () => void }> = ({
         <div className="flex flex-col gap-3">
           <p className="text-[15px] leading-relaxed" style={{ color: C.text2 }}>C'est gratuit et rapide : pas besoin de l'App Store ni du Play Store, l'appli s'ajoute directement à ton écran d'accueil. Quel téléphone as-tu ?</p>
           {(['iphone', 'android'] as const).map(p => (
-            <button key={p} onClick={() => setPhone(p)} className="h-16 rounded-2xl flex items-center gap-3 px-4 text-left"
+            <button key={p} onClick={() => setPhone(p)} className="min-h-16 py-3 rounded-2xl flex items-center gap-3 px-4 text-left"
               style={{ background: C.card, border: `1.5px solid ${detected === p ? C.ink : C.border}`, color: C.ink }}>
               <PhoneIcon />
               <span className="flex-1">

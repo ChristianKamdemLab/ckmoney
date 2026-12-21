@@ -129,7 +129,7 @@ const LenderTabs: React.FC<Props> = (p) => {
             </div>
             <div className="flex gap-2.5 mt-5">
               <button onClick={p.onCreate} className="h-[52px] pl-4 pr-5 rounded-xl flex items-center gap-2 text-[15px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={19} /> Prêter</button>
-              <button onClick={() => setShareOpen(true)} className="h-[52px] px-4 rounded-full flex items-center gap-2 text-[14.5px] font-bold" style={{ color: C.nightText, border: '1.5px solid rgba(247,243,234,.3)' }}><Icon name="chat" size={18} /> Mon lien de demande</button>
+              <button onClick={() => setShareOpen(true)} className="h-[52px] px-4 rounded-full flex items-center gap-2 text-[14.5px] font-bold" style={{ color: C.nightText, border: '1.5px solid rgba(247,243,234,.3)' }}><Icon name="chat" size={18} /> Mon lien</button>
             </div>
           </div>
         </div>
@@ -139,11 +139,11 @@ const LenderTabs: React.FC<Props> = (p) => {
         {overdueCount > 0 && (
           <div className="px-5 pt-4">
             <div className="rounded-2xl px-4 py-3 flex gap-3 items-start text-[14px] leading-snug" style={{ background: C.redSoft, color: C.red }}>
-              <Icon name="alert" size={20} /><span><b>{overdueCount} remboursement{overdueCount > 1 ? 's' : ''} en retard.</b> Les relances partent seules ; tu peux aussi relancer depuis le prêt.</span>
+              <span className="shrink-0"><Icon name="alert" size={20} /></span><span><b>{overdueCount} remboursement{overdueCount > 1 ? 's' : ''} en retard.</b> Les relances partent seules ; tu peux aussi relancer depuis le prêt.</span>
             </div>
           </div>
         )}
-        <div className="px-5 pt-6 pb-3 text-[17px] font-bold">En cours</div>
+        <div className="px-5 pt-6 pb-3 text-[18px] font-extrabold">En cours</div>
         <div className="px-5">
           {open.length ? <Card>{sorted.map((l, i) => <LoanRow key={l.id} loan={l} onOpen={p.onOpenLoan} first={i === 0} />)}</Card>
             : <div className="text-sm" style={{ color: C.mute }}>Aucun prêt en cours.</div>}
@@ -151,13 +151,13 @@ const LenderTabs: React.FC<Props> = (p) => {
         {p.onBorrowerSpace && <div className="px-5 pt-4"><Button variant="secondary" onClick={p.onBorrowerSpace}>Voir ce que je dois</Button></div>}
         {done.length > 0 && (
           <>
-            <div className="px-5 pt-7 pb-3 text-[17px] font-bold">Remboursés</div>
+            <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Remboursés</div>
             <div className="px-5"><Card>{done.map((l, i) => <LoanRow key={l.id} loan={l} onOpen={p.onOpenLoan} first={i === 0} />)}</Card></div>
           </>
         )}
         {declined.length > 0 && (
           <>
-            <div className="px-5 pt-7 pb-3 text-[17px] font-bold">Demandes refusées</div>
+            <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Demandes refusées</div>
             <div className="px-5">
               <Card>
                 {declined.map((l, i) => (
@@ -187,7 +187,7 @@ const LenderTabs: React.FC<Props> = (p) => {
   // Profil
   return (
     <Screen bottomPad>
-      <div className="px-5 pt-[max(env(safe-area-inset-top),20px)]"><h1 className="display text-[26px] pt-3">Profil</h1></div>
+      <div className="px-5 pt-[max(env(safe-area-inset-top),22px)]"><h1 className="display text-[26px]">Profil</h1></div>
       <div className="px-5 pt-5 flex items-center gap-3.5">
         <Avatar name={p.profile?.fullName || p.user.name} size={56} />
         <div>
@@ -217,10 +217,10 @@ const LenderTabs: React.FC<Props> = (p) => {
             </button>
           ))}
         </Card>
-        {p.profile?.paymentLink ? <Note>Tes proches voient un bouton « Payer » vers {/paypal/i.test(p.profile.paymentLink) ? 'ton PayPal, avec le montant déjà rempli' : 'ton lien de paiement'}.</Note> : <Note tone="warn">Ajoute ton lien PayPal.me dans tes informations : tes proches auront un bouton « Payer » avec le montant déjà rempli.</Note>}
+        {p.profile?.paymentLink ? <Note>Tes proches voient un bouton «&nbsp;Payer&nbsp;» vers {/paypal/i.test(p.profile.paymentLink) ? 'ton PayPal, avec le montant déjà rempli' : 'ton lien de paiement'}.</Note> : <Note tone="warn">Ajoute ton lien PayPal.me dans tes informations : tes proches auront un bouton «&nbsp;Payer&nbsp;» avec le montant déjà rempli.</Note>}
         {p.profile?.iban?.trim()
           ? <Note>Ton IBAN est inscrit dans tes contrats : tes proches le voient sur la fiche du prêt pour te rembourser par virement.</Note>
-          : <Note tone="warn">Ajoute ton IBAN dans tes informations : tes proches pourront aussi te rembourser par virement (il figurera sur les nouveaux prêts).</Note>}
+          : <Note tone="warn">Ajoute ton IBAN&nbsp;: tes proches le verront sur chaque prêt, même les anciens, pour te rembourser par virement.</Note>}
         <InstallButton className="w-full" />
         <Button variant="danger" onClick={p.onLogout}><Icon name="logout" size={20} /> Se déconnecter</Button>
         <p className="text-xs text-center px-4 pt-2 leading-relaxed" style={{ color: C.mute }}>

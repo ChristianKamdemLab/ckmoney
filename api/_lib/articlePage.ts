@@ -66,7 +66,7 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
   :root { --ink:#0E1533; --text:#22263A; --mute:#6E748C; --ochre:#F2A71B; --ochreText:#7A4A00; --bg:#F5F3EE; --line:#E4E0D6; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:'Manrope', system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:640px; margin:0 auto; padding:max(env(safe-area-inset-top),20px) 24px 0; }
+  .wrap { max-width:640px; margin:0 auto; padding:max(env(safe-area-inset-top),20px) 20px 0; }
   .brand { display:flex; align-items:center; justify-content:space-between; padding:6px 0 22px; }
   .brand b { font-weight:800; letter-spacing:.06em; font-size:15px; }
   .brand b i { color:var(--ochre); font-style:normal; }
