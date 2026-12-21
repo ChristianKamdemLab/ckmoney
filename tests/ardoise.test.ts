@@ -28,6 +28,8 @@ describe("L'ardoise", () => {
     expect(slateFor([loan('a', '2026-12-28', { payments: [pay(40)] })], 'moi', today)).toMatchObject({ kind: 'declared', settled: false, before: 100, after: 60 });
     // L'emprunteur a tout déclaré : on ne lui redemande pas
     expect(slateFor([loan('a', '2026-12-28', { payments: [pay(100)] })], 'ami', today)).toBeNull();
+    // Déclaré en partie : seul le reste est à payer
+    expect(slateFor([loan('a', '2026-12-28', { payments: [pay(40)] })], 'ami', today)).toMatchObject({ side: 'owe', total: 60 });
   });
   it('se déchire seulement pour un prêt vu sur l’ardoise puis remboursé', () => {
     const done = loan('a', '2026-12-28', { status: 'paid', payments: [pay(100, 'confirmed')] });

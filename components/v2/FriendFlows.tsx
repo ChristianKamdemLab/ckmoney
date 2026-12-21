@@ -5,7 +5,7 @@ import {
   C, euro, euro2, firstName, dateFr, relDays,
   NightHero, DateInput,
 } from './ui';
-import { useTable, TableBand, Slate, Paper, CLOTH } from './tableLook';
+import { useTable, TableBand, Ticket, SHADOW, Paper, CLOTH } from './tableLook';
 import CKLogo from '../brand/CKLogo';
 import PushCard from './PushCard';
 import { InviteCard } from './Discover';
@@ -510,20 +510,21 @@ export const BorrowerSpace: React.FC<{
   // Rien en cours : pas de gros « 0,00 € », on met en avant ce qui change chaque jour
   const quiet = !p.loading && open.length === 0;
 
+  const soft = table ? C.mute : C.nightMute;
   const owedBlock = quiet ? (
-      <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien en cours. Tu ne dois rien{targets.length === 1 && cards[targets[0]]?.firstName ? ` à ${cards[targets[0]]!.firstName}` : ''}.</div>
+      <div className="text-[14px] mt-3 font-semibold" style={{ color: soft }}>Rien en cours. Tu ne dois rien{targets.length === 1 && cards[targets[0]]?.firstName ? ` à ${cards[targets[0]]!.firstName}` : ''}.</div>
     ) : !p.loading && !open.some(l => l.status === 'active' || l.status === 'delay_requested') ? (
-      <div className="text-[14px] mt-3 font-semibold" style={{ color: C.nightMute }}>Rien à rembourser pour l'instant.</div>
+      <div className="text-[14px] mt-3 font-semibold" style={{ color: soft }}>Rien à rembourser pour l'instant.</div>
     ) : (
       <>
-        <div className="mt-4 text-[13px] font-semibold" style={{ color: C.nightMute }}>Tu dois</div>
+        <div className="mt-4 text-[13px] font-semibold" style={{ color: soft }}>Tu dois</div>
         {p.loading ? <Skeleton h={44} className="w-40 mt-1 opacity-20" /> : <div className="display text-[36px] leading-none mt-1 tabular-nums">{euro2(owed)}</div>}
       </>
     );
 
   return (
     <Screen bottomPad={p.embedded} bg={table ? CLOTH : undefined}>
-      {table ? <TableBand title="Mes emprunts"><div className="mt-4 mr-2 pb-2"><Slate><div className="[&>*:first-child]:!mt-0">{owedBlock}</div></Slate></div></TableBand> : <NightHero>
+      {table ? <TableBand title="Mes emprunts"><div className="mt-4 mr-2 pb-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}><Ticket red={!!nextDue?.s.isOverdue}><div className="[&>*:first-child]:!mt-0">{owedBlock}</div></Ticket></div></TableBand> : <NightHero>
         <div className="px-5 pt-[max(env(safe-area-inset-top),20px)] flex items-center justify-between">
           {p.onBack ? <button onClick={p.onBack} aria-label="Retour" className="w-10 h-10 -ml-2 flex items-center justify-center"><Icon name="back" /></button> : p.embedded ? <span /> : <CKLogo size="sm" tone="light" />}
           {!p.embedded && <button onClick={() => setMenu(true)} aria-label="Mon compte" className="rounded-full" style={{ boxShadow: `0 0 0 2px ${C.night}` }}><Avatar name={p.profile?.fullName || p.user.name} size={36} /></button>}

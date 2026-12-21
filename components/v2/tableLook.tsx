@@ -61,14 +61,11 @@ export const Plates = () => (
   </svg>
 );
 
-/** L'ardoise des prêts : cadre de bois, texte à la craie. */
-export const Slate: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="relative rounded-[10px] p-[9px]" style={{ background: '#A0632A', boxShadow: `9px 11px 0 ${SHADOW}` }}>
-    <div className="relative overflow-hidden rounded-[4px] px-4 pt-4 pb-4" style={{ background: '#1D2733', color: C.nightText }}>
-      <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(115deg, transparent 0 55%, rgba(255,255,255,.05) 55% 72%, transparent 72%)' }} />
-      <div className="relative">{children}</div>
-    </div>
-    <span aria-hidden="true" className="absolute right-6 -bottom-[7px] w-11 h-[9px] rounded-[3px]" style={{ background: C.nightText, transform: 'rotate(-4deg)' }} />
+/** L'ardoise : un ticket de papier dentelé, bordé de rouge en retard. Le même sur l'accueil et dans l'onglet Prêts. */
+const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%';
+export const Ticket: React.FC<{ red?: boolean; children: React.ReactNode }> = ({ red, children }) => (
+  <div style={{ background: red ? C.red : C.card, mask: ZIGZAG, WebkitMask: ZIGZAG, padding: red ? 4 : 0, paddingBottom: red ? 5 : 0 }}>
+    <div className="px-4 pt-3.5 pb-6" style={{ background: C.card, color: C.ink, mask: ZIGZAG, WebkitMask: ZIGZAG }}>{children}</div>
   </div>
 );
 
