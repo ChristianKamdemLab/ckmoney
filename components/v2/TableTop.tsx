@@ -40,15 +40,19 @@ const Coffee: React.FC<{ night?: boolean }> = ({ night }) => (
   </svg>
 );
 
-/** La deuxième tasse (idée du 21/12) : un proche vient vendredi. Le nombre seulement, jamais de prénom. */
-const SecondCup: React.FC<{ n: number; onClick: () => void }> = ({ n, onClick }) => (
+/** Le cocktail (choix de Christian, 21/12) : des proches sortent vendredi. Le nombre seulement, jamais de prénom. */
+const Cocktail: React.FC<{ n: number; onClick: () => void }> = ({ n, onClick }) => (
   <button onClick={onClick} aria-label={`${n} ${n > 1 ? 'proches viennent' : 'proche vient'} vendredi, voir le Vendredi Show`} className="ck-obj absolute z-[2] flex flex-col items-end" style={{ right: -22, bottom: -34 }}>
-    <svg aria-hidden="true" width="78" height="78" viewBox="0 0 100 100">
-      <circle cx="56" cy="58" r="40" fill={C.night} opacity=".35" /><circle cx="50" cy="50" r="40" fill="#fff" /><circle cx="50" cy="50" r="33" fill={C.soft} />
-      <rect x="4" y="62" width="28" height="13" rx="6.5" transform="rotate(-38 18 68)" fill={C.teal} /><circle cx="50" cy="50" r="27" fill={C.teal} /><circle cx="50" cy="50" r="21" fill="#4A2412" />
-      <path className="ck-steam" d="M43 46c-6-7 6-12 0-20M57 43c-6-7 6-12 0-20" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" opacity=".6" />
+    <svg aria-hidden="true" width="84" height="98" viewBox="0 0 84 98" className="mr-3">
+      <ellipse cx="46" cy="91" rx="24" ry="5" fill={C.night} opacity=".3" />
+      <path d="M58 26 70 4" stroke={C.teal} strokeWidth="4" strokeLinecap="round" />
+      <path d="M8 20H76L42 58Z" fill="#fff" stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M17 28H67L42 55Z" fill={C.coral} />
+      <path d="M42 58V86" stroke={C.ink} strokeWidth="4" /><path d="M24 88H60" stroke={C.ink} strokeWidth="5" strokeLinecap="round" />
+      <circle cx="16" cy="19" r="13" fill={C.mango} stroke={C.ink} strokeWidth="2.5" /><circle cx="16" cy="19" r="8.5" fill="#FFF1D1" /><path d="M16 10.500V27.500M8.600 14.700 23.400 23.300M8.600 23.300 23.400 14.700" stroke={C.mango} strokeWidth="2.2" />
+      <circle cx="36" cy="37" r="2.500" fill="#fff" opacity=".8" /><circle cx="46" cy="42" r="2" fill="#fff" opacity=".8" />
     </svg>
-    <span className="-mt-2.5 px-2.5 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{n} {n > 1 ? 'viennent' : 'vient'} vendredi</span>
+    <span className="mt-2.5 px-2.5 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{n} {n > 1 ? 'viennent' : 'vient'} vendredi</span>
   </button>
 );
 
@@ -139,7 +143,7 @@ const TableTop: React.FC<Props> = p => {
               <button onClick={() => p.day ? p.onInfo() : p.onActu()} className="min-h-[44px] pr-4 text-[15px] font-extrabold" style={{ color: C.ochreText }}>{p.day ? 'Ouvrir le journal' : 'Voir les dernières nouvelles'}</button>
             </div>
           </div>
-          {p.coming > 0 && <SecondCup n={p.coming} onClick={p.onFriday} />}
+          {p.coming > 0 && <Cocktail n={p.coming} onClick={p.onFriday} />}
         </div>
 
         <div className={`${p.coming ? 'mt-12' : 'mt-8'} grid grid-cols-2 gap-x-5 gap-y-7 items-start`}>

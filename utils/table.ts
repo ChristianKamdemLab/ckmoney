@@ -26,6 +26,6 @@ export const isBirthday = (birthDate: string | undefined, now: Date = new Date()
   return today === day || (day === '02-29' && !leap && today === '02-28');
 };
 
-/** La deuxième tasse : combien de proches viennent vendredi, sans me compter. */
+/** Le cocktail : combien de proches viennent vendredi, sans me compter. */
 export const friendsComing = (choices: { count: number; me: boolean }[]): number =>
   choices.reduce((n, c) => n + Math.max(0, c.count - (c.me ? 1 : 0)), 0);

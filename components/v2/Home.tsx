@@ -250,7 +250,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
   const recos = films.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 10);
   const alert = loanAlert(loans, user.id, isLender);
   const name = firstName(profile?.fullName || user.name);
-  // La table : l'ardoise, la deuxième tasse et la lampe du vendredi soir
+  // La table : l'ardoise, le cocktail et la lampe du vendredi soir
   const [tryNight, setTryNight] = useState(!!fridayNight);
   const night = !!table && (tryNight || isFridayNight());
   const slate = table ? slateFor(loans, user.id) : null;

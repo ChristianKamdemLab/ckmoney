@@ -37,7 +37,7 @@ describe("L'ardoise", () => {
   });
 });
 
-describe('Vendredi soir, gâteau, deuxième tasse', () => {
+describe('Vendredi soir, gâteau, cocktail', () => {
   it('la lampe s’allume le vendredi à 17 h, heure de Paris', () => {
     expect(isFridayNight(new Date('2026-12-25T15:59:00Z'))).toBe(false);
     expect(isFridayNight(new Date('2026-12-25T16:00:00Z'))).toBe(true);
