@@ -22,8 +22,8 @@ export const NightHero: React.FC<{ children: React.ReactNode }> = ({ children })
   </div>
 );
 
-export const Screen: React.FC<{ children: React.ReactNode; bottomPad?: boolean }> = ({ children, bottomPad }) => (
-  <div className="min-h-[100dvh] w-full flex justify-center" style={{ background: C.bg, color: C.ink }}>
+export const Screen: React.FC<{ children: React.ReactNode; bottomPad?: boolean; bg?: string }> = ({ children, bottomPad, bg = C.bg }) => (
+  <div className="min-h-[100dvh] w-full flex justify-center" style={{ background: bg, color: C.ink }}>
     <div className={`w-full max-w-[480px] flex flex-col min-h-[100dvh] ${bottomPad ? 'pb-40' : ''}`}>{children}</div>
   </div>
 );

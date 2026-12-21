@@ -7,7 +7,7 @@ const fs = require('fs');
 const out = process.argv[2] || 'captures-ux';
 const BASE = 'http://127.0.0.1:5179/dev/vitrine/index.html?v=';
 const SCREENS = [
-  ['accueil', 'shell'], ['accueil-table', 'shell&table=1'], ['actu', 'shell&tab=actu'], ['podcasts', 'shell&tab=podcasts'], ['prets', 'shell&tab=loans'],
+  ['accueil', 'shell'], ['accueil-table', 'shell&table=1'], ['actu-table', 'shell&table=1&tab=actu'], ['podcasts-table', 'shell&table=1&tab=podcasts'], ['prets-table', 'shell&table=1&tab=loans'], ['entre-amis-table', 'shell&table=1&tab=amis'], ['actu', 'shell&tab=actu'], ['podcasts', 'shell&tab=podcasts'], ['prets', 'shell&tab=loans'],
   ['entre-amis', 'shell&tab=amis'], ['profil', 'shell&tab=profile'], ['article', 'reada0'], ['fiche-presse', 'readp1'],
   ['info-du-jour', 'info'], ['evenements', 'events'], ['films', 'films'], ['mot-du-jour', 'mot'], ['fiche-pret', 'pm-late'],
   ['nouveau-pret', 'lend'], ['espace-ami', 'friend-active'], ['connexion', 'auth'],

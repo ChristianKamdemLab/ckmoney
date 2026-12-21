@@ -7,13 +7,25 @@ export type MotState = 'neuf' | 'encours' | 'trouve' | 'rate';
 export const tableLetters = (s: MotState): string[] =>
   (s === 'trouve' ? 'TROUVÉ' : s === 'rate' ? 'DEMAIN' : 'MOT???').split('');
 
-/** Le billet du Vendredi Show, d'après le jour à Paris (AAAA-MM-JJ). */
-export const fridayLine = (parisDay: string): string => {
-  const [y, m, d] = parisDay.split('-').map(Number);
-  const left = (5 - new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 7) % 7;
-  return left === 0 ? 'Ce soir' : left === 1 ? 'Demain soir' : `Dans ${left} jours`;
-};
-
 /** La radio : le nombre de recos nouvelles depuis la dernière visite. */
 export const radioLine = (fresh: number): string =>
   fresh > 0 ? `${fresh} nouvelle${fresh > 1 ? 's' : ''} reco${fresh > 1 ? 's' : ''}` : 'Les recos de Christian';
+
+const paris = (now: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+  .formatToParts(now).map(p => [p.type, p.value]));
+
+/** La table du vendredi soir : le vendredi à partir de 17 h, heure de Paris. */
+export const isFridayNight = (now: Date = new Date()): boolean => { const p = paris(now); return p.weekday === 'Fri' && Number(p.hour) >= 17; };
+
+/** Le gâteau : mon propre anniversaire (AAAA-MM-JJ) ; né un 29 février, le 28 les autres années. */
+export const isBirthday = (birthDate: string | undefined, now: Date = new Date()): boolean => {
+  const day = (birthDate || '').slice(5, 10);
+  if (!/^\d\d-\d\d$/.test(day)) return false;
+  const p = paris(now), y = Number(p.year), today = `${p.month}-${p.day}`;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return today === day || (day === '02-29' && !leap && today === '02-28');
+};
+
+/** Le cocktail : combien de proches viennent vendredi, sans me compter. */
+export const friendsComing = (choices: { count: number; me: boolean }[]): number =>
+  choices.reduce((n, c) => n + Math.max(0, c.count - (c.me ? 1 : 0)), 0);

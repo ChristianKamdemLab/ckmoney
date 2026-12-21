@@ -10,6 +10,7 @@ import {
 import { checkAutomaticNotifications } from './services/notificationService';
 import { refreshPushToken } from './services/push';
 import { isAdminEmail } from './config/legal';
+import { TableLook } from './components/v2/tableLook';
 import { Screen, TabBar, MainTab, Button, Note, Toast, C, euro2, dateFr } from './components/v2/ui';
 import { HomeTab, ActuTab, AmisTab, ActivityScreen, FriendProfile, Nav } from './components/v2/Home';
 import LenderTabs from './components/v2/LenderTabs';
@@ -150,8 +151,9 @@ const App: React.FC = () => {
   const user: User | null = fbUser && !fbUser.isAnonymous ? toUser(fbUser) : null;
   // Christian administre l'appli ; tout compte peut prêter à ses proches (« Prêter à mes proches »)
   const isAdmin = !!user && isAdminEmail(user.email);
-  // « La table » (21/12) : nouvel accueil à l'essai, pour Christian seul ; son choix est gardé sur le téléphone
+  // « La table » (21/12) : ouverte à tous le soir même. Christian peut encore revoir l'appli classique ; son choix est gardé sur le téléphone
   const [table, setTable] = useState(() => { try { return localStorage.getItem('ck_table') !== '0'; } catch { return true; } });
+  const onTable = !isAdmin || table;
   const changeTable = (on: boolean) => { setTable(on); try { localStorage.setItem('ck_table', on ? '1' : '0'); } catch { /* stockage indisponible */ } };
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -442,8 +444,9 @@ const App: React.FC = () => {
   };
   return (
     <ErrorBoundary>
+     <TableLook.Provider value={onTable}>
       {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav}
-        table={isAdmin && table} onTable={isAdmin ? changeTable : undefined} />}
+        table={onTable} onTable={isAdmin ? changeTable : undefined} onOpenLoan={openLoan} onLoansChanged={refreshLoans} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <Suspense fallback={<Splash />}><RadioScreen asTab /></Suspense>}
@@ -458,6 +461,7 @@ const App: React.FC = () => {
         : <FriendProfile user={user} profile={profile} loans={loans} nav={nav} onEditIdentity={() => setOverlay({ k: 'identity' })}
             onOpenContract={l => setOverlay({ k: 'contract', id: l.id })} onBecomeLender={() => setOverlay({ k: 'lend' })}
             onLegal={v => setOverlay({ k: 'legal', v })} onLogout={logout} />)}
+     </TableLook.Provider>
       <TabBar tab={tab} onTab={goTab} badge={toHandle} />
       <Toast text={toast} onDone={() => setToast(null)} />
     </ErrorBoundary>
