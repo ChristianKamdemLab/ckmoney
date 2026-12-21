@@ -134,7 +134,7 @@ if (v.startsWith('shell')) {
     const fake: any[] = [{ id: 'l1', lenderUid: 'me', borrowerUid: 'b1', borrowerName: 'Ami Test', lenderName: 'Christian', amount: 300, currency: 'EUR', status: 'active', loanDate: '2026-10-20', repaymentDate: '2026-11-20', dueDate: '2026-11-20', firstDueDate: '2026-11-20', repaymentType: 'single', createdAt: '2026-10-20T10:00:00Z', payments: [], installments: 1, frequency: 'once' },
       { id: 'd1', lenderUid: 'me', borrowerUid: 'b2', borrowerNickname: 'Inès', borrowerName: 'Inès', amount: 20, currency: 'EUR', status: 'declined', initiatedBy: 'borrower', createdAt: new Date(Date.now() - 6 * 86400_000).toISOString(), payments: [], schedule: [] }];
     return (<>
-      {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem' } as any} loans={fake} isLender nav={nav} />}
+      {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem' } as any} loans={fake} isLender nav={nav} table={new URLSearchParams(location.search).get('table') === '1'} onTable={() => {}} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <RadioScreen asTab />}

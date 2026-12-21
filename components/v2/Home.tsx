@@ -9,6 +9,11 @@ import FiscalPanel from '../FiscalPanel';
 import { InstallCard, InstallButton } from './Install';
 import { InviteCard, MotTile } from './Discover';
 import VendrediShow from './VendrediShow';
+import TableTop, { TableGuard } from './TableTop';
+import { MotState, fridayLine, radioLine } from '../../utils/table';
+import { listRadio } from '../../services/radioService';
+import { RadioItem } from '../../utils/radio';
+import { seenAt, isNewSince } from '../../utils/seen';
 import { listArticles } from '../../services/articleService';
 import { listInfo } from '../../services/infoService';
 import { listFilms } from '../../services/filmService';
@@ -89,6 +94,13 @@ const Rail: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="flex gap-3 overflow-x-auto px-5 pb-1" style={{ scrollbarWidth: 'none' }}>{children}</div>
 );
 
+const motState = (): MotState => {
+  const n = dayNumber(), p = puzzleFor(n);
+  let g: string[] = [];
+  try { g = (JSON.parse(localStorage.getItem('ck_mot') || '{}').h || {})[n] || []; } catch { /* stockage indisponible */ }
+  return isOver(g, p.word) ? (isWon(g, p.word) ? 'trouve' : 'rate') : g.length ? 'encours' : 'neuf';
+};
+
 const motLine = () => {
   const n = dayNumber(), p = puzzleFor(n);
   let h: Record<string, string[]> = {};
@@ -114,6 +126,20 @@ const loanAlert = (loans: Loan[], uid: string, isLender: boolean): string | null
 };
 
 // ───────────────────────── Accueil ─────────────────────────
+
+/** Le haut de l'accueil en « table » (21/12) : charge les recos en plus, seulement quand elle est affichée. */
+const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; film?: Film; nav: Nav }> = ({ name, avatar, unread, day, ready, alert, film, nav }) => {
+  const [radio] = useCached(() => listRadio().then(r => r.items), [] as RadioItem[], 'radio', l => l.slice(0, 10));
+  const fresh = radio.filter(r => isNewSince(r.publishedAt, seenAt('radio'))).length;
+  const date = day?.date || parisDay();
+  return (
+    <TableTop name={name} avatar={<Avatar name={avatar} size={44} />} unread={unread} day={day} ready={ready} alert={alert} film={film}
+      dateLabel={`${day && day.date !== parisDay() ? "L'édition d'hier, " : ''}${dateFr(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}
+      mot={{ state: motState(), line: motLine() }} radio={radioLine(fresh)} friday={fridayLine(parisDay())}
+      onActivity={nav.onActivity} onProfile={() => nav.onTab('profile')} onLoans={() => nav.onTab('loans')} onInfo={nav.onInfo} onActu={() => nav.onTab('actu')}
+      onMot={nav.onMot} onRadio={() => nav.onTab('podcasts')} onFriday={nav.onVendredi} onFilms={nav.onFilms} />
+  );
+};
 
 /** Séries et films (27/11) : l'image entière de la bande-annonce, sur l'accueil et dans Entre amis. */
 const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: recos, onOpen }) => !recos.length ? null : (
@@ -166,7 +192,7 @@ const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places,
   </>
 );
 
-export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav }> = ({ user, profile, loans, isLender, nav }) => {
+export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav; table?: boolean; onTable?: (on: boolean) => void }> = ({ user, profile, loans, isLender, nav, table, onTable }) => {
   const unread = useUnread(user.id);
   const [info, infoReady] = useCached(listInfo, [] as InfoDay[], 'info', l => l.slice(0, 1));
   const [articles] = useCached(() => listArticles(user.id, false), [] as Article[], 'articles', slimArticles);
@@ -181,8 +207,8 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
   const alert = loanAlert(loans, user.id, isLender);
   const name = firstName(profile?.fullName || user.name);
 
-  return (
-    <Screen bottomPad>
+  const classic = (
+    <>
       <div className="px-5 pt-[max(env(safe-area-inset-top),18px)] pb-2 flex items-center justify-between">
         <button onClick={nav.onActivity} aria-label={unread ? `Notifications, ${unread} nouvelles` : 'Notifications'} className="relative w-11 h-11 rounded-full flex items-center justify-center" style={{ background: C.card, color: C.ink }}>
           <Icon name="bell" size={21} />
@@ -238,6 +264,14 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
           </button>
         </div>
       </div>
+    </>
+  );
+
+  return (
+    <Screen bottomPad>
+      {table
+        ? <TableGuard fallback={classic}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} alert={alert} film={recos[0]} nav={nav} /></TableGuard>
+        : classic}
 
       <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." : "L’actu en 3 points, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
 
@@ -288,6 +322,8 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
 
       <InviteCard />
       <InstallCard slot="end" />
+      {/* Essai réservé à Christian (21/12) : passer de la table à l'accueil classique, et retour */}
+      {onTable && <div className="px-5 pt-4"><Button variant="secondary" onClick={() => { onTable(!table); window.scrollTo(0, 0); }}>{table ? "Revenir à l'accueil classique" : 'Essayer la table'}</Button></div>}
     </Screen>
   );
 };
