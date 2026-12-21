@@ -42,6 +42,15 @@ service cloud.firestore {
     function contractFields() {
       return ['contractText', 'acknowledgmentText', 'contractHash', 'contractVersion'];
     }
+    // Champs tenus par le serveur (compteur de relances, blocage, frais abandonnés) : jamais écrits par un
+    // téléphone, sinon un prêteur pourrait fausser les relances ou revenir sur un abandon (audit du 21/12).
+    function serverFields() {
+      return ['overdueSlot', 'overdueRounds', 'overdueMailDay', 'lastManualReminderAt', 'lateFeesWaivedAt'];
+    }
+    // Paiement lisible : montant positif et date AAAA-MM-JJ.
+    function validPayment(p) {
+      return p.amount is number && p.amount > 0 && p.date is string && p.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}.*');
+    }
     function signed(d) { return d.get('borrowerSignedAt', null) != null; }
 
     // À garder identique à RESERVED dans services/loanService.ts.
@@ -62,7 +71,7 @@ service cloud.firestore {
         && request.resource.data.status == 'pending_borrower'
         && request.resource.data.amount is number && request.resource.data.amount > 0
         && request.resource.data.initiatedBy == 'lender'
-        && !request.resource.data.keys().hasAny(borrowerSignatureFields().concat(contractFields()))
+        && !request.resource.data.keys().hasAny(borrowerSignatureFields().concat(contractFields()).concat(serverFields()))
         && (request.resource.data.get('borrowerUid', null) == null
             || loanDoc(request.resource.data.get('knownVia', '-')).lenderUid == uid()
                && loanDoc(request.resource.data.get('knownVia', '-')).get('borrowerUid', '') == request.resource.data.borrowerUid);
@@ -75,7 +84,7 @@ service cloud.firestore {
       allow update: if isLenderOf(resource.data)
         && request.resource.data.lenderUid == resource.data.lenderUid
         && request.resource.data.get('borrowerUid', '') == resource.data.get('borrowerUid', '')
-        && !changed().hasAny(borrowerSignatureFields())
+        && !changed().hasAny(borrowerSignatureFields().concat(serverFields()))
         && (
           // Offre pas encore signée : le prêteur la modifie ou la classe, mais ne peut pas l'activer lui-même.
           !signed(resource.data)
@@ -84,7 +93,7 @@ service cloud.firestore {
           // Prêt (ou demande) signé par l'ami : conditions, identité, avenants et demande de délai intouchables ;
           // le texte du contrat n'est écrit qu'une fois, quand le prêteur accepte une demande.
           || signed(resource.data)
-            && !changed().hasAny(termsFields().concat(borrowerIdentityFields()).concat(['amendments', 'delayProposedDate', 'delayRequestDate']))
+            && !changed().hasAny(termsFields().concat(borrowerIdentityFields()).concat(['amountInWords', 'amendments', 'delayProposedDate', 'delayRequestDate']))
             && (request.resource.data.status != 'delay_requested' || resource.data.status == 'delay_requested')
             && (!changed().hasAny(contractFields())
                 || resource.data.status == 'requested' && resource.data.get('contractHash', null) == null)
@@ -109,7 +118,10 @@ service cloud.firestore {
         && request.resource.data.status == 'active'
         && changed().hasOnly(borrowerSignFields())
         && !changed().hasAny(termsFields())
-        && request.resource.data.borrowerSignedHash == request.resource.data.contractHash;
+        && request.resource.data.borrowerSignedHash == request.resource.data.contractHash
+        // Une vraie signature, datée : sinon le prêt passerait pour signé sans l'être (audit du 21/12)
+        && request.resource.data.borrowerSignature is string && request.resource.data.borrowerSignature.size() > 0
+        && request.resource.data.borrowerSignedAt is string && request.resource.data.contractText is string;
 
       //      3) (retiré le 08/12) : plus de demande de report d'échéance par l'emprunteur.
 
@@ -117,9 +129,11 @@ service cloud.firestore {
 
       match /payments/{paymentId} {
         allow read: if isLenderOf(loanDoc(loanId)) || isBorrowerOf(loanDoc(loanId));
-        allow create: if (isBorrowerOf(loanDoc(loanId))
-            && request.resource.data.status == 'declared' && request.resource.data.declaredBy == 'borrower')
-          || (isLenderOf(loanDoc(loanId)) && request.resource.data.declaredBy == 'lender');
+        allow create: if validPayment(request.resource.data)
+          && ((isBorrowerOf(loanDoc(loanId))
+              && request.resource.data.status == 'declared' && request.resource.data.declaredBy == 'borrower')
+            || (isLenderOf(loanDoc(loanId))
+              && request.resource.data.status == 'confirmed' && request.resource.data.declaredBy == 'lender'));
         allow update: if isLenderOf(loanDoc(loanId))
           && resource.data.status == 'declared'
           && changed().hasOnly(['status', 'confirmedAt'])
