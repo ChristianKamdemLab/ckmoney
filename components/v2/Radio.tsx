@@ -392,7 +392,7 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
   return withToast(
     <Screen bottomPad={asTab} bg={table ? CLOTH : undefined}>
       {table ? (
-        <TableBand title="Radio CK" sub="Les podcasts et vidéos que Christian a aimés." right={addBtn}>
+        <TableBand title="Radio CK" sub="Les podcasts et vidéos que Christian a aimés. Écoute, puis dis ce que tu en penses." right={addBtn}>
           {/* Le poste de radio ; ses touches sont les filtres */}
           <div className="mt-5 rounded-[18px] p-3.5" style={{ background: C.coral, boxShadow: `9px 11px 0 ${SHADOW}` }}>
             <RadioFace wide />

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tableLetters, fridayLine, radioLine } from '../utils/table';
+import { tableLetters, radioLine } from '../utils/table';
 
 describe('La table (accueil)', () => {
   it('pose toujours six lettres, sans jamais montrer le mot du jour', () => {
@@ -7,14 +7,6 @@ describe('La table (accueil)', () => {
     expect(tableLetters('neuf').join('')).toBe('MOT???');
     expect(tableLetters('trouve').join('')).toBe('TROUVÉ');
     expect(tableLetters('rate').join('')).toBe('DEMAIN');
-  });
-
-  it('compte les jours jusqu’au vendredi', () => {
-    expect(fridayLine('2026-12-21')).toBe('Dans 4 jours'); // lundi
-    expect(fridayLine('2026-12-24')).toBe('Demain soir');
-    expect(fridayLine('2026-12-25')).toBe('Ce soir');
-    expect(fridayLine('2026-12-26')).toBe('Dans 6 jours');
-    expect(fridayLine('2026-12-31')).toBe('Demain soir');  // le vendredi est l'année suivante
   });
 
   it('annonce les nouvelles recos', () => {

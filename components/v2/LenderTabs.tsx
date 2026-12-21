@@ -126,8 +126,7 @@ const LenderTabs: React.FC<Props> = (p) => {
               <Slate>
                 <div className="text-[13px] font-semibold" style={{ color: C.nightMute }}>On te doit</div>
                 {owed === null ? <Skeleton h={40} className="w-40 mt-1 opacity-20" /> : <div className="display text-[34px] leading-none mt-1.5 tabular-nums whitespace-nowrap">{euro2(owed)}</div>}
-                <div className="text-[13.5px] mt-2.5 font-semibold">{countLine}</div>
-                {overdueCount > 0 && <div className="mt-3 pt-3 text-[13.5px] leading-snug font-semibold" style={{ borderTop: '2px dashed rgba(247,243,234,.3)', color: '#FF9DB0' }}><b>{overdueCount} en retard.</b> Les relances partent seules ; tu peux aussi relancer depuis le prêt.</div>}
+                <div className="text-[13.5px] mt-2.5 font-semibold">{countLine}{overdueCount ? ` · ${overdueCount} en retard` : ''}</div>
               </Slate>
             </div>
             <div className="grid grid-cols-2 gap-2.5 mt-7">
@@ -145,7 +144,7 @@ const LenderTabs: React.FC<Props> = (p) => {
             <div className="mt-4 text-[13px] font-semibold" style={{ color: C.nightMute }}>On te doit</div>
             {owed === null ? <Skeleton h={40} className="w-40 mt-1 opacity-20" /> : <div className="display text-[34px] leading-none mt-1.5 tabular-nums whitespace-nowrap">{euro2(owed)}</div>}
             <div className="text-[13px] mt-2 font-semibold" style={{ color: C.nightMute }}>
-              {countLine}{!table && overdueCount ? ` · ${overdueCount} en retard` : ''}
+              {countLine}{overdueCount ? ` · ${overdueCount} en retard` : ''}
             </div>
             <div className="flex gap-2.5 mt-5">
               <button onClick={p.onCreate} className="h-[52px] pl-4 pr-5 rounded-xl flex items-center gap-2 text-[15px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={19} /> Prêter</button>
@@ -156,7 +155,7 @@ const LenderTabs: React.FC<Props> = (p) => {
         {ratesOutdated() && (
           <div className="px-5 pt-4"><Note tone="warn">Les taux légaux enregistrés dans l'appli datent d'avant le {dateFr(RATES_VALID_UNTIL, { day: 'numeric', month: 'long', year: 'numeric' })}. La mise à jour préparée par l'agent de veille attend ta validation sur GitHub.</Note></div>
         )}
-        {!table && overdueCount > 0 && (
+        {overdueCount > 0 && (
           <div className="px-5 pt-4">
             <div className="rounded-2xl px-4 py-3 flex gap-3 items-start text-[14px] leading-snug" style={{ background: C.redSoft, color: C.red }}>
               <span className="shrink-0"><Icon name="alert" size={20} /></span><span><b>{overdueCount} remboursement{overdueCount > 1 ? 's' : ''} en retard.</b> Les relances partent seules ; tu peux aussi relancer depuis le prêt.</span>

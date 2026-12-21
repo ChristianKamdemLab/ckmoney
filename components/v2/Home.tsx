@@ -10,8 +10,8 @@ import { InstallCard, InstallButton } from './Install';
 import { InviteCard, MotTile } from './Discover';
 import VendrediShow from './VendrediShow';
 import TableTop, { TableGuard } from './TableTop';
-import { useTable, TableBand, Paper, Tape, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW } from './tableLook';
-import { MotState, fridayLine, radioLine } from '../../utils/table';
+import { useTable, TableBand, Paper, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW } from './tableLook';
+import { MotState, radioLine } from '../../utils/table';
 import { listRadio } from '../../services/radioService';
 import { RadioItem } from '../../utils/radio';
 import { seenAt, isNewSince } from '../../utils/seen';
@@ -91,8 +91,8 @@ const Section: React.FC<{ title: string; action?: string; onAction?: () => void 
   </div>
 );
 
-const Rail: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="flex gap-3 overflow-x-auto px-5 pb-1" style={{ scrollbarWidth: 'none' }}>{children}</div>
+const Rail: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ children, wide }) => (
+  <div className={`flex overflow-x-auto px-5 ${wide ? 'gap-4 pt-1 pb-3' : 'gap-3 pb-1'}`} style={{ scrollbarWidth: 'none' }}>{children}</div>
 );
 
 const motState = (): MotState => {
@@ -128,39 +128,42 @@ const loanAlert = (loans: Loan[], uid: string, isLender: boolean): string | null
 
 // ───────────────────────── Sur la table ─────────────────────────
 
-/** Un article découpé dans le journal ; les textes CKLabs sur papier nuit. */
+/** Un article découpé dans le journal (même contenu que la carte classique) ; les textes CKLabs sur papier nuit. */
 const Clipping: React.FC<{ a: Article; tilt: number; onClick: () => void }> = ({ a, tilt, onClick }) => {
   const press = a.kind === 'press';
+  const label = 'text-[12px] font-extrabold tracking-[.06em] uppercase truncate';
   return (
-    <button onClick={onClick} className="ck-obj shrink-0 w-[236px] text-left" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
-      <span className="flex flex-col h-[168px] px-4 pt-4 pb-6" style={{ background: press ? PAPER : C.night, color: press ? C.ink : C.nightText, clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 99%)' }}>
-        <span className="flex min-w-0">{press ? <BrandTag a={a} /> : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.mango }}>CKLabs</span>}</span>
-        <span className="mt-2.5 text-[16px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
-        {!press && <span className="mt-auto text-[12.5px] font-semibold" style={{ color: C.nightMute }}>{a.readMinutes} min de lecture</span>}
+    <button onClick={onClick} className="shrink-0 w-[252px] self-start text-left">
+      <span className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
+        <span className="flex flex-col h-[152px] px-4 pt-4 pb-5" style={{ background: press ? PAPER : C.night, color: press ? C.ink : C.nightText, clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 99%)' }}>
+          {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className={`min-w-0 ${label}`} style={{ color: C.mute }}>{pressCover(a).label}</span></span> : <span className={label} style={{ color: C.mango }}>CKLabs</span>}
+          <span className="mt-2 text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
+        </span>
       </span>
+      <span className="text-[12.5px] leading-[1.35] mt-3.5 line-clamp-2" style={{ color: C.mute }}>{a.excerpt ? frTypo(a.excerpt) : press ? 'Revue de presse' : `${a.readMinutes} min de lecture`}</span>
     </button>
   );
 };
 
-const Games: React.FC<{ nav: Nav }> = ({ nav }) => <>
-  <PlayingCard letter="J" label="Jambo" color={C.ink} tilt={-4} onClick={nav.onJambo} />
-  <PlayingCard letter="B" label="Petit bac" color={C.green} tilt={2} onClick={nav.onBac} />
-  <PlayingCard letter="W" label="Wiseman" color={C.red} tilt={-1.5} onClick={nav.onWiseman} />
+const Games: React.FC<{ nav: Nav; small?: boolean }> = ({ nav, small }) => <>
+  <PlayingCard small={small} letter="J" label="Jambo" sub="Fap Fap, seul ou à plusieurs" color={C.ink} tilt={small ? 1.5 : -2} onClick={nav.onJambo} />
+  <PlayingCard small={small} letter="B" label="Petit bac" sub="Sans feuille ni stylo" color={C.green} tilt={small ? -1 : 1.5} onClick={nav.onBac} />
+  <PlayingCard small={small} letter="W" label={small ? 'Wiseman' : 'Le Wiseman'} sub="Trouve l'intrus" color={C.red} tilt={small ? 2 : -1} onClick={nav.onWiseman} />
 </>;
 
 // ───────────────────────── Accueil ─────────────────────────
 
 /** Le haut de l'accueil en « table » (21/12) : charge les recos en plus, seulement quand elle est affichée. */
-const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; film?: Film; nav: Nav }> = ({ name, avatar, unread, day, ready, alert, film, nav }) => {
+const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; nav: Nav }> = ({ name, avatar, unread, day, ready, alert, nav }) => {
   const [radio] = useCached(() => listRadio().then(r => r.items), [] as RadioItem[], 'radio', l => l.slice(0, 10));
   const fresh = radio.filter(r => isNewSince(r.publishedAt, seenAt('radio'))).length;
   const date = day?.date || parisDay();
   return (
-    <TableTop name={name} avatar={<Avatar name={avatar} size={44} />} unread={unread} day={day} ready={ready} alert={alert} film={film}
+    <TableTop name={name} avatar={<Avatar name={avatar} size={44} />} unread={unread} day={day} ready={ready} alert={alert}
       dateLabel={`${day && day.date !== parisDay() ? "L'édition d'hier, " : ''}${dateFr(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}
-      mot={{ state: motState(), line: motLine() }} radio={radioLine(fresh)} friday={fridayLine(parisDay())}
+      mot={{ state: motState(), line: motLine() }} radio={radioLine(fresh)}
       onActivity={nav.onActivity} onProfile={() => nav.onTab('profile')} onLoans={() => nav.onTab('loans')} onInfo={nav.onInfo} onActu={() => nav.onTab('actu')}
-      onMot={nav.onMot} onRadio={() => nav.onTab('podcasts')} onFriday={nav.onVendredi} onFilms={nav.onFilms} />
+      onMot={nav.onMot} onRadio={() => nav.onTab('podcasts')} />
   );
 };
 
@@ -168,10 +171,10 @@ const Table: React.FC<{ name: string; avatar: string; unread: number; day?: Info
 const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: recos, onOpen }) => useTable() ? (!recos.length ? null : (
   <>
     <Section title="Mes séries et films" action="Tout voir" onAction={onOpen} />
-    <div className="flex gap-4 overflow-x-auto px-5 pt-1 pb-3" style={{ scrollbarWidth: 'none' }}>
+    <Rail wide>
       {recos.map((f, i) => <Photo key={f.id} img={f.poster || (f.trailer ? trailerImage(f.trailer, 'hq') : '') || undefined} title={f.title} sub={FILM_KIND[f.kind]} tilt={i % 2 ? 1 : -1} onClick={onOpen}
         badge={<span className="shrink-0 px-2 py-[2px] rounded-full text-[12px] font-extrabold" style={{ background: C.mango }}>{String(f.rating).replace('.', ',')}/10</span>} />)}
-    </div>
+    </Rail>
   </>
 )) : !recos.length ? null : (
   <>
@@ -207,9 +210,9 @@ const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: rec
 const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places, onOpen }) => useTable() ? (!places.length ? null : (
   <>
     <Section title="Mes adresses" action="Tout voir" onAction={onOpen} />
-    <div className="flex gap-4 overflow-x-auto px-5 pt-1 pb-3" style={{ scrollbarWidth: 'none' }}>
+    <Rail wide>
       {places.map((p, i) => <Photo key={p.id} img={p.image || undefined} icon="pin" title={p.name} sub={p.budget || p.address} tilt={i % 2 ? -1 : 1} onClick={onOpen} />)}
-    </div>
+    </Rail>
   </>
 )) : !places.length ? null : (
   <>
@@ -305,39 +308,20 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
     </>
   );
 
-  // Tout l'accueil sur la table (21/12) : les films, le Vendredi Show et le mot du jour sont déjà des objets
-  // du haut, ils ne reviennent pas plus bas ; restent les coupures de presse, les cartes et la carte postale.
-  if (table) return (
-    <Screen bottomPad bg={C.mango}>
-      <TableGuard fallback={classic}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} alert={alert} film={recos[0]} nav={nav} /></TableGuard>
-      <div className="px-5"><PushCard uid={user.id} text="Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." /></div>
-      {own.length > 0 && (
-        <>
-          <Section title="Coupures de presse" action="Tout voir" onAction={() => nav.onArticles()} />
-          <div className="flex gap-4 overflow-x-auto px-5 pt-1 pb-3" style={{ scrollbarWidth: 'none' }}>
-            {own.map((a, i) => <Clipping key={a.id} a={a} tilt={[-1.5, 1, -0.6, 1.4][i % 4]} onClick={() => nav.onArticles(a.id)} />)}
-          </div>
-        </>
-      )}
-      <Section title="On joue ?" />
-      <div className="grid grid-cols-3 gap-4 px-6"><Games nav={nav} /></div>
-      <InviteCard />
-      <InstallCard slot="end" />
-      {onTable && <div className="px-5 pt-9"><Button variant="secondary" onClick={() => { onTable(false); window.scrollTo(0, 0); }}>Revenir à l'appli classique</Button></div>}
-    </Screen>
-  );
-
+  // Une seule structure pour les deux styles (demande de Christian, 21/12) : mêmes blocs, même ordre,
+  // mêmes titres ; la table ne change que l'habillage.
   return (
-    <Screen bottomPad>
-      {classic}
+    <Screen bottomPad bg={table ? CLOTH : undefined}>
+      {table ? <TableGuard fallback={classic}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} alert={alert} nav={nav} /></TableGuard> : classic}
 
       <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." : "L’actu en 3 points, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
 
       {own.length > 0 && (
         <>
           <Section title="Les articles" action="Tout voir" onAction={() => nav.onArticles()} />
-          <Rail>
+          <Rail wide={table}>
             {own.map((a, i) => {
+              if (table) return <Clipping key={a.id} a={a} tilt={[-1.5, 1, -0.6, 1.4][i % 4]} onClick={() => nav.onArticles(a.id)} />;
               const press = a.kind === 'press';
               const c = press ? pressCover(a) : CK_COVER;
               return (
@@ -364,7 +348,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
       <VendrediShow />
 
       <Section title="Jouer entre amis" action="Tout voir" onAction={() => nav.onTab('amis')} />
-      <div className="grid grid-cols-4 gap-2 px-5">
+      {table ? <div className="grid grid-cols-4 gap-3 px-5"><PlayingCard small letter="M" label="Mot du jour" color={C.ochreText} tilt={-2} onClick={nav.onMot} /><Games nav={nav} small /></div> : <div className="grid grid-cols-4 gap-2 px-5">
         {([
           ['M', 'Mot du jour', C.ochreSoft, C.ochreText, nav.onMot],
           ['J', 'Jambo', '#16204A', C.mango, nav.onJambo],
@@ -376,12 +360,12 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
             <span className="text-[14px] font-extrabold leading-[1.3] text-center">{label}</span>
           </button>
         ))}
-      </div>
+      </div>}
 
       <InviteCard />
       <InstallCard slot="end" />
       {/* Essai réservé à Christian (21/12) : passer de la table à l'accueil classique, et retour */}
-      {onTable && <div className="px-5 pt-4"><Button variant="secondary" onClick={() => { onTable(true); window.scrollTo(0, 0); }}>Essayer la table</Button></div>}
+      {onTable && <div className={`px-5 ${table ? 'pt-9' : 'pt-4'}`}><Button variant="secondary" onClick={() => { onTable(!table); window.scrollTo(0, 0); }}>{table ? "Revenir à l'appli classique" : 'Essayer la table'}</Button></div>}
     </Screen>
   );
 };
@@ -427,88 +411,59 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
   }, [info, articles]);
   const shown = feed.filter(i => (zone === 'tout' || i.zones.includes(zone)) && (!essentiel || i.top)).slice(0, 60);
 
-  // Sur la table : un jour par bout de ruban, l'actu en 3 points en journal, les articles sur papier
-  if (table) return (
-    <Screen bottomPad bg={CLOTH}>
-      <TableBand title="Actu" object={<PaperRoll />}>
-        <button onClick={() => setEssentiel(!essentiel)} role="switch" aria-checked={essentiel} className="-mt-9 min-h-[44px] flex items-center gap-2.5 text-[14px] font-extrabold">
-          À la une
-          <span className="relative inline-block w-11 h-[26px] rounded-full transition-colors" style={{ background: essentiel ? C.green : 'rgba(122,74,0,.35)' }}>
-            <span className="absolute top-[3px] w-5 h-5 rounded-full bg-white transition-all" style={{ left: essentiel ? 21 : 3 }} />
-          </span>
-        </button>
-        <div className="-mx-5 px-5 mt-3 flex gap-2 overflow-x-auto" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
-          {ZONES.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-4 rounded-full text-[15px] font-extrabold"
-              style={zone === id ? { background: C.ink, color: C.mango } : { background: C.card, color: C.ink }}>{label}</button>
-          ))}
-        </div>
-      </TableBand>
-      <div className="px-5 flex flex-col gap-4">
-        {shown.map((it, i) => (
-          <React.Fragment key={it.key}>
-            {(!i || dayLabel(shown[i - 1].at) !== dayLabel(it.at)) && <div className={i ? 'pt-3' : 'pt-1'}><Tape>{dayLabel(it.at)}</Tape></div>}
-            <Paper className="mr-1" style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>
-              <button onClick={it.open} className="w-full text-left px-4 pt-4 pb-4">
-                {it.points ? (
-                  <>
-                    <span className="display block text-[18px] leading-tight pb-2" style={{ borderBottom: `3px solid ${C.ink}` }}>{it.title}</span>
-                    {it.points.map((p, n) => (
-                      <span key={p.scope} className="flex items-stretch gap-3 py-2.5 last:pb-0" style={{ borderTop: n ? `1px solid ${C.border}` : undefined }}>
-                        <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
-                        <span className="text-[15.5px] leading-[1.35] font-extrabold">{frTypo(p.title)}</span>
-                      </span>
-                    ))}
-                  </>
-                ) : (
-                  <>
-                    <span className="flex min-w-0">{it.press ? <BrandTag a={it.press} /> : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.mango }}>CKLabs · {it.source}</span>}</span>
-                    <span className="block mt-2.5 text-[16.5px] leading-[1.35] font-extrabold">{frTypo(it.title)}</span>
-                  </>
-                )}
-              </button>
-            </Paper>
-          </React.Fragment>
-        ))}
-        {!shown.length && <div className="text-center text-[14px] py-10" style={{ color: C.mute }}>{feed.length ? 'Rien dans cette rubrique pour l’instant.' : 'Chargement…'}</div>}
-      </div>
-    </Screen>
+  const switchBtn = (
+    <button onClick={() => setEssentiel(!essentiel)} role="switch" aria-checked={essentiel} className="min-h-[44px] flex items-center gap-2.5 text-[14px] font-bold">
+      À la une
+      <span className="relative inline-block w-11 h-[26px] rounded-full transition-colors" style={{ background: essentiel ? C.green : table ? 'rgba(122,74,0,.35)' : C.border }}>
+        <span className="absolute top-[3px] w-5 h-5 rounded-full bg-white transition-all" style={{ left: essentiel ? 21 : 3 }} />
+      </span>
+    </button>
   );
+  const tabs = (
+    <div className={`flex gap-2 overflow-x-auto px-5 ${table ? '-mx-5 mt-3' : ''}`} role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
+      {ZONES.map(([id, label]) => (
+        <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-4 rounded-full text-[15px]"
+          style={zone === id ? { background: C.ink, color: table ? C.mango : '#fff', fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${table ? C.card : C.border}`, fontWeight: 700 }}>{label}</button>
+      ))}
+    </div>
+  );
+  // Sur la table, la carte est un papier ; l'actu en 3 points, une page de journal ; un texte CKLabs, du papier nuit
+  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => table
+    ? <Paper style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>
+    : <div className="rounded-2xl" style={{ background: C.card }}>{children}</div>;
 
   return (
-    <Screen bottomPad>
-      <div className="px-5 pt-[max(env(safe-area-inset-top),22px)] pb-3.5 flex items-end justify-between">
-        <h1 className="display text-[26px]">Actu</h1>
-        <button onClick={() => setEssentiel(!essentiel)} role="switch" aria-checked={essentiel} className="flex items-center gap-2.5 py-2 text-[14px] font-bold">
-          À la une
-          <span className="relative inline-block w-11 h-[26px] rounded-full transition-colors" style={{ background: essentiel ? C.green : C.border }}>
-            <span className="absolute top-[3px] w-5 h-5 rounded-full bg-white transition-all" style={{ left: essentiel ? 21 : 3 }} />
-          </span>
-        </button>
-      </div>
-      <div className="flex gap-2 overflow-x-auto px-5" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
-        {ZONES.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-4 rounded-full text-[15px] font-semibold"
-            style={zone === id ? { background: C.ink, color: '#fff', fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${C.border}`, fontWeight: 700 }}>{label}</button>
-        ))}
-      </div>
-      <div className="px-5 pt-4 flex flex-col gap-2.5">
+    <Screen bottomPad bg={table ? CLOTH : undefined}>
+      {table ? <TableBand title="Actu" object={<PaperRoll />}><div className="-mt-9 w-fit">{switchBtn}</div>{tabs}</TableBand> : <>
+        <div className="px-5 pt-[max(env(safe-area-inset-top),22px)] pb-3.5 flex items-end justify-between">
+          <h1 className="display text-[26px]">Actu</h1>
+          {switchBtn}
+        </div>
+        {tabs}
+      </>}
+      <div className={`px-5 flex flex-col ${table ? 'gap-4' : 'pt-4 gap-2.5'}`}>
         {shown.map(it => {
+          const night = table && it.kind === 'CKLabs';
           return (
-            <div key={it.key} className="rounded-2xl px-4 pt-3.5 pb-4" style={{ background: C.card }}>
-              <button onClick={it.open} className="w-full text-left">
-                <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: C.mute }}>
+            <React.Fragment key={it.key}>{sheet({ it, children: (
+              <button onClick={it.open} className="w-full text-left px-4 pt-3.5 pb-4">
+                <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: night ? C.nightMute : C.mute }}>
                   <span className="shrink-0 whitespace-nowrap first-letter:uppercase">{dayLabel(it.at)}</span><span aria-hidden="true">·</span>
                   {/* Revue de presse : le journal dans son étiquette de couleur, comme sur l'accueil et dans
                       Articles ; il dit à lui seul que c'est de la presse (revue UX 30/11) */}
                   {it.press ? <span className="flex min-w-0"><BrandTag a={it.press} /></span> : <>
                     <span className="shrink-0 whitespace-nowrap px-2 py-[2px] rounded-full" style={KIND_STYLE[it.kind]}>{it.kind}</span>
-                    <span className="ml-auto truncate max-w-[40%]" style={{ color: C.ochreText }}>{it.source}</span>
+                    <span className="ml-auto truncate max-w-[40%]" style={{ color: night ? C.mango : C.ochreText }}>{it.source}</span>
                   </>}
                 </span>
                 {it.points ? (
-                  <span className="flex flex-col gap-2 mt-2.5">
-                    {it.points.map(p => (
+                  <span className={`flex flex-col mt-2.5 ${table ? '' : 'gap-2'}`} style={table ? { borderTop: `3px solid ${C.ink}` } : undefined}>
+                    {it.points.map((p, n) => table ? (
+                      <span key={p.scope} className="flex items-stretch gap-3 py-2.5 last:pb-0" style={{ borderTop: n ? `1px solid ${C.border}` : undefined }}>
+                        <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
+                        <span className="text-[15.5px] leading-[1.35] font-extrabold">{frTypo(p.title)}</span>
+                      </span>
+                    ) : (
                       <span key={p.scope} className="flex items-start gap-2.5">
                         <span className="w-2.5 h-2.5 rounded-full mt-[6px] shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
                         <span className="text-[15.5px] leading-[1.35] font-extrabold line-clamp-2">{frTypo(p.title)}</span>
@@ -517,7 +472,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
                   </span>
                 ) : <span className="block mt-2 text-[16.5px] leading-[1.35] font-extrabold">{frTypo(it.title)}</span>}
               </button>
-            </div>
+            ) })}</React.Fragment>
           );
         })}
         {!shown.length && <div className="text-center text-[14px] py-10" style={{ color: C.mute }}>{feed.length ? 'Rien dans cette rubrique pour l’instant.' : 'Chargement…'}</div>}

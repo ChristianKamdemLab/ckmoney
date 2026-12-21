@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { C, Icon } from './ui';
 import { InfoDay, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
-import { Film } from '../../utils/films';
 import { MotState, tableLetters } from '../../utils/table';
 import { SHADOW } from './tableLook';
 
@@ -20,9 +19,9 @@ interface Props {
   day?: InfoDay; ready: boolean;
   alert: string | null;
   mot: { state: MotState; line: string };
-  radio: string; friday: string; film?: Film;
+  radio: string;
   onActivity: () => void; onProfile: () => void; onLoans: () => void; onInfo: (s?: InfoScope) => void; onActu: () => void;
-  onMot: () => void; onRadio: () => void; onFriday: () => void; onFilms: () => void;
+  onMot: () => void; onRadio: () => void;
 }
 
 const Coffee = () => (
@@ -128,24 +127,6 @@ const TableTop: React.FC<Props> = p => {
             <span className="block mt-1.5 text-[16px] font-extrabold leading-[21px]">Radio CK</span>
             <span className="block text-[13px] font-semibold leading-[18px]">{p.radio}</span>
           </button>
-
-          {/* Le billet du Vendredi Show */}
-          <button onClick={p.onFriday} {...obj(4, -3, 'relative min-h-[92px] rounded-xl px-[18px] text-left', { background: C.teal, boxShadow: `8px 9px 0 ${SHADOW}` })}>
-            {['left', 'right'].map(s => <span key={s} aria-hidden="true" className="absolute top-1/2 -mt-[9px] w-[18px] h-[18px] rounded-full" style={{ [s]: -9, background: C.mango }} />)}
-            <span className="block text-[16px] font-extrabold leading-[21px]">Vendredi Show</span>
-            <span className="block text-[13px] font-semibold leading-[18px]">{p.friday}</span>
-          </button>
-
-          {/* Le clap de cinéma : seulement s'il y a un film à montrer */}
-          {p.film && (
-            <button onClick={p.onFilms} {...obj(5, 2.5, 'min-h-[92px] rounded-[10px] overflow-hidden text-left', { background: C.night, color: C.nightText, boxShadow: `8px 9px 0 ${SHADOW}` })}>
-              <span aria-hidden="true" className="block h-[26px]" style={{ background: `repeating-linear-gradient(120deg, ${C.night} 0 18px, ${C.nightText} 18px 36px)`, borderBottom: `4px solid ${C.coral}` }} />
-              <span className="block px-3.5 pt-2 pb-2.5">
-                <span className="block text-[16px] font-extrabold leading-[21px] truncate">{p.film.title}</span>
-                <span className="block text-[13px] font-semibold leading-[18px]" style={{ color: C.mango }}>Noté {String(p.film.rating).replace('.', ',')} sur 10</span>
-              </span>
-            </button>
-          )}
         </div>
       </div>
     </div>

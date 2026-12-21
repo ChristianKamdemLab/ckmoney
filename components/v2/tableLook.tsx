@@ -36,11 +36,6 @@ export const Paper: React.FC<{ children: React.ReactNode; className?: string; st
   <div className={`rounded-[4px] ${className}`} style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}`, ...style }}>{children}</div>
 );
 
-/** Un bout de ruban adhésif : le jour dans l'Actu, les titres de section. */
-export const Tape: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="inline-block px-3.5 py-[5px] text-[13px] font-extrabold first-letter:uppercase" style={{ background: C.mango, color: C.ink, transform: 'rotate(-1.5deg)', clipPath: 'polygon(0 0, 3px 25%, 0 50%, 3px 75%, 0 100%, 100% 100%, calc(100% - 3px) 75%, 100% 50%, calc(100% - 3px) 25%, 100% 0)' }}>{children}</span>
-);
-
 /** Le journal plié (Actu). */
 export const PaperRoll = () => (
   <svg aria-hidden="true" width="104" height="86" viewBox="0 0 104 86" className="-mt-1 -mr-1">
@@ -76,11 +71,12 @@ export const Slate: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 );
 
 /** Une carte à jouer : un jeu. */
-export const PlayingCard: React.FC<{ letter: string; label: string; color: string; tilt?: number; onClick: () => void }> = ({ letter, label, color, tilt = 0, onClick }) => (
-  <button onClick={onClick} className="ck-obj relative rounded-[10px] w-full h-[132px] px-2 pt-2 pb-2.5 flex flex-col items-center" style={{ background: C.card, color: C.ink, transform: `rotate(${tilt}deg)`, boxShadow: `6px 7px 0 ${SHADOW}` }}>
+export const PlayingCard: React.FC<{ letter: string; label: string; sub?: string; small?: boolean; color: string; tilt?: number; onClick: () => void }> = ({ letter, label, sub, small, color, tilt = 0, onClick }) => (
+  <button onClick={onClick} className={`ck-obj relative rounded-[10px] w-full ${small ? 'h-[118px] px-1' : 'h-[164px] px-2'} pt-2 pb-2.5 flex flex-col items-center`} style={{ background: C.card, color: C.ink, transform: `rotate(${tilt}deg)`, boxShadow: `6px 7px 0 ${SHADOW}` }}>
     <span aria-hidden="true" className="display self-start text-[14px] leading-none pl-0.5 pt-0.5" style={{ color }}>{letter}</span>
-    <span aria-hidden="true" className="display flex-1 flex items-center text-[38px] leading-none" style={{ color }}>{letter}</span>
+    <span aria-hidden="true" className={`display flex-1 flex items-center ${small ? 'text-[30px]' : 'text-[38px]'} leading-none`} style={{ color }}>{letter}</span>
     <span className="text-[13.5px] font-extrabold leading-tight text-center">{label}</span>
+    {!small && sub && <span className="text-[12px] leading-snug text-center mt-0.5" style={{ color: C.mute }}>{sub}</span>}
   </button>
 );
 
