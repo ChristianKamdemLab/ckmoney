@@ -144,7 +144,7 @@ const Editor: React.FC<{ initial?: Film; onBack: () => void; onSaved: (msg: stri
 };
 
 const FilmCard: React.FC<{ f: Film; onOpen: () => void }> = ({ f, onOpen }) => (
-  <button onClick={onOpen} className="text-left w-full rounded-2xl overflow-hidden" style={{ background: C.card }}>
+  <button onClick={onOpen} className="text-left w-full"><Card className="overflow-hidden">
     <div className="relative w-full" style={{ aspectRatio: '16 / 9', background: C.night }}>
       {f.trailer && <Still id={f.trailer} alt="" />}
       <span className="absolute top-3 right-3"><Rating r={f.rating} /></span>
@@ -159,7 +159,7 @@ const FilmCard: React.FC<{ f: Film; onOpen: () => void }> = ({ f, onOpen }) => (
       <div className="display text-[19px] leading-tight mt-1">{f.title}</div>
       {f.teaser && <div className="text-[14px] leading-snug mt-1.5" style={{ color: C.text2 }}>{frTypo(f.teaser)}</div>}
     </div>
-  </button>
+  </Card></button>
 );
 
 const FilmsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {

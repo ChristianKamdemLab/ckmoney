@@ -54,6 +54,8 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .ck-steam { animation: ck-steam 3.2s ease-in-out infinite; }
 @keyframes ck-set { from { translate: 0 -46px; scale: 1.14; } }
 @keyframes ck-steam { 0% { translate: 0 8px; opacity: 0; } 40% { opacity: .8; } 100% { translate: 0 -14px; opacity: 0; } }
+/* Un bouton mangue ou corail se perdrait sur le bandeau mangue : il passe en bleu nuit. */
+.ck-on-mango button { background: #0E1533 !important; color: #fff !important; }
 /* L'ardoise se déchire au remboursement complet ; la lampe du vendredi soir respire. */
 .ck-half-l, .ck-half-r { transition: translate 1s cubic-bezier(.4, 0, .8, .6), rotate 1s ease-in, opacity .35s .65s; }
 .ck-torn .ck-half-l { translate: -130px 260px; rotate: -44deg; opacity: 0; }

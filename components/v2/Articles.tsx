@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Article, User } from '../../types';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Avatar, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
+import { useTable, PAPER, SHADOW } from './tableLook';
 import { pressCover, CK_COVER, BrandTag } from './pressLook';
 import { listArticles, saveArticle, importArticles, deleteArticle, savePress, ArticleInput, PressInput } from '../../services/articleService';
 import { parseBody, blocksToBody, readMinutes, frTypo, Block, shareUrl } from '../../utils/articleText';
@@ -113,6 +114,11 @@ const ShareSheet: React.FC<{ s: Share; press?: boolean }> = ({ s, press }) => (
   </>
 );
 
+/** Sur la table, l'article est une page de journal posée sur la nappe ; sinon, à même l'écran. */
+const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => useTable()
+  ? <article className="mx-3 mt-1 mb-8 px-4 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>
+  : <article className="px-5 pt-3 pb-10">{children}</article>;
+
 const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () => void; onEdit: () => void }> = ({ article: a, isAuthor, onBack, onEdit }) => {
   useEffect(() => { window.scrollTo(0, 0); }, [a.id]);
   const host = hostOf(a.sourceUrl);
@@ -133,7 +139,7 @@ const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () =>
   return (
     <Screen>
       <TopBar onBack={onBack} right={right} />
-      <article className="px-5 pt-3 pb-10">
+      <Page>
         <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.mute }}>Revue de presse</div>
         {/* L'étiquette du journal à sa couleur, comme dans Actu (revue UX 14/12) */}
         <div className="mt-2 flex"><BrandTag a={a} /></div>
@@ -157,7 +163,7 @@ const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () =>
           {a.sourceUrl && <> <a href={a.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{host || 'Voir la source'}</a></>}
         </div>
         {canShare && <ShareCard s={share} press />}
-      </article>
+      </Page>
       <ShareSheet s={share} press />
     </Screen>
   );
@@ -236,7 +242,7 @@ const Reader: React.FC<{ article: Article; next?: Article; isAuthor: boolean; on
     <Screen>
       <ReadingProgress />
       <TopBar onBack={onBack} right={right} />
-      <article className="px-5 pt-3 pb-10">
+      <Page>
         <div className="text-[13px] font-semibold" style={{ color: C.ochreText }}>
           {article.status === 'draft' ? 'Brouillon · visible par toi uniquement' : 'CKLabs'}
         </div>
@@ -251,7 +257,7 @@ const Reader: React.FC<{ article: Article; next?: Article; isAuthor: boolean; on
         <div className="pt-7"><Blocks blocks={blocks} /></div>
         <div className="flex justify-center pt-4" aria-hidden="true"><div className="w-10 h-[3px] rounded-full" style={{ background: C.ochre }} /></div>
         {canPdf && <ShareCard s={share} />}
-      </article>
+      </Page>
       <ShareSheet s={share} />
       {next && (
         <div className="px-5 pb-[max(env(safe-area-inset-bottom),28px)]">

@@ -157,4 +157,4 @@ if (v.startsWith('shell')) {
   };
   el = <Shell />;
 }
-createRoot(document.getElementById('root')!).render(el);
+createRoot(document.getElementById('root')!).render(v.startsWith('shell') ? el : <TableLook.Provider value={new URLSearchParams(location.search).get('table') === '1'}>{el}</TableLook.Provider>);

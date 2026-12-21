@@ -421,7 +421,9 @@ const App: React.FC = () => {
             />;
       }
     })();
-    return <ErrorBoundary>{content}<Toast text={toast} onDone={() => setToast(null)} /></ErrorBoundary>;
+    // Les pages à lire et la fiche de prêt suivent la table ; ni les jeux, ni les contrats, ni les formulaires
+    const dressed = ['loan', 'articles', 'info', 'activity', 'films', 'adresses', 'radio', 'events', 'borrower'].includes(overlay.k);
+    return <ErrorBoundary><TableLook.Provider value={onTable && dressed}>{content}</TableLook.Provider><Toast text={toast} onDone={() => setToast(null)} /></ErrorBoundary>;
   }
 
   // ---------- Nouvelle interface (26/11) : les mêmes cinq onglets pour tout le monde

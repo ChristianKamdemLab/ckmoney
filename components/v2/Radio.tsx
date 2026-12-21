@@ -83,6 +83,7 @@ const Player: React.FC<{ item: RadioItem }> = ({ item }) => {
 };
 
 const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEdit: (i: RadioItem) => void; onChanged: () => void }> = ({ id, isAuthor, onBack, onEdit, onChanged }) => {
+  const dressed = useTable();
   const [data, setData] = useState<{ item: RadioItem; comments: RadioComment[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState('');
@@ -198,10 +199,10 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
 
       {r.comment && (
         <div className="px-5 pt-5">
-          <div className="rounded-2xl p-5" style={{ background: C.ochreSoft }}>
+          <Card className="p-5" style={dressed ? undefined : { background: C.ochreSoft }}>
             <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>Pourquoi {r.by || 'Christian'} le recommande</div>
             {r.comment.split(/\n+/).map((p, i) => <p key={i} className="text-[16.5px] leading-[1.65] mt-2" style={{ color: '#22263A' }}>{p}</p>)}
-          </div>
+          </Card>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { registerBack } from '../../utils/backNav';
 import { avecPremier } from '../../utils/dates';
 
@@ -13,6 +13,14 @@ export const C = {
   night: '#0E1533', nightCard: '#19224A', nightText: '#F7F3EA', nightMute: '#A9B1D6',
   mango: '#FFC23D', coral: '#FF5C7A', teal: '#1FB5A6',
 };
+/** Le style de « La table » est-il allumé ? (App.tsx) Les briques communes ci-dessous (fond, cartes, en-têtes,
+ *  notes) le suivent ; les jeux, les contrats et les formulaires de prêt restent en dehors. */
+export const TableLook = createContext(false);
+export const useTable = () => useContext(TableLook);
+/** La nappe, sous les papiers. */
+export const CLOTH = '#FFF1D1';
+export const SOFT_SHADOW = 'rgba(122,74,0,.16)';
+
 /** En-tête « nuit » de l'accueil : indigo, deux cercles du wax (mangue, corail). */
 export const NightHero: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="relative overflow-hidden pb-7" style={{ background: C.night, color: C.nightText }}>
@@ -22,11 +30,14 @@ export const NightHero: React.FC<{ children: React.ReactNode }> = ({ children })
   </div>
 );
 
-export const Screen: React.FC<{ children: React.ReactNode; bottomPad?: boolean; bg?: string }> = ({ children, bottomPad, bg = C.bg }) => (
-  <div className="min-h-[100dvh] w-full flex justify-center" style={{ background: bg, color: C.ink }}>
+export const Screen: React.FC<{ children: React.ReactNode; bottomPad?: boolean; bg?: string }> = ({ children, bottomPad, bg }) => {
+  const table = useTable();
+  return (
+  <div className="min-h-[100dvh] w-full flex justify-center" style={{ background: bg || (table ? CLOTH : C.bg), color: C.ink }}>
     <div className={`w-full max-w-[480px] flex flex-col min-h-[100dvh] ${bottomPad ? 'pb-40' : ''}`}>{children}</div>
   </div>
-);
+  );
+};
 
 /** Inscrit la flèche ← de l'écran auprès du retour « natif » (Android, glissement depuis le bord). */
 export const useBack = (onBack?: () => void) => {
@@ -63,21 +74,25 @@ export const TopBar: React.FC<{ onBack?: () => void; title?: string; right?: Rea
 /** En-tête « nuit » des rubriques (Sorties, Radio CK, vendredi…) : flèche, grand titre, une forme du wax. */
 /** `tab` : en-tête d'un onglet de la barre du bas (Podcasts) : pas de barre de retour, titre de 26 px à 22 px
  *  du haut, comme Actu, Mes prêts, Entre amis et Profil (revue UX 14/12 : le titre ne saute plus). `long` : titre de 24 px, sur une seule ligne (21/12). */
-export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: React.ReactNode; right?: React.ReactNode; accent?: string; children?: React.ReactNode; tab?: boolean; long?: boolean }> = ({ onBack, title, desc, right, accent = C.mango, children, tab, long }) => (
-  <div className={`relative overflow-hidden ${tab ? 'pb-5' : 'pb-6'} mb-4`} style={{ background: C.night, color: C.nightText }}>
-    <span aria-hidden="true" className="absolute rounded-full" style={{ width: 150, height: 150, background: accent, top: -70, right: -50 }} />
+export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: React.ReactNode; right?: React.ReactNode; accent?: string; children?: React.ReactNode; tab?: boolean; long?: boolean }> = ({ onBack, title, desc, right, accent = C.mango, children, tab, long }) => {
+  const table = useTable();
+  return (
+  <div className={`relative overflow-hidden ${tab ? 'pb-5' : 'pb-6'} mb-4`} style={table ? { background: C.mango, color: C.ink } : { background: C.night, color: C.nightText }}>
+    {table ? <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />
+      : <span aria-hidden="true" className="absolute rounded-full" style={{ width: 150, height: 150, background: accent, top: -70, right: -50 }} />}
     <div className="relative">
-      {!tab && <TopBar onBack={onBack} tone="night" right={right} />}
+      {!tab && <TopBar onBack={onBack} tone={table ? 'light' : 'night'} right={right && table ? <span className="ck-on-mango">{right}</span> : right} />}
       <div className={tab ? 'px-5 pt-[max(env(safe-area-inset-top),22px)]' : 'px-5 pt-3'}>
         {tab
           ? <div className="flex items-start justify-between gap-3"><h1 className="display text-[26px] leading-tight">{title}</h1>{right}</div>
           : <h1 className={`display ${long ? 'text-[24px] pr-6' : 'text-[28px] pr-16'} leading-[1.08]`}>{title}</h1>}
-        {desc && <p className="text-[14.5px] leading-relaxed mt-2 font-medium" style={{ color: C.nightMute }}>{desc}</p>}
+        {desc && <p className="text-[14.5px] leading-relaxed mt-2 font-medium" style={{ color: table ? C.ink : C.nightMute }}>{desc}</p>}
       </div>
-      {children && <div className="px-5 pt-4">{children}</div>}
+      {children && <div className={`px-5 pt-4 ${table ? 'ck-on-mango' : ''}`}>{children}</div>}
     </div>
   </div>
-);
+  );
+};
 
 export const H1: React.FC<{ children: React.ReactNode; sub?: React.ReactNode; desc?: React.ReactNode }> = ({ children, sub, desc }) => (
   <div className="px-5 pt-6">
@@ -111,9 +126,10 @@ export const Button: React.FC<{
   );
 };
 
-export const Card: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties }> = ({ children, className = '', style }) => (
-  <div className={`rounded-2xl ${className}`} style={{ background: C.card, ...style }}>{children}</div>
-);
+export const Card: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties }> = ({ children, className = '', style }) => {
+  const table = useTable();
+  return <div className={`${table ? 'rounded-[4px]' : 'rounded-2xl'} ${className}`} style={{ background: C.card, ...(table ? { boxShadow: `5px 6px 0 ${SOFT_SHADOW}` } : {}), ...style }}>{children}</div>;
+};
 
 export const KV: React.FC<{ rows: [React.ReactNode, React.ReactNode][] }> = ({ rows }) => (
   <Card className="px-4 py-1">
@@ -174,8 +190,9 @@ export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & {
 
 export const Note: React.FC<{ children: React.ReactNode; tone?: 'info' | 'ok' | 'warn' | 'danger'; icon?: IconName }> = ({ children, tone = 'info', icon }) => {
   const t = { info: [C.soft, C.text2, C.ink], ok: [C.greenSoft, '#145A3E', C.green], warn: [C.ochreSoft, C.ochreText, C.ochreText], danger: [C.redSoft, '#8C1D18', C.red] }[tone];
+  const table = useTable(); // la note jaune se perdrait sur la nappe
   return (
-    <div className="flex gap-2.5 px-3.5 py-3 rounded-[14px] text-[13px] leading-[1.45]" style={{ background: t[0], color: t[1] }}>
+    <div className="flex gap-2.5 px-3.5 py-3 rounded-[14px] text-[13px] leading-[1.45]" style={{ background: table && tone === 'warn' ? C.card : t[0], color: t[1] }}>
       <span className="shrink-0 mt-px" style={{ color: t[2] }}><Icon name={icon || (tone === 'ok' ? 'check' : 'info')} size={18} /></span>
       <div>{children}</div>
     </div>
