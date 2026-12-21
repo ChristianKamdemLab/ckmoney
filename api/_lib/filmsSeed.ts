@@ -29,7 +29,7 @@ export const FILMS_2026_11_21: (Omit<Film, 'updatedAt'>)[] = [
   },
 ];
 
-// Avis envoyé par Christian le 21/12 à 23 h 53 : orthographe et syntaxe corrigées, ses mots gardés. Faits
+// Avis envoyé par Christian le 21/12 à 23 h 53 : orthographe corrigée et texte réagencé à sa demande, ses mots gardés. Faits
 // vérifiés : Nathan Fielder et Lance Oppenheim, sortie en France le 30/12/2026 (AlloCiné, Metropolitan Films).
 // La présence d'Amanda Seyfried est présentée comme une surprise du film : elle est dans la partie masquée.
 export const FILMS_2026_12_21_HOLMES: (Omit<Film, 'updatedAt'>)[] = [
@@ -37,7 +37,7 @@ export const FILMS_2026_12_21_HOLMES: (Omit<Film, 'updatedAt'>)[] = [
     id: 'you-can-see-everything', kind: 'film', title: 'You Can See Everything', season: '', by: 'Nathan Fielder et Lance Oppenheim', where: 'Au cinéma le 30 décembre', rating: 9, spoilers: false,
     trailer: 'IHB75dGUVHo', poster: '',
     teaser: 'À 34 jours de la prison, Elizabeth Holmes, la fondatrice de Theranos, se laisse filmer au quotidien.',
-    review: "Un documentaire qui se transforme en drame, sur fond de thriller psychologique, où, en tant que spectateur, on essaie de savoir si Elizabeth Holmes est une manipulatrice ou si elle vit dans un monde parallèle.\n\nLa manière dont Nathan Fielder, le réalisateur du documentaire, filme les personnages en zoomant sur leurs visages captive directement le spectateur derrière l'écran, car on arrive à ressentir leurs émotions.\n\nUn vrai chef-d'œuvre, en salle à partir du 30 décembre et à voir absolument : 9/10.",
-    spoilerText: "L'arrivée d'Amanda Seyfried nous met dans une ambiance d'enquête où, en tant que spectateur, on essaie d'aller chercher la vérité.",
+    review: "You Can See Everything, c'est l'histoire d'Elizabeth Holmes, la fondatrice déchue de Theranos, qui laisse une équipe de tournage filmer son quotidien 34 jours avant d'entrer en prison. Sur le papier, c'est un documentaire, sauf qu'il se transforme en drame, sur fond de thriller psychologique.\n\nEt c'est là que le film est fort, parce qu'en tant que spectateur, on essaie de savoir qui on a en face de nous : est-ce qu'Elizabeth Holmes est une manipulatrice, ou est-ce qu'elle vit dans un monde parallèle ?\n\nLa manière dont Nathan Fielder, le réalisateur, filme les personnages y est pour beaucoup : il zoome sur leurs visages et, derrière notre écran, on est directement captivé, car on arrive à ressentir leurs émotions.\n\nBref, un vrai chef-d'œuvre, en salle à partir du 30 décembre, à voir absolument. Un 9/10.",
+    spoilerText: "Et puis il y a l'arrivée d'Amanda Seyfried, qui nous met dans une ambiance d'enquête : en tant que spectateur, on essaie d'aller chercher la vérité.",
   },
 ];
