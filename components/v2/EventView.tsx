@@ -152,7 +152,9 @@ export const EventDetail: React.FC<{ event: AppEvent; rsvp?: RsvpState; extra?: 
               <span className="text-[12px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full" style={{ background: 'rgba(201,138,30,.18)', color: C.ochre }}>{shortWhen(e)}</span>
             )}
             {e.kind !== 'event' && <span className="text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }}>{KIND_LABEL[e.kind]}</span>}
-            {e.price && !priceUnknown(e.price) && <span className="text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ background: free ? '#2E8B62' : 'rgba(255,255,255,.12)', color: '#fff' }}>{e.price}</span>}
+            {/* Sortie passée : « Terminé » à la place du prix, sans réservation ni itinéraire (revue UX 21/12) */}
+            {!upcoming && <span className="text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }}>Terminé</span>}
+            {upcoming && e.price && !priceUnknown(e.price) && <span className="text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ background: free ? '#2E8B62' : 'rgba(255,255,255,.12)', color: '#fff' }}>{e.price}</span>}
           </div>
           <h1 className="serif text-[28px] leading-[1.14] font-semibold tracking-[-0.3px] mt-4">{e.title}</h1>
           {e.organizer && <div className="text-[14px] mt-2" style={{ color: 'rgba(255,255,255,.72)' }}>{e.kind === 'event' ? 'Par' : 'Avec'} {e.organizer}</div>}
@@ -177,7 +179,7 @@ export const EventDetail: React.FC<{ event: AppEvent; rsvp?: RsvpState; extra?: 
           {e.kind === 'chill' && e.capacity && (
             <Row icon="users"><div className="font-semibold">{e.placesLeft === 0 ? 'Complet' : `Plus que ${e.placesLeft} place${(e.placesLeft || 0) > 1 ? 's' : ''}`}</div><Sub>{e.capacity} places en tout</Sub></Row>
           )}
-          {e.kind === 'event' && (e.price || site) && (
+          {e.kind === 'event' && upcoming && (e.price || site) && (
             <Row icon="ticket">
               <div className="font-semibold">{/^gratuit$/i.test(e.price.trim()) ? 'Entrée gratuite' : e.price}</div>
               {site && <Sub>Réservation sur {site}</Sub>}
@@ -202,7 +204,7 @@ export const EventDetail: React.FC<{ event: AppEvent; rsvp?: RsvpState; extra?: 
         {rsvp?.error && <Note tone="danger">{rsvp.error}</Note>}
         <div className="flex gap-2.5">
           {showAgenda && <Action icon="calendar" label="Agenda" onClick={() => setAgenda(true)} />}
-          {hasPlace && <Action icon="pin" label="Itinéraire" onClick={() => open(mapsUrl(e))} />}
+          {hasPlace && upcoming && <Action icon="pin" label="Itinéraire" onClick={() => open(mapsUrl(e))} />}
           <Action icon="share" label="Partager" onClick={doShare} />
         </div>
         {!upcoming && <Note tone="info" icon="clock">{e.kind === 'spot' ? 'Ce spot est terminé.' : e.kind === 'chill' ? 'Ce chill est terminé.' : 'Cet événement est terminé.'}</Note>}
