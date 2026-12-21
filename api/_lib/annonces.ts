@@ -108,7 +108,7 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 export const ANNOUNCEMENTS: Announcement[] = [
   {
     id: '2026-12-22-la-table',
-    sendAt: '2026-12-22T08:30:00.000Z', // demandé par Christian le 21/12 à 23 h 25, pour tous ; 9 h 30 à Paris (pas de notification la nuit) ; le titre seul, à sa demande
+    sendAt: '2026-12-21T22:39:00.000Z', // pour tous, le titre seul ; envoi immédiat demandé par Christian le 21/12 à 23 h 39
     push: { title: 'CKMoney change de look', body: '', url: '/' },
   },
   {
