@@ -107,6 +107,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-22-la-table',
+    sendAt: '2026-12-22T08:30:00.000Z', // demandé par Christian le 21/12 à 23 h 25, pour tous ; 9 h 30 à Paris (pas de notification la nuit)
+    push: { title: 'CKMoney change de look', body: "Ton accueil devient une table : touche les objets pour les ouvrir. Et le vendredi dès 14 h, place aux sorties.", url: '/' },
+  },
+  {
     id: '2026-12-15-radio-colorisme-complet',
     sendAt: '2026-12-15T18:00:00.000Z', // le commentaire du 15/12 avait été coupé à 1 500 caractères : remis en entier, sans notification
     radioComments: [{ id: 'brut-colorisme-femme-claire', comment: RADIO_2026_12_15_COLORISME[0].comment || '', replace: true }],
