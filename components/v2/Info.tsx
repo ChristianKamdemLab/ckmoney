@@ -75,7 +75,7 @@ const InfoScreen: React.FC<{ onBack: () => void; initialScope?: InfoScope; initi
 
   return (
     <Screen>
-      <NightHeader onBack={onBack} title={infoTitle(day ? day.items.length : 3)} accent={C.coral}
+      <NightHeader onBack={onBack} title={infoTitle(day ? day.items.length : 3)} accent={C.coral} long
         desc={day ? `${cap(dayName(day.date))} · Cameroun, Afrique, Monde` : 'Cameroun, Afrique, Monde'} />
       <div className="px-5 flex flex-col gap-4 pb-[max(env(safe-area-inset-bottom),28px)]">
         {!days && <><Skeleton h={300} /><Skeleton h={300} /></>}

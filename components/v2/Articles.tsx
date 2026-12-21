@@ -509,10 +509,11 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
           return (
             <button onClick={() => go({ k: 'read', id: first.id })} className="relative overflow-hidden text-left rounded-2xl p-5" style={{ background: c.bg, color: c.fg }}>
               {c.deco}
-              <div className="relative flex items-center gap-2 pr-10 min-w-0">
+              {/* « Nouveau » passe à la ligne sur les petits écrans, la rubrique reste entière (revue UX 21/12) */}
+              <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1.5 pr-10 min-w-0">
                 {isPress(first) ? <><BrandTag a={first} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>{c.label}</span></>
                   : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>CKLabs</span>}
-                {fresh(first) && <span className="ml-auto"><NewPill dark={c.fg !== C.ink} /></span>}
+                {fresh(first) && <span><NewPill dark={c.fg !== C.ink} /></span>}
               </div>
               <div className="relative text-[22px] font-extrabold leading-[1.22] mt-3">{frTypo(first.title)}</div>
               {first.excerpt && <p className="relative text-[14px] leading-relaxed mt-2.5 line-clamp-3" style={{ opacity: .85 }}>{frTypo(first.excerpt)}</p>}

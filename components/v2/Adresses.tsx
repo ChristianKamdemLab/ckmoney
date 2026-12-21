@@ -79,9 +79,11 @@ const AdressesScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   if (edit) return <Editor initial={edit === 'new' ? undefined : edit} onBack={() => setEdit(null)} onSaved={m => { setEdit(null); setToast(m); load(); }} />;
   return (
     <Screen>
-      <NightHeader onBack={onBack} title="Mes adresses" accent={C.teal} desc="Les lieux que Christian a testés et recommande, avec son avis et le budget à prévoir." />
+      <NightHeader onBack={onBack} title="Mes adresses" accent={C.teal} desc="Les lieux que Christian a testés et recommande, avec son avis et le budget à prévoir.">
+        {/* Bouton d'ajout mangue dans le bandeau, comme Sorties et Films (revue UX 21/12) */}
+        {data?.admin && <button onClick={() => setEdit('new')} className="w-full min-h-[52px] rounded-xl flex items-center justify-center gap-2 text-[15.5px] font-extrabold" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={20} /> Ajouter une adresse</button>}
+      </NightHeader>
       <div className="px-5 flex flex-col gap-3 pb-[max(env(safe-area-inset-bottom),28px)]">
-        {data?.admin && <Button onClick={() => setEdit('new')}><Icon name="plus" size={20} /> Ajouter une adresse</Button>}
         {!data && <><Skeleton h={220} /><Skeleton h={220} /></>}
         {failed && <Note tone="warn">Les adresses n'ont pas pu être chargées. Vérifie ta connexion.</Note>}
         {data?.places.map(p => <PlaceCard key={p.id} p={p} onEdit={data.admin ? () => setEdit(p) : undefined} />)}
