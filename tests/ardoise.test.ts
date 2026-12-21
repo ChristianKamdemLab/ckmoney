@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { slateFor, settledSince } from '../utils/ardoise';
-import { isFridayNight, isChristmas, isBirthday, friendsComing } from '../utils/table';
+import { isFridayNight, feastGreeting, isBirthday, friendsComing } from '../utils/table';
 import { buildSchedule } from '../utils/schedule';
 
 const today = new Date(2026, 11, 21, 12);
@@ -46,10 +46,12 @@ describe('Vendredi soir, gâteau, cocktail', () => {
     expect(isFridayNight(new Date('2026-12-25T23:30:00Z'))).toBe(false); // samedi 0 h 30
     expect(isFridayNight(new Date('2026-07-03T12:00:00Z'))).toBe(true);  // heure d'été
   });
-  it('dit Joyeux Noël le 25 décembre seulement, heure de Paris', () => {
-    expect(isChristmas(new Date('2026-12-24T22:59:00Z'))).toBe(false);
-    expect(isChristmas(new Date('2026-12-24T23:00:00Z'))).toBe(true);
-    expect(isChristmas(new Date('2026-12-25T23:00:00Z'))).toBe(false);
+  it('souhaite Noël et la bonne année le jour même seulement, heure de Paris', () => {
+    expect(feastGreeting(new Date('2026-12-24T22:59:00Z'))).toBeNull();
+    expect(feastGreeting(new Date('2026-12-24T23:00:00Z'))).toBe('Joyeux Noël');
+    expect(feastGreeting(new Date('2026-12-25T23:00:00Z'))).toBeNull();
+    expect(feastGreeting(new Date('2026-12-31T23:00:00Z'))).toBe('Bonne année');
+    expect(feastGreeting(new Date('2027-01-01T23:00:00Z'))).toBeNull();
   });
   it('le gâteau sort le bon jour', () => {
     expect(isBirthday('1990-12-21', today)).toBe(true);

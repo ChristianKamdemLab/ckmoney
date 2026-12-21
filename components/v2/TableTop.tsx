@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { C, Icon } from './ui';
 import { InfoDay, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
-import { MotState, tableLetters, isChristmas } from '../../utils/table';
+import { MotState, tableLetters, feastGreeting } from '../../utils/table';
 import { SHADOW, NIGHT_SHADOW, PAPER } from './tableLook';
 
 // « La table » (21/12, maquette F choisie par Christian) : le haut de l'accueil est une table vue d'en haut,
@@ -89,6 +89,7 @@ const TableTop: React.FC<Props> = p => {
     className: `ck-obj${setting ? ' ck-set' : ''} ${cls}`,
     style: { transform: `rotate(${tilt}deg)`, animationDelay: `${i * 0.08}s`, ...style },
   });
+  const feast = feastGreeting();
   const night = !!p.night, shadow = night ? NIGHT_SHADOW : SHADOW;
   const letters = tableLetters(p.mot.state);
   const found = p.mot.state === 'trouve';
@@ -102,7 +103,7 @@ const TableTop: React.FC<Props> = p => {
       <div className="relative">
         <div className="flex items-start justify-between pt-[max(env(safe-area-inset-top),18px)]">
           <div className="min-w-0 pr-3">
-            <h1 className="display text-[24px] leading-[30px] break-words">{isChristmas() ? <>Joyeux Noël<br />{p.name} !</> : night ? <>On sort<br />ce soir ?</> : <>Bonjour<br />{p.name}</>}</h1>
+            <h1 className="display text-[24px] leading-[30px] break-words">{feast ? <>{feast}<br />{p.name} !</> : night ? <>On sort<br />ce soir ?</> : <>Bonjour<br />{p.name}</>}</h1>
           </div>
           <div className="flex gap-2 shrink-0">
             <button onClick={p.onActivity} aria-label={p.unread ? `Notifications, ${p.unread} nouvelles` : 'Notifications'} className="relative w-11 h-11 rounded-full flex items-center justify-center" style={{ background: C.card, color: C.ink }}>

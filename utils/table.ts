@@ -17,8 +17,11 @@ const paris = (now: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-GB',
 /** La table du vendredi soir : le vendredi à partir de 14 h, heure de Paris. */
 export const isFridayNight = (now: Date = new Date()): boolean => { const p = paris(now); return p.weekday === 'Fri' && Number(p.hour) >= 14; };
 
-/** Le 25 décembre, à Paris : « Joyeux Noël » à la place du bonjour. */
-export const isChristmas = (now: Date = new Date()): boolean => { const p = paris(now); return p.month === '12' && p.day === '25'; };
+/** Les jours de fête, à Paris : ce vœu remplace le bonjour. */
+export const feastGreeting = (now: Date = new Date()): string | null => {
+  const p = paris(now), day = `${p.month}-${p.day}`;
+  return day === '12-25' ? 'Joyeux Noël' : day === '01-01' ? 'Bonne année' : null;
+};
 
 /** Le gâteau : mon propre anniversaire (AAAA-MM-JJ) ; né un 29 février, le 28 les autres années. */
 export const isBirthday = (birthDate: string | undefined, now: Date = new Date()): boolean => {
