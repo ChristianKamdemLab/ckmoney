@@ -1,16 +1,15 @@
-import { pressCover, CK_COVER, BrandTag } from './pressLook';
+import { pressCover, BrandTag } from './pressLook';
 import { guessZones } from '../../utils/rubrique';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Article, Loan, Notification, Profile, User } from '../../types';
 import { C, Icon, IconName, Avatar, Card, Screen, TopBar, Button, Note, firstName, dateFr, MainTab } from './ui';
-import CKLogo from '../brand/CKLogo';
 import PushCard from './PushCard';
 import FiscalPanel from '../FiscalPanel';
 import { InstallCard, InstallButton } from './Install';
 import { InviteCard, MotTile } from './Discover';
 import VendrediShow from './VendrediShow';
 import TableTop, { TableGuard } from './TableTop';
-import { useTable, TableBand, Paper, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW, NIGHT_SHADOW } from './tableLook';
+import { TableBand, Paper, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW, NIGHT_SHADOW } from './tableLook';
 import { MotState, radioLine, isFridayNight, isBirthday, friendsComing } from '../../utils/table';
 import { slateFor } from '../../utils/ardoise';
 import { Ardoise } from './Ardoise';
@@ -27,7 +26,7 @@ import { listEvents } from '../../services/eventService';
 import { getUserNotifications, markNotificationAsRead } from '../../services/notificationService';
 import { AppEvent, sortUpcoming, isLive, dayBlock } from '../../utils/events';
 import { Film, trailerImage, KIND_LABEL as FILM_KIND } from '../../utils/films';
-import { InfoDay, InfoItem, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
+import { InfoDay, InfoItem, InfoScope, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
 import type { Zone as RZone } from '../../utils/rubrique';
 import { dayNumber, puzzleFor, isOver, isWon, MAX_TRIES } from '../../games/mot';
@@ -171,7 +170,7 @@ const Table: React.FC<{ name: string; avatar: string; unread: number; day?: Info
 };
 
 /** Séries et films (27/11) : l'image entière de la bande-annonce, sur l'accueil et dans Entre amis. */
-const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: recos, onOpen }) => useTable() ? (!recos.length ? null : (
+const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: recos, onOpen }) => (!recos.length ? null : (
   <>
     <Section title="Mes séries et films" action="Tout voir" onAction={onOpen} />
     <Rail wide>
@@ -179,64 +178,19 @@ const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: rec
         badge={<span className="shrink-0 px-2 py-[2px] rounded-full text-[12px] font-extrabold" style={{ background: C.mango }}>{String(f.rating).replace('.', ',')}/10</span>} />)}
     </Rail>
   </>
-)) : !recos.length ? null : (
-  <>
-    <Section title="Mes séries et films" action="Tout voir" onAction={onOpen} />
-          <Rail>
-            {recos.map(f => {
-              const img = f.poster || (f.trailer ? trailerImage(f.trailer, 'hq') : '');
-              return (
-                <button key={f.id} onClick={onOpen} className="shrink-0 w-[220px] text-left">
-                  {/* Image entière de la bande-annonce (27/11) : le titre écrit dessus reste lisible */}
-                  <span className="relative overflow-hidden block aspect-video rounded-xl" style={{ background: C.nightCard }}>
-                    {img && <img src={img} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />}
-                    <span aria-hidden="true" className="absolute right-2 bottom-2 w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(14,21,51,.72)', color: '#fff' }}>
-                      <svg width="13" height="13" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-2 mt-2">
-                    <span className="text-[15px] font-extrabold leading-[1.25] truncate">{f.title}</span>
-                    <span className="shrink-0 flex items-center gap-[3px] px-[7px] py-[2px] rounded-full text-[12px] font-extrabold" style={{ background: C.mango, color: C.ink }}>
-                      <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor" /></svg>
-                      {String(f.rating).replace('.', ',')}
-                    </span>
-                  </span>
-                  <span className="block text-[12.5px]" style={{ color: C.mute }}>{FILM_KIND[f.kind]}</span>
-                </button>
-              );
-            })}
-          </Rail>
-  </>
-);
+));
 
 /** Mes adresses (27/11) : la photo du lieu, son nom et le budget, comme le Vendredi Show. */
-const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places, onOpen }) => useTable() ? (!places.length ? null : (
+const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places, onOpen }) => (!places.length ? null : (
   <>
     <Section title="Mes adresses" action="Tout voir" onAction={onOpen} />
     <Rail wide>
       {places.map((p, i) => <Photo key={p.id} img={p.image || undefined} icon="pin" title={p.name} sub={p.budget || p.address} tilt={i % 2 ? -1 : 1} onClick={onOpen} />)}
     </Rail>
   </>
-)) : !places.length ? null : (
-  <>
-    <Section title="Mes adresses" action="Tout voir" onAction={onOpen} />
-    <Rail>
-      {places.map(p => (
-        <button key={p.id} onClick={onOpen} className="shrink-0 w-[220px] text-left">
-          <span className="relative overflow-hidden block aspect-video rounded-xl" style={{ background: C.night, color: C.mango }}>
-            {p.image
-              ? <img src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />
-              : <span className="absolute inset-0 flex items-center justify-center"><Icon name="pin" size={30} /></span>}
-          </span>
-          <span className="block text-[15px] font-extrabold leading-[1.25] mt-2 truncate">{p.name}</span>
-          <span className="block text-[12.5px] truncate" style={{ color: C.mute }}>{p.budget || p.address}</span>
-        </button>
-      ))}
-    </Rail>
-  </>
-);
+));
 
-export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav; table?: boolean; onTable?: (on: boolean) => void; onOpenLoan?: (l: Loan) => void; onLoansChanged?: () => void; fridayNight?: boolean }> = ({ user, profile, loans, isLender, nav, table, onTable, onOpenLoan, onLoansChanged, fridayNight }) => {
+export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loan[]; isLender: boolean; nav: Nav; canPreview?: boolean; onOpenLoan?: (l: Loan) => void; onLoansChanged?: () => void; fridayNight?: boolean }> = ({ user, profile, loans, isLender, nav, canPreview, onOpenLoan, onLoansChanged, fridayNight }) => {
   const unread = useUnread(user.id);
   const [info, infoReady] = useCached(listInfo, [] as InfoDay[], 'info', l => l.slice(0, 1));
   const [articles] = useCached(() => listArticles(user.id, false), [] as Article[], 'articles', slimArticles);
@@ -248,109 +202,32 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
   const own = [...articles.filter(a => a.status === 'published' && a.kind !== 'press'), ...articles.filter(a => a.status === 'published' && a.kind === 'press').slice(0, 8)]
     .sort((a, b) => (b.publishedAt || b.updatedAt || '').localeCompare(a.publishedAt || a.updatedAt || ''));
   const recos = films.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 10);
-  const alert = loanAlert(loans, user.id, isLender);
   const name = firstName(profile?.fullName || user.name);
   // La table : l'ardoise, le cocktail et la lampe du vendredi soir
   const [tryNight, setTryNight] = useState(!!fridayNight);
-  const night = !!table && (tryNight || isFridayNight());
-  const slate = table ? slateFor(loans, user.id) : null;
+  const night = tryNight || isFridayNight();
+  const slate = slateFor(loans, user.id);
   const [show, setShow] = useState<Show | null>(() => { try { return JSON.parse(localStorage.getItem('ck_c_show') || 'null'); } catch { return null; } });
   const coming = show && show.date >= parisDay() ? friendsComing(show.choices) : 0;
 
-  const classic = (
-    <>
-      <div className="px-5 pt-[max(env(safe-area-inset-top),18px)] pb-2 flex items-center justify-between">
-        <button onClick={nav.onActivity} aria-label={unread ? `Notifications, ${unread} nouvelles` : 'Notifications'} className="relative w-11 h-11 rounded-full flex items-center justify-center" style={{ background: C.card, color: C.ink }}>
-          <Icon name="bell" size={21} />
-          {unread > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-extrabold flex items-center justify-center" style={{ background: C.coral, color: '#fff' }}>{unread > 9 ? '9+' : unread}</span>}
-        </button>
-        <CKLogo size="sm" />
-        <button onClick={() => nav.onTab('profile')} aria-label="Mon profil" className="rounded-full"><Avatar name={profile?.fullName || user.name} size={44} /></button>
-      </div>
+  // Si la table casse : un haut d'accueil tout simple, jamais d'écran blanc
+  const plain = <TableBand title={`Bonjour ${name}`} right={<button onClick={() => nav.onTab('profile')} aria-label="Mon profil" className="rounded-full"><Avatar name={profile?.fullName || user.name} size={44} /></button>} />;
 
-      <div className="px-5">
-        <div className="text-[13px] font-bold" style={{ color: C.mute }}>{(d => d.charAt(0).toUpperCase() + d.slice(1))(dateFr(parisDay(), { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
-        <h1 className="display text-[26px] leading-tight mt-0.5 mb-3.5">Bonjour {name}</h1>
-
-        {alert && (
-          <button onClick={() => nav.onTab('loans')} className="w-full mb-3 rounded-2xl px-4 py-3 flex items-center gap-3 text-left" style={{ background: C.redSoft, color: C.red }}>
-            <Icon name="alert" size={20} />
-            <span className="flex-1 text-[14px] font-bold">Prêts : {alert}</span>
-            <Icon name="chevron" size={18} />
-          </button>
-        )}
-
-        {day?.items.length ? (
-          // « L'actu en 3 points » (03/12, remplace la carte du décryptage) : un titre par sujet, toute la carte ouvre l'essentiel du jour
-          <div className="relative overflow-hidden rounded-[20px] px-4 pt-3.5 pb-3" style={{ background: C.night, color: C.nightText }}>
-            <span aria-hidden="true" className="absolute rounded-full" style={{ width: 96, height: 96, background: C.mango, top: -58, right: -34 }} />
-            <div className="relative z-[1] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: C.coral }} /><span className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: C.mango }}>{infoTitle(day.items.length)}{day.date === parisDay() ? '' : ' · hier'}</span></div>
-            <div className="relative z-[1] mt-1.5 flex flex-col">
-              {day.items.map((it, i) => (
-                <button key={it.scope} onClick={() => nav.onInfo(it.scope)} className="text-left py-2 flex items-start gap-2.5" style={{ borderTop: i ? '1px solid rgba(255,255,255,.12)' : undefined }}>
-                  <span className="mt-[3px] shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center text-[12px] font-extrabold" style={{ background: SCOPE_DOT[it.scope], color: C.ink }}>{i + 1}</span>
-                  <span className="min-w-0 flex flex-col">
-                    <span className="text-[12px] font-bold uppercase tracking-wide" style={{ color: 'rgba(255,255,255,.6)' }}>{SCOPE_LABEL[it.scope]}</span>
-                    <span className="text-[15px] leading-[1.3] font-extrabold line-clamp-2">{frTypo(it.title)}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <button onClick={() => nav.onInfo()} className="relative z-[1] mt-1 w-full h-[52px] rounded-xl text-[16px] font-extrabold flex items-center justify-center gap-1.5" style={{ background: C.mango, color: C.ink }}>
-              Tout lire <Icon name="chevron" size={16} />
-            </button>
-          </div>
-        ) : !infoReady ? <div className="h-[230px] rounded-[20px] animate-pulse" style={{ background: C.soft }} /> : null}
-
-        <div className="grid grid-cols-2 gap-2.5 mt-3">
-          <button onClick={nav.onMot} className="rounded-2xl px-3 py-3 flex items-center gap-2.5 text-left" style={{ background: C.card }}>
-            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center display text-[12px]" style={{ background: C.ochreSoft, color: C.ochreText }}>M</span>
-            <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>Le mot du jour</span><span className="block text-[14px] font-extrabold leading-[1.3]">{motLine()}</span></span>
-          </button>
-          {/* Radio CK (revue UX 03/12 : l'ancienne tuile répétait les sujets du bloc au-dessus) */}
-          <button onClick={() => nav.onTab('podcasts')} className="rounded-2xl px-3 py-3 flex items-center gap-2.5 text-left" style={{ background: C.card }}>
-            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.greenSoft, color: C.green }}><Icon name="headphones" size={17} /></span>
-            <span className="min-w-0"><span className="block text-[12.5px] whitespace-nowrap" style={{ color: C.mute }}>Radio CK</span><span className="block text-[14px] font-extrabold leading-[1.3]">Les recos</span></span>
-          </button>
-        </div>
-      </div>
-    </>
-  );
-
-  // Une seule structure pour les deux styles (demande de Christian, 21/12) : mêmes blocs, même ordre,
-  // mêmes titres ; la table ne change que l'habillage.
+  // Ordre des blocs voulu par Christian (21/12) : le style change, pas la structure
   return (
-    <Screen bottomPad bg={table ? CLOTH : undefined}>
-      {table ? <TableGuard fallback={classic}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} nav={nav}
+    <Screen bottomPad bg={CLOTH}>
+      <TableGuard fallback={plain}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} nav={nav}
         alert={loanAlert(loans, user.id, isLender, slate ? slate.kind === 'due' ? slate.side : 'declared' : undefined)}
         night={night} birthday={isBirthday(profile?.birthDate)} coming={coming} friday={night ? <VendrediShow night onShow={setShow} /> : undefined}
-        slate={<Ardoise loans={loans} uid={user.id} night={night} shadow={night ? NIGHT_SHADOW : SHADOW} onOpen={l => onOpenLoan ? onOpenLoan(l) : nav.onTab('loans')} onAll={() => nav.onTab('loans')} onChanged={onLoansChanged} />} /></TableGuard> : classic}
+        slate={<Ardoise loans={loans} uid={user.id} night={night} shadow={night ? NIGHT_SHADOW : SHADOW} onOpen={l => onOpenLoan ? onOpenLoan(l) : nav.onTab('loans')} onAll={() => nav.onTab('loans')} onChanged={onLoansChanged} />} /></TableGuard>
 
       <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." : "L’actu en 3 points, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
 
       {own.length > 0 && (
         <>
           <Section title="Les articles" action="Tout voir" onAction={() => nav.onArticles()} />
-          <Rail wide={table}>
-            {own.map((a, i) => {
-              if (table) return <Clipping key={a.id} a={a} tilt={[-1.5, 1, -0.6, 1.4][i % 4]} onClick={() => nav.onArticles(a.id)} />;
-              const press = a.kind === 'press';
-              const c = press ? pressCover(a) : CK_COVER;
-              return (
-                <button key={a.id} onClick={() => nav.onArticles(a.id)} className="shrink-0 w-[252px] self-start text-left">
-                  {/* Carte compacte (27/11) : la source et le titre en haut, sans vide au milieu */}
-                  <span className="relative overflow-hidden flex flex-col gap-2 h-[132px] rounded-2xl px-3.5 pt-3 pb-3" style={{ background: c.bg, color: c.fg }}>
-                    {c.deco}
-                    {press
-                      // Version « mélange » (27/11) : le journal dans une étiquette à sa couleur, la rubrique à côté
-                      ? <span className="relative pr-10 flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>{c.label}</span></span>
-                      : <span className="relative pr-10 text-[12px] font-extrabold tracking-[.06em] uppercase truncate" style={{ color: c.tag }}>CKLabs</span>}
-                    <span className="relative text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
-                  </span>
-                  <span className="text-[12.5px] leading-[1.35] mt-1.5 line-clamp-2" style={{ color: C.mute }}>{a.excerpt ? frTypo(a.excerpt) : press ? 'Revue de presse' : `${a.readMinutes} min de lecture`}</span>
-                </button>
-              );
-            })}
+          <Rail wide>
+            {own.map((a, i) => <Clipping key={a.id} a={a} tilt={[-1.5, 1, -0.6, 1.4][i % 4]} onClick={() => nav.onArticles(a.id)} />)}
           </Rail>
         </>
       )}
@@ -361,24 +238,12 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
       {!night && <VendrediShow onShow={setShow} />}
 
       <Section title="Jouer entre amis" action="Tout voir" onAction={() => nav.onTab('amis')} />
-      {table ? <div className="grid grid-cols-4 gap-3 px-5"><PlayingCard small letter="M" label="Mot du jour" color={C.ochreText} tilt={-2} onClick={nav.onMot} /><Games nav={nav} small /></div> : <div className="grid grid-cols-4 gap-2 px-5">
-        {([
-          ['M', 'Mot du jour', C.ochreSoft, C.ochreText, nav.onMot],
-          ['J', 'Jambo', '#16204A', C.mango, nav.onJambo],
-          ['B', 'Petit bac', C.greenSoft, C.green, nav.onBac],
-          ['W', 'Wiseman', C.redSoft, C.red, nav.onWiseman],
-        ] as const).map(([l, label, bg, fg, fn]) => (
-          <button key={label} onClick={fn} className="flex flex-col items-center gap-2">
-            <span className="w-[62px] h-[62px] rounded-full flex items-center justify-center display text-[18px]" style={{ background: bg, color: fg }}>{l}</span>
-            <span className="text-[14px] font-extrabold leading-[1.3] text-center">{label}</span>
-          </button>
-        ))}
-      </div>}
+      <div className="grid grid-cols-4 gap-3 px-5"><PlayingCard small letter="M" label="Mot du jour" color={C.ochreText} tilt={-2} onClick={nav.onMot} /><Games nav={nav} small /></div>
 
       <InviteCard />
       <InstallCard slot="end" />
-      {/* Essai réservé à Christian (21/12) : passer de la table à l'accueil classique, et retour */}
-      {onTable && <div className={`px-5 flex flex-col gap-2.5 ${table ? 'pt-9' : 'pt-4'}`}>{table && !isFridayNight() && <Button variant="secondary" onClick={() => { setTryNight(!tryNight); window.scrollTo(0, 0); }}>{tryNight ? 'Revenir à la table du jour' : 'Voir la table du vendredi soir'}</Button>}<Button variant="secondary" onClick={() => { onTable(!table); window.scrollTo(0, 0); }}>{table ? "Revenir à l'appli classique" : 'Essayer la table'}</Button></div>}
+      {/* Christian seul : voir la table du vendredi soir sans attendre */}
+      {canPreview && !isFridayNight() && <div className="px-5 pt-9"><Button variant="secondary" onClick={() => { setTryNight(!tryNight); window.scrollTo(0, 0); }}>{tryNight ? 'Revenir à la table du jour' : 'Voir la table du vendredi soir'}</Button></div>}
     </Screen>
   );
 };
@@ -397,7 +262,6 @@ const KIND_STYLE: Record<FeedItem['kind'], React.CSSProperties> = {
 };
 
 export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
-  const table = useTable();
   const info = useLoad(listInfo, [] as InfoDay[]);
   const articles = useLoad(() => listArticles(user.id, false), [] as Article[]);
   const [zone, setZone] = useState<Zone | 'tout'>(() => { try { return (sessionStorage.getItem('ck_actu_zone') as Zone) || 'tout'; } catch { return 'tout'; } });
@@ -427,36 +291,28 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
   const switchBtn = (
     <button onClick={() => setEssentiel(!essentiel)} role="switch" aria-checked={essentiel} className="min-h-[44px] flex items-center gap-2.5 text-[14px] font-bold">
       À la une
-      <span className="relative inline-block w-11 h-[26px] rounded-full transition-colors" style={{ background: essentiel ? C.green : table ? 'rgba(122,74,0,.35)' : C.border }}>
+      <span className="relative inline-block w-11 h-[26px] rounded-full transition-colors" style={{ background: essentiel ? C.green : 'rgba(122,74,0,.35)' }}>
         <span className="absolute top-[3px] w-5 h-5 rounded-full bg-white transition-all" style={{ left: essentiel ? 21 : 3 }} />
       </span>
     </button>
   );
   const tabs = (
-    <div className={`flex gap-2 overflow-x-auto px-5 ${table ? '-mx-5 mt-3' : ''}`} role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
+    <div className="flex gap-2 overflow-x-auto px-5 -mx-5 mt-3" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
       {ZONES.map(([id, label]) => (
         <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-4 rounded-full text-[15px]"
-          style={zone === id ? { background: C.ink, color: table ? C.mango : '#fff', fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${table ? C.card : C.border}`, fontWeight: 700 }}>{label}</button>
+          style={zone === id ? { background: C.ink, color: C.mango, fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${C.card}`, fontWeight: 700 }}>{label}</button>
       ))}
     </div>
   );
   // Sur la table, la carte est un papier ; l'actu en 3 points, une page de journal ; un texte CKLabs, du papier nuit
-  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => table
-    ? <Paper style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>
-    : <div className="rounded-2xl" style={{ background: C.card }}>{children}</div>;
+  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
 
   return (
-    <Screen bottomPad bg={table ? CLOTH : undefined}>
-      {table ? <TableBand title="Actu" object={<PaperRoll />}><div className="-mt-9 w-fit">{switchBtn}</div>{tabs}</TableBand> : <>
-        <div className="px-5 pt-[max(env(safe-area-inset-top),22px)] pb-3.5 flex items-end justify-between">
-          <h1 className="display text-[26px]">Actu</h1>
-          {switchBtn}
-        </div>
-        {tabs}
-      </>}
-      <div className={`px-5 flex flex-col ${table ? 'gap-4' : 'pt-4 gap-2.5'}`}>
+    <Screen bottomPad bg={CLOTH}>
+      <TableBand title="Actu" object={<PaperRoll />}><div className="-mt-9 w-fit">{switchBtn}</div>{tabs}</TableBand>
+      <div className="px-5 flex flex-col gap-4">
         {shown.map(it => {
-          const night = table && it.kind === 'CKLabs';
+          const night = it.kind === 'CKLabs';
           return (
             <React.Fragment key={it.key}>{sheet({ it, children: (
               <button onClick={it.open} className="w-full text-left px-4 pt-3.5 pb-4">
@@ -470,16 +326,11 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
                   </>}
                 </span>
                 {it.points ? (
-                  <span className={`flex flex-col mt-2.5 ${table ? '' : 'gap-2'}`} style={table ? { borderTop: `3px solid ${C.ink}` } : undefined}>
-                    {it.points.map((p, n) => table ? (
+                  <span className="flex flex-col mt-2.5" style={{ borderTop: `3px solid ${C.ink}` }}>
+                    {it.points.map((p, n) => (
                       <span key={p.scope} className="flex items-stretch gap-3 py-2.5 last:pb-0" style={{ borderTop: n ? `1px solid ${C.border}` : undefined }}>
                         <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
                         <span className="text-[15.5px] leading-[1.35] font-extrabold">{frTypo(p.title)}</span>
-                      </span>
-                    ) : (
-                      <span key={p.scope} className="flex items-start gap-2.5">
-                        <span className="w-2.5 h-2.5 rounded-full mt-[6px] shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
-                        <span className="text-[15.5px] leading-[1.35] font-extrabold line-clamp-2">{frTypo(p.title)}</span>
                       </span>
                     ))}
                   </span>
@@ -505,42 +356,27 @@ const ListRow: React.FC<{ icon: IconName; title: string; sub?: string; onClick: 
 );
 
 export const AmisTab: React.FC<{ nav: Nav }> = ({ nav }) => {
-  const table = useTable();
-  const List = table ? Paper : Card;
   // Dernière version gardée sur le téléphone : pas de saut à l'ouverture (27/11)
   const [events] = useCached(() => listEvents(), [] as AppEvent[], 'events', l => sortUpcoming(l).slice(0, 3));
   const [films] = useCached(() => listFilms().then(r => r.films), [] as Film[], 'films', l => l.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 10));
   const [places] = useCached(() => listPlaces().then(r => r.places), [] as Place[], 'places', l => l.slice(0, 10));
   const next = sortUpcoming(events).slice(0, 3);
-  const games: [string, string, string, string, string, () => void][] = [
-    ['J', 'Jambo', 'Fap Fap, seul ou à plusieurs', '#16204A', C.mango, nav.onJambo],
-    ['B', 'Petit bac', 'Sans feuille ni stylo', C.card, C.green, nav.onBac],
-    ['W', 'Le Wiseman', "Trouve l'intrus", C.card, C.red, nav.onWiseman],
-  ];
   return (
-    <Screen bottomPad bg={table ? CLOTH : undefined}>
-      {table ? <TableBand title="Entre amis" sub="Jouer et sortir ensemble" object={<Plates />} /> : <div className="px-5 pt-[max(env(safe-area-inset-top),22px)] pb-3.5">
-        <h1 className="display text-[26px]">Entre amis</h1>
-        <div className="text-[14px] mt-1" style={{ color: C.mute }}>Jouer et sortir ensemble</div>
-      </div>}
+    <Screen bottomPad bg={CLOTH}>
+      <TableBand title="Entre amis" sub="Jouer et sortir ensemble" object={<Plates />} />
       <VendrediShow standalone />
 
       <Section title="Jouer" />
       {/* Trois jeux sur une ligne (27/11) : plus de case seule sur la dernière ligne */}
-      <div className={`px-5 grid grid-cols-3 ${table ? 'gap-4' : 'gap-2.5'}`}>
+      <div className="px-5 grid grid-cols-3 gap-4">
         <MotTile onClick={nav.onMot} />
-        {table ? <Games nav={nav} /> : games.map(([l, title, sub, bg, fg, fn]) => (
-          <button key={title} onClick={fn} className="rounded-[18px] p-3 flex flex-col gap-2.5 text-left" style={{ background: bg, color: bg === C.card ? C.ink : '#fff' }}>
-            <span className="w-10 h-10 rounded-xl flex items-center justify-center display text-[16px]" style={{ background: bg === C.card ? C.soft : 'rgba(255,255,255,.12)', color: fg }}>{l}</span>
-            <span><span className="block text-[14.5px] font-extrabold leading-tight">{title}</span><span className="block text-[12px] leading-snug mt-0.5" style={{ color: bg === C.card ? C.mute : C.nightMute }}>{sub}</span></span>
-          </button>
-        ))}
+        <Games nav={nav} />
       </div>
 
       <Section title="Sorties à venir" action="Tout voir" onAction={() => nav.onEvents()} />
       <div className="px-5">
         {next.length ? (
-          <List>
+          <Paper>
             {next.map((e, i) => (
               <button key={e.id} onClick={() => nav.onEvents(e.id)} className="w-full flex items-center gap-3.5 px-3.5 py-3 text-left" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
                 <span className="w-12 h-[52px] rounded-xl flex flex-col items-center justify-center shrink-0 leading-none" style={{ background: C.night, color: C.nightText }}>
@@ -551,7 +387,7 @@ export const AmisTab: React.FC<{ nav: Nav }> = ({ nav }) => {
                 <span style={{ color: C.mute }}><Icon name="chevron" size={18} /></span>
               </button>
             ))}
-          </List>
+          </Paper>
         ) : <button onClick={() => nav.onEvents()} className="text-[14px] font-bold" style={{ color: C.ochreText }}>Voir l'agenda</button>}
       </div>
 
@@ -604,12 +440,10 @@ export const FriendProfile: React.FC<{
   onEditIdentity: () => void; onOpenContract: (l: Loan) => void; onBecomeLender: () => void;
   onLegal: (v: 'cgu' | 'privacy') => void; onLogout: () => void; nav: Nav;
 }> = (p) => {
-  const table = useTable();
-  const List = table ? Paper : Card;
   const contract = p.loans.filter(l => l.borrowerUid === p.user.id && l.contractText)[0];
   return (
-    <Screen bottomPad bg={table ? CLOTH : undefined}>
-      {table ? <TableBand title="Profil" /> : <div className="px-5 pt-[max(env(safe-area-inset-top),22px)]"><h1 className="display text-[26px]">Profil</h1></div>}
+    <Screen bottomPad bg={CLOTH}>
+      <TableBand title="Profil" />
       <div className="px-5 pt-5 flex items-center gap-3.5">
         <Avatar name={p.profile?.fullName || p.user.name} size={56} />
         <div className="min-w-0">
@@ -618,24 +452,24 @@ export const FriendProfile: React.FC<{
         </div>
       </div>
       <div className="px-5 pt-6 flex flex-col gap-3">
-        <List>
+        <Paper>
           <ListRow first icon="user" title="Mes informations" onClick={p.onEditIdentity} />
           {contract && <ListRow icon="file" title="Mon dernier contrat" onClick={() => p.onOpenContract(contract)} />}
           <ListRow icon="bell" title="Mes notifications" onClick={p.nav.onActivity} />
-        </List>
-        <List>
+        </Paper>
+        <Paper>
           <ListRow first icon="pin" title="Mes adresses" onClick={p.nav.onAdresses} />
           <ListRow icon="glass" title="Films et séries" onClick={p.nav.onFilms} />
-        </List>
-        <div className="rounded-2xl p-4" style={{ background: table ? C.card : C.ochreSoft }}>
+        </Paper>
+        <div className="rounded-2xl p-4" style={{ background: C.card }}>
           <div className="text-[15px] font-bold">Toi aussi, prête à tes proches</div>
           <div className="text-[13.5px] leading-snug mt-1" style={{ color: C.text2 }}>Contrat signé avec le doigt, rappels automatiques, suivi des remboursements.</div>
           <Button className="mt-3" onClick={p.onBecomeLender}>Prêter à mes proches</Button>
         </div>
-        <List>
+        <Paper>
           <ListRow first icon="file" title="Conditions d'utilisation" onClick={() => p.onLegal('cgu')} />
           <ListRow icon="lock" title="Confidentialité" onClick={() => p.onLegal('privacy')} />
-        </List>
+        </Paper>
         <InstallButton className="w-full" />
         <Button variant="danger" onClick={p.onLogout}><Icon name="logout" size={20} /> Se déconnecter</Button>
         <Note>CKMoney est un outil personnel de suivi de prêts entre proches. Il ne détient aucun fonds.</Note>

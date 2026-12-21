@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { C, Icon, ShareBar, Toast } from './ui';
-import { Postcard, useTable } from './tableLook';
+import { C, Icon, Toast } from './ui';
+import { Postcard } from './tableLook';
 import { dayNumber, puzzleFor, isOver, isWon, stats, MAX_TRIES } from '../../games/mot';
 
 // Les deux cases encore utilisées de l'ancien « À découvrir » (remplacé par les onglets le 26/11) :
@@ -34,20 +34,9 @@ const INVITE_URL = 'https://ck-money.vercel.app';
 /** « Inviter un ami » : partage l'appli elle-même (pas un lien de demande de prêt). */
 export const InviteCard: React.FC = () => {
   const [toast, setToast] = useState<string | null>(null);
-  if (useTable()) return (
+  return (
     <div className="px-5 pt-9">
       <Postcard url={INVITE_URL} text={`${INVITE_TEXT}\n${INVITE_URL}`} onToast={setToast} />
-      <Toast text={toast} onDone={() => setToast(null)} />
-    </div>
-  );
-  return (
-    <div className="px-5 pt-7">
-      <div className="rounded-2xl p-4" style={{ background: C.teal, color: C.ink }}>
-        <div className="display text-[17px] leading-tight">Fais découvrir CKMoney</div>
-        <p className="text-[14px] leading-snug mt-1.5 font-semibold" style={{ color: 'rgba(14,21,51,.8)' }}>Invite un ami à rejoindre l’appli : l’actu en 3 points, le mot du jour, les films, les sorties… Rien à voir avec un prêt.</p>
-        {/* Bloc de partage commun (revue UX 07/12) */}
-        <div className="mt-3.5"><ShareBar url={INVITE_URL} text={`${INVITE_TEXT}\n${INVITE_URL}`} onToast={setToast} /></div>
-      </div>
       <Toast text={toast} onDone={() => setToast(null)} />
     </div>
   );

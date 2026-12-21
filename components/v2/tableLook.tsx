@@ -4,7 +4,7 @@ export { TableLook, useTable, CLOTH } from './ui';
 
 // Le style de « La table » dans toute l'appli (21/12, demandé par Christian) : l'accueil entier et les cinq
 // onglets. En haut de chaque onglet, un bandeau mangue avec son objet ; dessous, des papiers droits et
-// lisibles. Allumé par le même réglage que la table (App.tsx) ; sinon, l'appli classique.
+// lisibles. Le seul style de l'appli depuis le 21/12.
 // Les pages ouvertes ensuite suivent par les briques communes (ui.tsx).
 
 export const SHADOW = 'rgba(122,74,0,.28)';

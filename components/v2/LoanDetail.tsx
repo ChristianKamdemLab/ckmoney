@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { formatIban, Loan, Payment, Profile, User } from '../../types';
 import { Screen, TopBar, Amount, Button, Card, Field, inputClass, inputStyle, Note, Sheet, Icon, IconName, C, euro2, dateFr, relDays, firstName, Avatar, Toast, SOFT_SHADOW } from './ui';
-import { useTable, Ticket, SHADOW } from './tableLook';
+import { Ticket, SHADOW } from './tableLook';
 import { computeSituation, effectiveLateRate, toISODate } from '../../utils/schedule';
 import { installmentNote } from '../../utils/echeances';
 import { LEGAL_INTEREST_RATE, rateCapFor } from '../../config/legal';
@@ -38,7 +38,6 @@ const Action: React.FC<{ icon: IconName; label: string; tone?: 'mango' | 'green'
 
 const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, onEdit }) => {
   const isLender = loan.lenderUid === user.id;
-  const table = useTable();
   const s = computeSituation(loan, LEGAL_INTEREST_RATE);
   const lateRate = effectiveLateRate(loan, LEGAL_INTEREST_RATE);
   const other = isLender ? (loan.borrowerNickname || firstName(loan.borrowerName)) : firstName(loan.lenderName);
@@ -150,8 +149,8 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
         const repaid = s.schedule.reduce((a, i) => a + (i.amount - Math.max(0, i.outstanding)), 0);
         const pct = scheduled ? Math.max(0, Math.min(100, Math.round(repaid / scheduled * 100))) : 0;
         const done = loan.status === 'paid' || s.isFullyPaid;
-        const soft = table ? C.mute : C.nightMute, track = table ? C.soft : 'rgba(255,255,255,.14)';
-        const quiet: [string, string] = [track, table ? C.ink : C.nightText];
+        const soft = C.mute, track = C.soft;
+        const quiet: [string, string] = [track, C.ink];
         const pill: [string, string, string] = pending ? [isLender ? 'En attente de signature' : 'À signer', C.mango, C.ink]
           : done ? ['Remboursé', C.green, '#fff']
           : loan.status === 'delay_requested' ? ['Délai demandé', C.mango, C.ink]
@@ -179,7 +178,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               <>
                 <div className="relative z-[1] mt-5 text-[13px] font-bold" style={{ color: soft }}>{isLender ? 'Reste à recevoir' : 'Reste à rembourser'}</div>
                 <div className="relative z-[1] display text-[34px] leading-none mt-1.5 tabular-nums whitespace-nowrap">{euro2(s.totalDueNow, loan.currency)}</div>
-                <div className={`relative z-[1] text-[13px] mt-1.5 ${table ? '' : 'mr-12'}`} style={{ color: soft }}>
+                <div className="relative z-[1] text-[13px] mt-1.5" style={{ color: soft }}>
                   sur {euro2(loan.amount, loan.currency)} {isLender ? 'prêtés' : 'reçus'} le {dateFr(loan.loanDate, { day: 'numeric', month: 'short' })}{lateFees > 0.004 && !loan.lateFeesWaivedAt ? ` · dont ${euro2(lateFees, loan.currency)} de frais de retard` : ''}
                 </div>
                 <div aria-hidden="true" className="relative z-[1] mt-3.5 h-1.5 rounded-full overflow-hidden" style={{ background: track }}><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: C.mango }} /></div>
@@ -189,21 +188,11 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           </>
         );
         const back = <button onClick={onBack} aria-label="Retour" className="w-11 h-11 -ml-2.5 flex items-center justify-center rounded-full active:bg-black/5"><Icon name="back" /></button>;
-        if (table) return (
+        return (
           // Sur la table (21/12) : le même ticket que l'ardoise de l'accueil, bordé de rouge en retard
           <div className="relative overflow-hidden px-5 pt-[max(env(safe-area-inset-top),10px)] pb-7" style={{ background: C.mango }}>
             <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />
             <div className="relative">{back}<div className="mt-1 mr-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}><Ticket red={!pending && !done && s.isOverdue}>{sum}</Ticket></div></div>
-          </div>
-        );
-        return (
-          <div className="relative overflow-hidden px-5 pt-[max(env(safe-area-inset-top),10px)] pb-6 rounded-b-[28px]" style={{ background: C.night, color: C.nightText }}>
-            <span aria-hidden="true" className="absolute rounded-full" style={{ width: 140, height: 140, background: C.mango, top: -92, right: -56 }} />
-            <span aria-hidden="true" className="absolute rounded-full box-border" style={{ width: 56, height: 56, border: `10px solid ${C.coral}`, bottom: -34, right: -22 }} />
-            <div className="relative z-[1] flex items-center justify-between min-h-[52px]">
-              {back}
-            </div>
-            {sum}
           </div>
         );
       })()}
@@ -350,7 +339,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           </Card>
         )}
         {declared.map((p: Payment) => (
-          <div key={p.id} className={table ? 'rounded-[4px] p-4' : 'rounded-[18px] p-4'} style={{ background: table ? C.card : C.ochreSoft, boxShadow: table ? `5px 6px 0 ${SOFT_SHADOW}` : undefined }}>
+          <div key={p.id} className={'rounded-[4px] p-4'} style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}` }}>
             <div className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: C.ochreText }}>À confirmer</div>
             <div className="text-[15px] font-bold mt-1">{isLender ? `${other} dit avoir payé ${euro2(p.amount, loan.currency)}` : `Paiement de ${euro2(p.amount, loan.currency)} en attente`}</div>
             <div className="text-sm mt-1" style={{ color: C.mute }}>{dateFr(p.date)} · {p.method}{isLender ? '' : ` · ${other} doit confirmer l'avoir reçu`}</div>

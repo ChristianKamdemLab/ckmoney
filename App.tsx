@@ -151,10 +151,6 @@ const App: React.FC = () => {
   const user: User | null = fbUser && !fbUser.isAnonymous ? toUser(fbUser) : null;
   // Christian administre l'appli ; tout compte peut prêter à ses proches (« Prêter à mes proches »)
   const isAdmin = !!user && isAdminEmail(user.email);
-  // « La table » (21/12) : ouverte à tous le soir même. Christian peut encore revoir l'appli classique ; son choix est gardé sur le téléphone
-  const [table, setTable] = useState(() => { try { return localStorage.getItem('ck_table') !== '0'; } catch { return true; } });
-  const onTable = !isAdmin || table;
-  const changeTable = (on: boolean) => { setTable(on); try { localStorage.setItem('ck_table', on ? '1' : '0'); } catch { /* stockage indisponible */ } };
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -423,7 +419,7 @@ const App: React.FC = () => {
     })();
     // Les pages à lire et la fiche de prêt suivent la table ; ni les jeux, ni les contrats, ni les formulaires
     const dressed = ['loan', 'articles', 'info', 'activity', 'films', 'adresses', 'radio', 'events', 'borrower'].includes(overlay.k);
-    return <ErrorBoundary><TableLook.Provider value={onTable && dressed}>{content}</TableLook.Provider><Toast text={toast} onDone={() => setToast(null)} /></ErrorBoundary>;
+    return <ErrorBoundary><TableLook.Provider value={dressed}>{content}</TableLook.Provider><Toast text={toast} onDone={() => setToast(null)} /></ErrorBoundary>;
   }
 
   // ---------- Nouvelle interface (26/11) : les mêmes cinq onglets pour tout le monde
@@ -446,9 +442,9 @@ const App: React.FC = () => {
   };
   return (
     <ErrorBoundary>
-     <TableLook.Provider value={onTable}>
+     <TableLook.Provider value>
       {tab === 'home' && <HomeTab user={user} profile={profile} loans={loans} isLender={isLender} nav={nav}
-        table={onTable} onTable={isAdmin ? changeTable : undefined} onOpenLoan={openLoan} onLoansChanged={refreshLoans} />}
+        canPreview={isAdmin} onOpenLoan={openLoan} onLoansChanged={refreshLoans} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}
       {tab === 'amis' && <AmisTab nav={nav} />}
       {tab === 'podcasts' && <Suspense fallback={<Splash />}><RadioScreen asTab /></Suspense>}

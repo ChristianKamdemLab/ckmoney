@@ -21,15 +21,6 @@ export const useTable = () => useContext(TableLook);
 export const CLOTH = '#FFF1D1';
 export const SOFT_SHADOW = 'rgba(122,74,0,.16)';
 
-/** En-tête « nuit » de l'accueil : indigo, deux cercles du wax (mangue, corail). */
-export const NightHero: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="relative overflow-hidden pb-7" style={{ background: C.night, color: C.nightText }}>
-    <span aria-hidden="true" className="absolute rounded-full" style={{ width: 220, height: 220, background: C.mango, top: -110, right: -78 }} />
-    <span aria-hidden="true" className="absolute rounded-full box-border" style={{ width: 92, height: 92, border: `15px solid ${C.coral}`, top: 92, right: 22 }} />
-    <div className="relative">{children}</div>
-  </div>
-);
-
 export const Screen: React.FC<{ children: React.ReactNode; bottomPad?: boolean; bg?: string }> = ({ children, bottomPad, bg }) => {
   const table = useTable();
   return (

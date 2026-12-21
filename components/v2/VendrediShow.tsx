@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { C, Icon, Sheet, Field, Button, Note, Toast, inputClass, inputStyle, dateFr } from './ui';
-import { useTable, SHADOW, NIGHT_SHADOW } from './tableLook';
+import { SHADOW, NIGHT_SHADOW } from './tableLook';
 import { getShow, pickShow, addShow, removeShow } from '../../services/vendrediService';
 import type { Show, ShowChoice } from '../../utils/vendrediShow';
 
@@ -30,7 +30,6 @@ const Plate: React.FC<{ c: ShowChoice; night?: boolean }> = ({ c, night }) => (
 );
 
 const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (s: Show) => void }> = ({ standalone, night, onShow }) => {
-  const table = useTable();
   // Dernière version gardée sur le téléphone : la rangée s'affiche tout de suite à sa place (27/11)
   const [show, setShowState] = useState<Show | null>(() => { try { return JSON.parse(localStorage.getItem('ck_c_show') || 'null'); } catch { return null; } });
   const setShow = (s: Show) => { setShowState(s); onShow?.(s); try { localStorage.setItem('ck_c_show', JSON.stringify(s)); } catch { /* rien */ } };
@@ -75,8 +74,8 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
         {show.choices.map(c => (
           <div key={c.id} className="shrink-0 w-[136px]">
             <button onClick={() => setOpen(c)} className="block w-full text-left">
-              {table ? <Plate c={c} night={night} /> : <Cover c={c} h={136} />}
-              <span className={`text-[14px] font-extrabold leading-[1.3] line-clamp-1 ${table ? 'mt-3' : 'mt-1.5'}`}>{c.name}</span>
+              <Plate c={c} night={night} />
+              <span className="text-[14px] font-extrabold leading-[1.3] line-clamp-1 mt-3">{c.name}</span>
               <span className="text-[12.5px] line-clamp-1" style={{ color: soft }}>{c.sub || ' '}</span>
             </button>
             <button onClick={() => pick(c)} disabled={busy === c.id} className="mt-2 w-full h-11 rounded-xl text-[13.5px] font-extrabold flex items-center justify-center gap-1.5"
@@ -85,7 +84,7 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
             </button>
           </div>
         ))}
-        <button onClick={() => setAdding(true)} className={`shrink-0 w-[136px] h-[136px] ${table ? 'rounded-full px-5' : 'rounded-2xl'} flex flex-col items-center justify-center gap-2 text-[14px] font-extrabold`} style={{ border: `2px dashed ${night ? C.nightMute : table ? C.ochreText : C.border}`, color: night ? C.nightText : C.text2 }}>
+        <button onClick={() => setAdding(true)} className="shrink-0 w-[136px] h-[136px] rounded-full px-5 flex flex-col items-center justify-center gap-2 text-[14px] font-extrabold" style={{ border: `2px dashed ${night ? C.nightMute : C.ochreText}`, color: night ? C.nightText : C.text2 }}>
           <Icon name="plus" size={24} />Proposer un plan
         </button>
       </div>

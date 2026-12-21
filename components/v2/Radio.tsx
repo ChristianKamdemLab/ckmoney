@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
-import { useTable, TableBand, Paper, CLOTH, PAPER, SHADOW } from './tableLook';
+import { TableBand, Paper, CLOTH, PAPER, SHADOW } from './tableLook';
 import { RadioFace } from './TableTop';
 import { listRadio, getRadio, previewRadio, saveRadio, deleteRadio, reactRadio, commentRadio, deleteRadioComment, likeRadioComment, radioMembers } from '../../services/radioService';
 import { RadioItem, RadioComment, RadioMember, RadioKind, REACTIONS, KIND_LABEL, PLATFORM_LABEL, MAX_COMMENT, MAX_RECO_COMMENT, embedHeight, parseMedia } from '../../utils/radio';
@@ -83,7 +83,6 @@ const Player: React.FC<{ item: RadioItem }> = ({ item }) => {
 };
 
 const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEdit: (i: RadioItem) => void; onChanged: () => void }> = ({ id, isAuthor, onBack, onEdit, onChanged }) => {
-  const dressed = useTable();
   const [data, setData] = useState<{ item: RadioItem; comments: RadioComment[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState('');
@@ -199,7 +198,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
 
       {r.comment && (
         <div className="px-5 pt-5">
-          <Card className="p-5" style={dressed ? undefined : { background: C.ochreSoft }}>
+          <Card className="p-5">
             <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>Pourquoi {r.by || 'Christian'} le recommande</div>
             {r.comment.split(/\n+/).map((p, i) => <p key={i} className="text-[16.5px] leading-[1.65] mt-2" style={{ color: '#22263A' }}>{p}</p>)}
           </Card>
@@ -369,7 +368,7 @@ const Editor: React.FC<{ initial?: RadioItem; onBack: () => void; onSaved: (id?:
 
 const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: boolean }> = ({ onBack, initialId, asTab }) => {
   const [list, setList] = useState<RadioItem[] | null>(null);
-  const table = useTable() && !!asTab;
+  const table = !!asTab;
   const [author, setAuthor] = useState(false);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
