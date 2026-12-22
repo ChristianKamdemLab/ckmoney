@@ -107,6 +107,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-22-notif-film-holmes',
+    sendAt: '2026-12-22T19:35:00.000Z', // à tous, envoi immédiat validé par Christian le 22/12 à 20 h 35
+    push: { title: 'Nouvelle reco film', body: 'You Can See Everything, 9/10', url: '/?films=you-can-see-everything' },
+  },
+  {
     id: '2026-12-22-film-holmes-texte',
     sendAt: '2026-12-21T22:58:00.000Z', // texte réagencé, demandé par Christian juste après l'envoi ; sans notification
     films: FILMS_2026_12_21_HOLMES,
