@@ -1,8 +1,8 @@
 // Service worker CKMoney : rend l'appli installable et ouvre l'écran d'accueil hors ligne.
 // Les données (Firebase) ne sont JAMAIS mises en cache : elles passent toujours par le réseau.
 const CACHE = 'ckmoney-v6';
-// Pages publiques (jeux, événements) : jamais gardées comme page de secours de l'appli.
-const isPublicPage = (p) => ['/jambo', '/bac', '/wiseman', '/evenement'].includes(p) || p.startsWith('/e/');
+// Pages publiques (jeux, liens partagés) : jamais gardées comme page de secours de l'appli.
+const isPublicPage = (p) => ['/jambo', '/bac', '/wiseman', '/evenement'].includes(p) || /^\/[adefir]\//.test(p);
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

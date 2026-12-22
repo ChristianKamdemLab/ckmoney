@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Screen, TopBar, NightHeader, Button, Card, Note, Skeleton, Field, Toast, Icon, inputClass, inputStyle, C } from './ui';
+import { Screen, TopBar, NightHeader, Button, Card, Note, Skeleton, Field, Toast, Icon, inputClass, inputStyle, C, ShareBar } from './ui';
 import { listFilms, saveFilm, deleteFilm } from '../../services/filmService';
 import { Film, FilmKind, KIND_LABEL, ratingLabel, trailerImage, youtubeId } from '../../utils/films';
 import { frTypo } from '../../utils/articleText';
@@ -48,8 +48,12 @@ const Player: React.FC<{ f: Film }> = ({ f }) => {
   );
 };
 
+/** Lien public (page /f/ID, sans compte, sans spoiler). */
+const filmUrl = (id: string) => `${window.location.origin}/f/${encodeURIComponent(id)}`;
+
 const Detail: React.FC<{ f: Film; admin: boolean; onBack: () => void; onEdit: () => void }> = ({ f, admin, onBack, onEdit }) => {
   const [show, setShow] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => { window.scrollTo(0, 0); }, []);
   return (
     <Screen>
@@ -64,6 +68,9 @@ const Detail: React.FC<{ f: Film; admin: boolean; onBack: () => void; onEdit: ()
           <Rating r={f.rating} big />
         </div>
         {f.teaser && <p className="text-[16px] leading-relaxed mt-3 font-semibold" style={{ color: C.text2 }}>{frTypo(f.teaser)}</p>}
+        {/* Partager (22/12) : bloc commun ; le lien s'ouvre sans compte et ne montre jamais les spoilers */}
+        <div className="mt-5"><ShareBar url={filmUrl(f.id)} onToast={setMsg} /></div>
+        <Toast text={msg} onDone={() => setMsg(null)} />
         <div className="display text-[12px] uppercase tracking-[0.16em] mt-7 mb-2.5" style={{ color: C.mute }}>Mon avis</div>
         {(() => {
           // Ancien format : tout l'avis dévoile l'intrigue ; nouveau : avis visible, puis la partie spoilers
@@ -162,7 +169,7 @@ const FilmCard: React.FC<{ f: Film; onOpen: () => void }> = ({ f, onOpen }) => (
   </Card></button>
 );
 
-const FilmsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+const FilmsScreen: React.FC<{ onBack: () => void; initialId?: string }> = ({ onBack, initialId }) => {
   const [data, setData] = useState<{ films: Film[]; admin: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<{ k: 'list' } | { k: 'read'; f: Film } | { k: 'edit'; f?: Film }>({ k: 'list' });
@@ -170,6 +177,8 @@ const FilmsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [toast, setToast] = useState<string | null>(null);
   const load = () => listFilms().then(d => { setData(d); setFailed(false); }).catch(() => { setFailed(true); setData({ films: [], admin: false }); });
   useEffect(() => { window.scrollTo(0, 0); load(); }, []);
+  // Arrivé par un lien partagé : la fiche s'ouvre directement
+  useEffect(() => { const f = initialId && data?.films.find(x => x.id === initialId); if (f) setView({ k: 'read', f }); }, [data]);
 
   if (view.k === 'read') return <Detail f={view.f} admin={!!data?.admin} onBack={() => setView({ k: 'list' })} onEdit={() => setView({ k: 'edit', f: view.f })} />;
   if (view.k === 'edit') return <Editor initial={view.f} onBack={() => setView(view.f ? { k: 'read', f: view.f } : { k: 'list' })} onSaved={m => { setView({ k: 'list' }); setToast(m); load(); }} />;
