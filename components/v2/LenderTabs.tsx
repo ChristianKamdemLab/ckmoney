@@ -47,7 +47,7 @@ const LoanRow: React.FC<{ loan: Loan; onOpen: (l: Loan) => void; first?: boolean
     amount = s.nextInstallment.outstanding;
   }
   return (
-    <button onClick={() => onOpen(loan)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ borderTop: first ? undefined : `1px solid ${C.line}` }}>
+    <button data-paper={loan.id} onClick={() => onOpen(loan)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ background: C.card, borderTop: first ? undefined : `1px solid ${C.line}` }}>
       <Avatar name={nameOf(loan)} />
       <div className="flex-1 min-w-0">
         <div className="text-[15px] font-semibold truncate">{nameOf(loan)}</div>

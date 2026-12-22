@@ -66,14 +66,14 @@ const Cake = () => (
   </svg>
 );
 
-export const RadioFace: React.FC<{ wide?: boolean }> = ({ wide }) => {
+export const RadioFace: React.FC<{ wide?: boolean; station?: number }> = ({ wide, station = 0 }) => {
   const w = wide ? 322 : 150;
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${w} 54`} className="block w-full">
       <rect width={w} height="54" rx="8" fill={C.night} />
-      {wide && <><path d="M118 27H262" stroke={C.nightMute} strokeWidth="2" />{[0, 1, 2, 3, 4, 5, 6].map(i => <path key={i} d={`M${124 + i * 22} ${i % 3 ? 22 : 17}V27`} stroke={C.nightMute} strokeWidth="2" />)}<path d="M176 11V43" stroke={C.mango} strokeWidth="4" strokeLinecap="round" /></>}
+      {wide && <><path d="M118 27H262" stroke={C.nightMute} strokeWidth="2" />{[0, 1, 2, 3, 4, 5, 6].map(i => <path key={i} d={`M${124 + i * 22} ${i % 3 ? 22 : 17}V27`} stroke={C.nightMute} strokeWidth="2" />)}{/* L'aiguille va à la station choisie ; le bouton tourne avec elle */}<path className="ck-needle" d="M146 11V43" stroke={C.mango} strokeWidth="4" strokeLinecap="round" style={{ transform: `translateX(${station * 29}px)` }} /></>}
       <path d={['13', '22', '31', '40'].map(y => `M14 ${y}H${wide ? 96 : 76}`).join('')} stroke={C.coral} strokeWidth="4" strokeLinecap="round" />
-      <circle cx={w - 36} cy="27" r="19" fill={C.nightText} /><path d={`M${w - 36} 27 ${w - 26} 15`} stroke={C.ink} strokeWidth="4" strokeLinecap="round" />
+      <circle cx={w - 36} cy="27" r="19" fill={C.nightText} /><path className="ck-needle" d={`M${w - 36} 27 ${w - 26} 15`} stroke={C.ink} strokeWidth="4" strokeLinecap="round" style={{ transformOrigin: `${w - 36}px 27px`, transform: `rotate(${station * 50}deg)` }} />
     </svg>
   );
 };

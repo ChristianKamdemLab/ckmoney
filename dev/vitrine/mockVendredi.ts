@@ -15,3 +15,4 @@ export const getShow = async () => show;
 export const pickShow = async (c: string | null) => { show = { ...show, choices: show.choices.map((x: any) => ({ ...x, me: x.id === c, count: Math.max(0, x.count + (x.id === c ? 1 : 0) - (x.me ? 1 : 0)) })) }; return show; };
 export const addShow = async () => show;
 export const removeShow = async () => show;
+export const peekPlaces = () => [gala];

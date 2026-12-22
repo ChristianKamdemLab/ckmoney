@@ -1,8 +1,9 @@
 import { flushSync } from 'react-dom';
 import { lastPopstate } from './backNav';
 
-// Le papier qui s'ouvre (22/12) : la coupure touchée grandit et devient l'article ; au retour, elle reprend
-// sa place. Fait par le téléphone lui-même (View Transitions : Chrome Android, iOS 18 et plus), sans rien à
+// Le papier qui s'ouvre (22/12) : ce qu'on touche (coupure, prêt, photo de film ou de lieu, reco) grandit et
+// devient la page ; au retour, il reprend sa place. L'objet touché porte data-paper="id", ce qu'il devient
+// la classe ck-page (un seul par écran). Fait par le téléphone lui-même (View Transitions : Chrome Android, iOS 18 et plus), sans rien à
 // télécharger. Ailleurs, ou si la personne a réduit les animations, la page s'ouvre d'un coup, comme avant.
 // Règles : 0,3 s au plus, les boutons répondent pendant le mouvement (index.css), jamais deux gestes à la fois.
 
@@ -31,12 +32,13 @@ const run = (change: () => Promise<void>, clean: () => void) => {
 export const openPaper = (id: string, update: () => void) => {
   const el = paperOf(id), rail = railOf(el);
   if (rail) rails.set(id, rail.scrollLeft);
-  if (!el || calm() || !(document as Doc).startViewTransition) return update();
+  const top = () => { const page = document.querySelector<HTMLElement>('.ck-page'); page?.dataset.scroll !== undefined ? page.scrollIntoView({ block: 'center' }) : window.scrollTo(0, 0); };
+  if (!el || calm() || !(document as Doc).startViewTransition) { flushSync(update); top(); return; }
   el.style.setProperty('view-transition-name', NAME);
   run(async () => {
     flushSync(update);
     await until(() => document.querySelector('.ck-page'), 250);
-    window.scrollTo(0, 0);
+    top();
   }, () => el.style.removeProperty('view-transition-name'));
 };
 

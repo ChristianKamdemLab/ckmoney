@@ -7,7 +7,9 @@ const call = async (body: Record<string, unknown>) => {
   return r.data;
 };
 
-export const listPlaces = async (): Promise<{ places: Place[]; admin: boolean }> => call({ action: 'places.list' });
+let memory: Place[] | null = null; // déjà reçues : la page s'ouvre tout de suite, puis se met à jour
+export const peekPlaces = () => memory;
+export const listPlaces = async (): Promise<{ places: Place[]; admin: boolean }> => { const r = await call({ action: 'places.list' }); memory = r.places; return r; };
 export const savePlace = async (place: Partial<Place>): Promise<string> => (await call({ action: 'places.save', place })).id;
 export const deletePlace = async (id: string) => { await call({ action: 'places.delete', id }); };
 

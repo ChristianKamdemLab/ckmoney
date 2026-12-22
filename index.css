@@ -73,6 +73,10 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .ck-glass { animation: ck-glass 1.15s ease-out both; }
 @keyframes ck-glass { 0% { scale: .3; opacity: 0; translate: 0 14px; } 18%, 78% { scale: 1; opacity: 1; translate: 0 0; } 100% { scale: 1; opacity: 0; translate: 0 -16px; } }
 .ck-pour { animation: ck-pour .5s .15s ease-out both; }
+/* La radio : l'aiguille glisse vers la station. Le tampon « Payé » se pose sur le ticket. */
+.ck-needle { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+.ck-stamp { animation: ck-stamp .32s cubic-bezier(.3, .9, .4, 1.2) both; }
+@keyframes ck-stamp { from { scale: 2.2; opacity: 0; } }
 @keyframes ck-pour { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 /* Un bouton mangue ou corail se perdrait sur le bandeau mangue : il passe en bleu nuit. */
 .ck-on-mango button { background: #0E1533 !important; color: #fff !important; }
@@ -88,6 +92,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   .ck-half-l, .ck-half-r, .ck-quittes { transition: none; }
   .ck-lamp { animation: none; }
   .ck-obj, .ck-set, .ck-steam { animation: none; transition: none; }
-  .ck-bounce, .ck-pop, .ck-pour { animation: none; }
+  .ck-bounce, .ck-pop, .ck-pour, .ck-stamp { animation: none; }
+  .ck-needle { transition: none; }
   .ck-glass { display: none; }
 }

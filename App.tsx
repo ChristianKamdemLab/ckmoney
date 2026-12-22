@@ -136,7 +136,7 @@ type Overlay =
   | { k: 'radio'; back?: Overlay; id?: string }
   | { k: 'mot'; back?: Overlay }
   | { k: 'info'; back?: Overlay; scope?: InfoScope }
-  | { k: 'adresses'; back?: Overlay }
+  | { k: 'adresses'; back?: Overlay; id?: string }
   | { k: 'films'; back?: Overlay; id?: string }
   | { k: 'activity' };
 
@@ -294,10 +294,15 @@ const App: React.FC = () => {
   }, [user?.id, requestLender, lenderCard]);
 
   const logout = async () => { await signOut(auth); setOverlay(null); setTab('home'); window.scrollTo(0, 0); };
-  // La page des articles est prête avant le premier toucher : la coupure peut s'ouvrir sans attendre
-  useEffect(() => { if (!user) return; const t = setTimeout(() => { import('./components/v2/Articles').catch(() => undefined); }, 1500); return () => clearTimeout(t); }, [user?.id]);
+  // Les pages à lire sont prêtes avant le premier toucher : l'objet peut s'ouvrir sans attendre
+  useEffect(() => { if (!user) return; const t = setTimeout(() => { import('./components/v2/Articles').catch(() => undefined); import('./components/v2/Films').catch(() => undefined); import('./components/v2/Adresses').catch(() => undefined); }, 1500); return () => clearTimeout(t); }, [user?.id]);
   const close = () => { setOverlay(null); };
-  const openLoan = (l: Loan) => { setOverlay(l.status === 'pending_borrower' && l.borrowerUid === user?.id ? { k: 'sign', id: l.id } : { k: 'loan', id: l.id }); window.scrollTo(0, 0); };
+  const openLoan = (l: Loan) => {
+    if (l.status === 'pending_borrower' && l.borrowerUid === user?.id) setOverlay({ k: 'sign', id: l.id });
+    else if (l.status === 'requested' || !loans.some(x => x.id === l.id)) setOverlay({ k: 'loan', id: l.id }); // demande à traiter : sans mouvement
+    else return openPaper(l.id, () => setOverlay({ k: 'loan', id: l.id }));
+    window.scrollTo(0, 0);
+  };
 
   // ---------- Avant connexion
   if (!authReady) return <Splash />;
@@ -365,8 +370,8 @@ const App: React.FC = () => {
         case 'jambo': return <Suspense fallback={<Splash />}><Jambo playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'bac': return <Suspense fallback={<Splash />}><Bac playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'wiseman': return <Suspense fallback={<Splash />}><Wiseman playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
-        case 'films': return <Suspense fallback={<Splash />}><FilmsScreen initialId={overlay.id} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
-        case 'adresses': return <Suspense fallback={<Splash />}><AdressesScreen onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
+        case 'films': return <Suspense fallback={<Splash />}><FilmsScreen initialId={overlay.id} onBack={() => closePaper(overlay.id, () => setOverlay(overlay.back || null), homeY.current)} /></Suspense>;
+        case 'adresses': return <Suspense fallback={<Splash />}><AdressesScreen initialId={overlay.id} onBack={() => closePaper(overlay.id, () => setOverlay(overlay.back || null), homeY.current)} /></Suspense>;
         case 'info': return <Suspense fallback={<Splash />}><InfoScreen initialScope={overlay.scope} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'mot': return <Suspense fallback={<Splash />}><Mot onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'radio': return <Suspense fallback={<Splash />}><RadioScreen initialId={overlay.id} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
@@ -410,7 +415,7 @@ const App: React.FC = () => {
             return <RequestReview loan={l} user={user} profile={profile} loans={loans} onBack={close} onChanged={refreshLoans}
               onModify={(friend, amount, dueDate) => setOverlay({ k: 'new', prefill: { friend, amount, dueDate, counterOf: l.id } })} />;
           }
-          return <LoanDetail loan={l} user={user} profile={profile} onBack={close} onChanged={refreshLoans} onEdit={x => setOverlay({ k: 'new', edit: x })} />;
+          return <LoanDetail loan={l} user={user} profile={profile} onBack={() => closePaper(l.id, close, homeY.current)} onChanged={refreshLoans} onEdit={x => setOverlay({ k: 'new', edit: x })} />;
         }
         case 'borrower':
           return <BorrowerSpace user={user} profile={profile} loans={loans} loading={loading} onOpenLoan={openLoan}
@@ -430,12 +435,14 @@ const App: React.FC = () => {
     + loans.filter(l => l.borrowerUid === user.id && l.status === 'pending_borrower').length;
   const hasBorrowerSide = loans.some(l => l.borrowerUid === user.id);
   const goTab = (t: MainTab) => { setTab(t); window.scrollTo(0, 0); };
+  // Ouvrir une page depuis l'objet touché (utils/motion.ts), ou simplement
+  const paper = (id: string | undefined, o: Overlay) => id ? openPaper(id, () => setOverlay(o)) : setOverlay(o);
   const nav: Nav = {
     onTab: goTab, onActivity: () => setOverlay({ k: 'activity' }),
-    onArticles: id => { const go = () => setOverlay({ k: 'articles', id }); id ? openPaper(id, go) : go(); }, onInfo: scope => setOverlay({ k: 'info', scope }),
+    onArticles: id => paper(id, { k: 'articles', id }), onInfo: scope => setOverlay({ k: 'info', scope }),
     onEvents: id => setOverlay({ k: 'events', id }), onMot: () => setOverlay({ k: 'mot' }),
     onJambo: () => setOverlay({ k: 'jambo' }), onBac: () => setOverlay({ k: 'bac' }), onWiseman: () => setOverlay({ k: 'wiseman' }),
-    onRadio: () => goTab('podcasts'), onVendredi: () => goTab('amis'), onAdresses: () => setOverlay({ k: 'adresses' }), onFilms: () => setOverlay({ k: 'films' }),
+    onRadio: () => goTab('podcasts'), onVendredi: () => goTab('amis'), onAdresses: id => paper(id, { k: 'adresses', id }), onFilms: id => paper(id, { k: 'films', id }),
   };
   const lenderProps = {
     user, profile, loans, loading, onOpenLoan: openLoan,

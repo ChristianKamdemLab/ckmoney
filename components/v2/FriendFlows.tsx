@@ -484,7 +484,7 @@ export const BorrowerSpace: React.FC<{
     else if (l.status === 'delay_requested') { sub = 'Délai demandé'; color = C.ochreText; }
     else sub = s.nextInstallment ? `${euro2(s.nextInstallment.outstanding, l.currency)} ${relDays(s.nextInstallment.dueDate)}` : '';
     return (
-      <button key={l.id} onClick={() => p.onOpenLoan(l)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
+      <button key={l.id} data-paper={l.id} onClick={() => p.onOpenLoan(l)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ background: C.card, borderTop: i ? `1px solid ${C.line}` : undefined }}>
         <Avatar name={lenderName(l)} />
         <div className="flex-1 min-w-0">
           <div className="text-[15px] font-semibold truncate">{lenderName(l)}</div>

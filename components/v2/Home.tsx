@@ -44,7 +44,7 @@ export interface Nav {
   onInfo: (scope?: InfoScope) => void;
   onEvents: (id?: string) => void;
   onMot: () => void; onJambo: () => void; onBac: () => void; onWiseman: () => void;
-  onRadio: () => void; onVendredi: () => void; onAdresses: () => void; onFilms: () => void;
+  onRadio: () => void; onVendredi: () => void; onAdresses: (id?: string) => void; onFilms: (id?: string) => void;
 }
 
 const SCOPE_DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.mango, monde: C.coral };
@@ -170,22 +170,22 @@ const Table: React.FC<{ name: string; avatar: string; unread: number; day?: Info
 };
 
 /** Séries et films (27/11) : l'image entière de la bande-annonce, sur l'accueil et dans Entre amis. */
-const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: recos, onOpen }) => (!recos.length ? null : (
+const FilmsRail: React.FC<{ films: Film[]; onOpen: (id?: string) => void }> = ({ films: recos, onOpen }) => (!recos.length ? null : (
   <>
-    <Section title="Mes séries et films" action="Tout voir" onAction={onOpen} />
+    <Section title="Mes séries et films" action="Tout voir" onAction={() => onOpen()} />
     <Rail wide>
-      {recos.map((f, i) => <Photo key={f.id} img={f.poster || (f.trailer ? trailerImage(f.trailer, 'hq') : '') || undefined} title={f.title} sub={FILM_KIND[f.kind]} tilt={i % 2 ? 1 : -1} onClick={onOpen}
+      {recos.map((f, i) => <Photo key={f.id} img={f.poster || (f.trailer ? trailerImage(f.trailer, 'hq') : '') || undefined} title={f.title} sub={FILM_KIND[f.kind]} tilt={i % 2 ? 1 : -1} paper={f.id} onClick={() => onOpen(f.id)}
         badge={<span className="shrink-0 px-2 py-[2px] rounded-full text-[12px] font-extrabold" style={{ background: C.mango }}>{String(f.rating).replace('.', ',')}/10</span>} />)}
     </Rail>
   </>
 ));
 
 /** Mes adresses (27/11) : la photo du lieu, son nom et le budget, comme le Vendredi Show. */
-const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places, onOpen }) => (!places.length ? null : (
+const PlacesRail: React.FC<{ places: Place[]; onOpen: (id?: string) => void }> = ({ places, onOpen }) => (!places.length ? null : (
   <>
-    <Section title="Mes adresses" action="Tout voir" onAction={onOpen} />
+    <Section title="Mes adresses" action="Tout voir" onAction={() => onOpen()} />
     <Rail wide>
-      {places.map((p, i) => <Photo key={p.id} img={p.image || undefined} icon="pin" title={p.name} sub={p.budget || p.address} tilt={i % 2 ? -1 : 1} onClick={onOpen} />)}
+      {places.map((p, i) => <Photo key={p.id} img={p.image || undefined} icon="pin" title={p.name} sub={p.budget || p.address} tilt={i % 2 ? -1 : 1} paper={p.id} onClick={() => onOpen(p.id)} />)}
     </Rail>
   </>
 ));
@@ -459,7 +459,7 @@ export const FriendProfile: React.FC<{
         </Paper>
         <Paper>
           <ListRow first icon="pin" title="Mes adresses" onClick={p.nav.onAdresses} />
-          <ListRow icon="glass" title="Films et séries" onClick={p.nav.onFilms} />
+          <ListRow icon="glass" title="Films et séries" onClick={() => p.nav.onFilms()} />
         </Paper>
         <div className="rounded-2xl p-4" style={{ background: C.card }}>
           <div className="text-[15px] font-bold">Toi aussi, prête à tes proches</div>
