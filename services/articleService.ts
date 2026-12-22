@@ -11,6 +11,10 @@ const fromDoc = (id: string, d: any): Article => ({
 });
 
 /** Articles publiés (+ brouillons de l'auteur), du plus récent au plus ancien ; brouillons en tête. */
+// Les articles publiés déjà reçus : la page s'ouvre tout de suite, puis se met à jour (22/12)
+let memory: Article[] | null = null;
+export const peekArticles = () => memory;
+
 export const listArticles = async (uid: string, isAuthor: boolean): Promise<Article[]> => {
   const col = collection(db, 'articles');
   const [pub, own] = await Promise.all([
@@ -20,9 +24,11 @@ export const listArticles = async (uid: string, isAuthor: boolean): Promise<Arti
   const map = new Map<string, Article>();
   pub.docs.forEach(d => map.set(d.id, fromDoc(d.id, d.data())));
   own?.docs.forEach(d => map.set(d.id, fromDoc(d.id, d.data())));
-  return [...map.values()].sort((a, b) =>
+  const all = [...map.values()].sort((a, b) =>
     (a.status === 'draft' ? 0 : 1) - (b.status === 'draft' ? 0 : 1)
     || (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt));
+  memory = all.filter(a => a.status === 'published');
+  return all;
 };
 
 export type ArticleInput = { id?: string; title: string; body: string; status: 'published' | 'draft'; publishedAt?: string };

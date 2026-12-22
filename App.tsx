@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState, ErrorInfo, ReactNode, Suspense, lazy } from 'react';
+import { openPaper, closePaper } from './utils/motion';
 import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './services/firebase';
 import { Loan, Profile, User, Invite, isProfileComplete } from './types';
@@ -293,6 +294,8 @@ const App: React.FC = () => {
   }, [user?.id, requestLender, lenderCard]);
 
   const logout = async () => { await signOut(auth); setOverlay(null); setTab('home'); window.scrollTo(0, 0); };
+  // La page des articles est prête avant le premier toucher : la coupure peut s'ouvrir sans attendre
+  useEffect(() => { if (!user) return; const t = setTimeout(() => { import('./components/v2/Articles').catch(() => undefined); }, 1500); return () => clearTimeout(t); }, [user?.id]);
   const close = () => { setOverlay(null); };
   const openLoan = (l: Loan) => { setOverlay(l.status === 'pending_borrower' && l.borrowerUid === user?.id ? { k: 'sign', id: l.id } : { k: 'loan', id: l.id }); window.scrollTo(0, 0); };
 
@@ -358,7 +361,7 @@ const App: React.FC = () => {
       switch (overlay.k) {
         case 'legal': return <LegalDocs view={overlay.v} onClose={close} />;
         case 'activity': return <ActivityScreen user={user} loans={loans} isLender={isLender} onBack={close} onOpenLoan={openLoan} />;
-        case 'articles': return <Suspense fallback={<Splash />}><ArticlesScreen user={user} isAuthor={isAdmin} initialId={overlay.id} prefill={overlay.prefill} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
+        case 'articles': return <Suspense fallback={<Splash />}><ArticlesScreen user={user} isAuthor={isAdmin} initialId={overlay.id} prefill={overlay.prefill} onBack={() => closePaper(overlay.id, () => setOverlay(overlay.back || null), homeY.current)} /></Suspense>;
         case 'jambo': return <Suspense fallback={<Splash />}><Jambo playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'bac': return <Suspense fallback={<Splash />}><Bac playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'wiseman': return <Suspense fallback={<Splash />}><Wiseman playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
@@ -429,7 +432,7 @@ const App: React.FC = () => {
   const goTab = (t: MainTab) => { setTab(t); window.scrollTo(0, 0); };
   const nav: Nav = {
     onTab: goTab, onActivity: () => setOverlay({ k: 'activity' }),
-    onArticles: id => setOverlay({ k: 'articles', id }), onInfo: scope => setOverlay({ k: 'info', scope }),
+    onArticles: id => { const go = () => setOverlay({ k: 'articles', id }); id ? openPaper(id, go) : go(); }, onInfo: scope => setOverlay({ k: 'info', scope }),
     onEvents: id => setOverlay({ k: 'events', id }), onMot: () => setOverlay({ k: 'mot' }),
     onJambo: () => setOverlay({ k: 'jambo' }), onBac: () => setOverlay({ k: 'bac' }), onWiseman: () => setOverlay({ k: 'wiseman' }),
     onRadio: () => goTab('podcasts'), onVendredi: () => goTab('amis'), onAdresses: () => setOverlay({ k: 'adresses' }), onFilms: () => setOverlay({ k: 'films' }),

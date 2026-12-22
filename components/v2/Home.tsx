@@ -94,7 +94,7 @@ const Section: React.FC<{ title: string; action?: string; onAction?: () => void 
 );
 
 const Rail: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ children, wide }) => (
-  <div className={`flex overflow-x-auto px-5 ${wide ? 'gap-4 pt-1 pb-3' : 'gap-3 pb-1'}`} style={{ scrollbarWidth: 'none' }}>{children}</div>
+  <div data-rail className={`flex overflow-x-auto px-5 ${wide ? 'gap-4 pt-1 pb-3' : 'gap-3 pb-1'}`} style={{ scrollbarWidth: 'none' }}>{children}</div>
 );
 
 const motState = (): MotState => {
@@ -136,7 +136,7 @@ const Clipping: React.FC<{ a: Article; tilt: number; onClick: () => void }> = ({
   const label = 'text-[12px] font-extrabold tracking-[.06em] uppercase truncate';
   return (
     <button onClick={onClick} className="shrink-0 w-[252px] self-start text-left">
-      <span className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
+      <span data-paper={a.id} className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
         <span className="flex flex-col h-[152px] px-4 pt-4 pb-5" style={{ background: press ? PAPER : C.night, color: press ? C.ink : C.nightText, clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 99%)' }}>
           {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className={`min-w-0 ${label}`} style={{ color: C.mute }}>{pressCover(a).label}</span></span> : <span className={label} style={{ color: C.mango }}>CKLabs</span>}
           <span className="mt-2 text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
@@ -305,7 +305,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
     </div>
   );
   // Sur la table, la carte est un papier ; l'actu en 3 points, une page de journal ; un texte CKLabs, du papier nuit
-  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
+  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper paper={it.points ? undefined : it.key} style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
 
   return (
     <Screen bottomPad bg={CLOTH}>

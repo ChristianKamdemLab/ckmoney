@@ -52,7 +52,7 @@ export const PlaceCard: React.FC<{ p: Place; onEdit?: () => void }> = ({ p, onEd
     <div className="mt-4 flex flex-col gap-2 text-[13.5px]" style={{ color: C.text2 }}>
       {p.budget && <div className="flex gap-2"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="ticket" size={17} /></span>{p.budget}</div>}
       {p.hours && <div className="flex gap-2"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="clock" size={17} /></span>{p.hours}</div>}
-      {p.address && <a href={mapsUrl({ venue: p.name.split(' · ')[0], address: p.address })} target="_blank" rel="noopener noreferrer" className="flex gap-2 underline-offset-2 hover:underline"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="pin" size={17} /></span>{p.address}</a>}
+      {p.address && <a href={mapsUrl({ venue: p.name.split(' · ')[0], address: p.address })} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 min-h-[44px] -my-1 underline-offset-2 hover:underline"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="pin" size={17} /></span>{p.address}</a>}
     </div>
     {/* « Voir le lieu » : la fiche Google Maps (photos, avis, horaires), même sans site ; le site en plus s'il existe */}
     <div className={`mt-4 grid gap-2 ${p.url ? 'grid-cols-2' : 'grid-cols-1'}`}>

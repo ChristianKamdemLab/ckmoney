@@ -54,6 +54,26 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .ck-steam { animation: ck-steam 3.2s ease-in-out infinite; }
 @keyframes ck-set { from { translate: 0 -46px; scale: 1.14; } }
 @keyframes ck-steam { 0% { translate: 0 8px; opacity: 0; } 40% { opacity: .8; } 100% { translate: 0 -14px; opacity: 0; } }
+/* La coupure devient l'article (utils/motion.ts). Le doigt passe à travers : jamais d'attente. */
+.ck-page { view-transition-name: ck-paper; }
+::view-transition { pointer-events: none; }
+:root { view-transition-name: none; } /* seul le papier bouge : le bouton Retour répond pendant le mouvement */
+::view-transition-group(ck-paper) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-image-pair(ck-paper) { overflow: hidden; }
+::view-transition-old(ck-paper), ::view-transition-new(ck-paper) { width: 100%; height: auto; mix-blend-mode: normal; }
+::view-transition-new(ck-paper) { animation: none; }
+/* L'ancien papier s'efface vite, au-dessus du nouveau : jamais deux textes l'un sur l'autre */
+::view-transition-old(ck-paper) { z-index: 1; animation: ck-leave .13s .02s ease-out both; }
+@keyframes ck-leave { to { opacity: 0; } }
+/* « J'y vais » : l'assiette rebondit, le compteur saute, le verre se remplit. */
+.ck-bounce { animation: ck-bounce .5s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes ck-bounce { 25% { scale: .92; rotate: -4deg; } 60% { scale: 1.06; rotate: 3deg; } }
+.ck-pop { animation: ck-pop .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes ck-pop { from { scale: .4; } }
+.ck-glass { animation: ck-glass 1.15s ease-out both; }
+@keyframes ck-glass { 0% { scale: .3; opacity: 0; translate: 0 14px; } 18%, 78% { scale: 1; opacity: 1; translate: 0 0; } 100% { scale: 1; opacity: 0; translate: 0 -16px; } }
+.ck-pour { animation: ck-pour .5s .15s ease-out both; }
+@keyframes ck-pour { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 /* Un bouton mangue ou corail se perdrait sur le bandeau mangue : il passe en bleu nuit. */
 .ck-on-mango button { background: #0E1533 !important; color: #fff !important; }
 /* L'ardoise se déchire au remboursement complet ; la lampe du vendredi soir respire. */
@@ -68,4 +88,6 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   .ck-half-l, .ck-half-r, .ck-quittes { transition: none; }
   .ck-lamp { animation: none; }
   .ck-obj, .ck-set, .ck-steam { animation: none; transition: none; }
+  .ck-bounce, .ck-pop, .ck-pour { animation: none; }
+  .ck-glass { display: none; }
 }

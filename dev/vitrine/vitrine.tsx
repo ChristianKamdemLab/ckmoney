@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../index.css';
+import { openPaper, closePaper } from '../../utils/motion';
 import ArticlesScreen from '../../components/v2/Articles';
 import Jambo, { JamboTable } from '../../components/v2/Jambo';
 import LenderTabs from '../../components/v2/LenderTabs';
@@ -131,7 +132,9 @@ import { TableLook } from '../../components/v2/tableLook';
 if (v.startsWith('shell')) {
   const Shell = () => {
     const [tab, setTab] = React.useState<MainTab>((new URLSearchParams(location.search).get('tab') as MainTab) || 'home');
-    const nav: any = new Proxy({}, { get: (_t, k) => k === 'onTab' ? setTab : () => {} });
+    // Les articles s'ouvrent vraiment, avec le même mouvement que dans App.tsx
+    const [art, setArt] = React.useState<string | null>(null), homeY = React.useRef(0);
+    const nav: any = new Proxy({}, { get: (_t, k) => k === 'onTab' ? setTab : k === 'onArticles' ? (id: string) => { homeY.current = window.scrollY; openPaper(id, () => setArt(id)); } : () => {} });
     const fake: any[] = [{ id: 'l1', lenderUid: 'me', borrowerUid: 'b1', borrowerName: 'Ami Test', lenderName: 'Christian', amount: 300, currency: 'EUR', status: 'active', loanDate: '2026-10-20', repaymentDate: '2026-11-20', dueDate: '2026-11-20', firstDueDate: '2026-11-20', repaymentType: 'single', createdAt: '2026-10-20T10:00:00Z', payments: [], installments: 1, frequency: 'once' },
       { id: 'd1', lenderUid: 'me', borrowerUid: 'b2', borrowerNickname: 'Inès', borrowerName: 'Inès', amount: 20, currency: 'EUR', status: 'declined', initiatedBy: 'borrower', createdAt: new Date(Date.now() - 6 * 86400_000).toISOString(), payments: [], schedule: [] }];
     // La table : ?cas=declare|partiel|semaine|total|aucun, ?soir=1, ?anniv=1
@@ -143,6 +146,7 @@ if (v.startsWith('shell')) {
     const homeLoans = cas ? cases[cas] : fake;
     // Vue d'un proche qui emprunte : ?proche=1
     const proche = q.get('proche') === '1', sesPrêts = homeLoans.map(l => ({ ...l, lenderUid: 'chris', lenderName: 'Christian Kamdem', borrowerUid: 'me' })) as any[];
+    if (art) return <TableLook.Provider value><ArticlesScreen user={user} isAuthor={false} initialId={art} onBack={() => closePaper(art, () => setArt(null), homeY.current)} /></TableLook.Provider>;
     return (<TableLook.Provider value>
       {tab === 'home' && <HomeTab user={user} profile={{ fullName: 'Christian Kamdem', birthDate: q.get('anniv') ? `1990-${iso(0).slice(5)}` : '' } as any} loans={proche ? sesPrêts : homeLoans} isLender={!proche} nav={nav} fridayNight={q.get('soir') === '1'} canPreview={!proche} />}
       {tab === 'actu' && <ActuTab user={user} nav={nav} />}

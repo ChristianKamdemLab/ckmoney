@@ -30,8 +30,9 @@ export const TableBand: React.FC<{ title: React.ReactNode; sub?: React.ReactNode
 );
 
 /** Un papier posé bien droit : les listes et les cartes à lire. */
-export const Paper: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties }> = ({ children, className = '', style }) => (
-  <div className={`rounded-[4px] ${className}`} style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}`, ...style }}>{children}</div>
+/** `paper` : l'article que ce papier ouvre (utils/motion.ts). */
+export const Paper: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties; paper?: string }> = ({ children, className = '', style, paper }) => (
+  <div data-paper={paper} className={`rounded-[4px] ${className}`} style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}`, ...style }}>{children}</div>
 );
 
 /** Le journal plié (Actu). */

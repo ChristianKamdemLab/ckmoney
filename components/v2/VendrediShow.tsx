@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { C, Icon, Sheet, Field, Button, Note, Toast, inputClass, inputStyle, dateFr } from './ui';
 import { SHADOW, NIGHT_SHADOW } from './tableLook';
 import { getShow, pickShow, addShow, removeShow } from '../../services/vendrediService';
+import { tick } from '../../utils/motion';
 import type { Show, ShowChoice } from '../../utils/vendrediShow';
 
 // « Vendredi Show » (26/11) : la rangée des plans pour vendredi soir, sans vote. Chacun touche « J'y vais »
@@ -18,14 +19,28 @@ const Cover: React.FC<{ c: ShowChoice; h: number }> = ({ c, h }) => (
   </span>
 );
 
+/** « J'y vais » : un verre se remplit au-dessus de l'assiette, puis s'en va. Il ne prend jamais le doigt. */
+const Glass = () => (
+  <span aria-hidden="true" className="ck-glass absolute inset-0 flex items-center justify-center pointer-events-none">
+    <svg width="78" height="92" viewBox="0 0 84 98">
+      <path d="M58 26 70 4" stroke={C.teal} strokeWidth="4" strokeLinecap="round" />
+      <path d="M8 20H76L42 58Z" fill="#fff" stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />
+      <path className="ck-pour" d="M17 28H67L42 55Z" fill={C.coral} />
+      <path d="M42 58V86" stroke={C.ink} strokeWidth="4" /><path d="M24 88H60" stroke={C.ink} strokeWidth="5" strokeLinecap="round" />
+      <circle cx="16" cy="19" r="12" fill={C.mango} stroke={C.ink} strokeWidth="2.5" />
+    </svg>
+  </span>
+);
+
 /** Sur la table : le plan servi dans une assiette. */
-const Plate: React.FC<{ c: ShowChoice; night?: boolean }> = ({ c, night }) => (
-  <span className="relative block w-[136px] h-[136px] rounded-full p-[11px]" style={{ background: '#fff', boxShadow: `6px 7px 0 ${night ? NIGHT_SHADOW : SHADOW}` }}>
+const Plate: React.FC<{ c: ShowChoice; night?: boolean; cheers?: boolean }> = ({ c, night, cheers }) => (
+  <span className={`relative block w-[136px] h-[136px] rounded-full p-[11px] ${cheers ? 'ck-bounce' : ''}`} style={{ background: '#fff', boxShadow: `6px 7px 0 ${night ? NIGHT_SHADOW : SHADOW}` }}>
     <span className="relative overflow-hidden block w-full h-full rounded-full" style={{ background: c.kind === 'home' ? C.mango : C.night, color: c.kind === 'home' ? C.ink : C.mango, border: `2px solid ${C.border}` }}>
       <span className="absolute inset-0 flex items-center justify-center"><Icon name={c.kind === 'home' ? 'home' : 'pin'} size={34} /></span>
 {c.image && <img src={c.image} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />}
     </span>
-    {c.count > 0 && <span className="absolute left-1/2 -translate-x-1/2 -bottom-1 px-2 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{going(c)}</span>}
+    {cheers && <Glass />}
+    {c.count > 0 && <span key={c.count} className="ck-pop absolute left-1/2 -translate-x-1/2 -bottom-1 px-2 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{going(c)}</span>}
   </span>
 );
 
@@ -39,6 +54,8 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
   const [form, setForm] = useState({ name: '', address: '', url: '' });
   const [busy, setBusy] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [cheers, setCheers] = useState('');
+  useEffect(() => { if (!cheers) return; const t = setTimeout(() => setCheers(''), 1200); return () => clearTimeout(t); }, [cheers]);
   useEffect(() => { getShow().then(setShow).catch(() => undefined); }, []);
   if (!show) return (
     <div aria-hidden="true" className={`px-5 ${standalone ? 'pt-2' : 'pt-7'}`}>
@@ -53,7 +70,15 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
     catch (e: any) { setToast(e?.message === 'deja' ? 'Ton chill est déjà dans la liste.' : e?.message === 'complet' ? 'La liste de la semaine est pleine.' : "Ça n'a pas marché, réessaie."); return false; }
     finally { setBusy(''); }
   };
-  const pick = (c: ShowChoice) => act(c.id, () => pickShow(c.me ? null : c.id), c.me ? undefined : c.kind === 'home' ? `C'est noté, on prévient ${c.name.replace(/^Chill chez /, '')}` : "C'est noté, à vendredi !");
+  // La réponse s'affiche sous le doigt, sans attendre le réseau ; en cas d'échec, tout revient comme avant
+  const pick = async (c: ShowChoice) => {
+    if (busy) return;
+    const before = show, on = !c.me;
+    tick(); setCheers(on ? c.id : '');
+    setShowState({ ...before, choices: before.choices.map(x => { const me = on && x.id === c.id; return { ...x, me, count: Math.max(0, x.count + (me ? 1 : 0) - (x.me ? 1 : 0)) }; }) });
+    if (!await send(c)) { setCheers(''); setShowState(before); }
+  };
+  const send = (c: ShowChoice) => act(c.id, () => pickShow(c.me ? null : c.id), c.me ? undefined : c.kind === 'home' ? `C'est noté, on prévient ${c.name.replace(/^Chill chez /, '')}` : "C'est noté, à vendredi !");
   const submit = async () => {
     const ok = await act('add', () => addShow(kind === 'home' ? { kind, address: form.address } : { kind, ...form }), kind === 'home' ? 'Ton chill est proposé' : 'Lieu ajouté');
     if (ok) { setAdding(false); setForm({ name: '', address: '', url: '' }); }
@@ -74,13 +99,13 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
         {show.choices.map(c => (
           <div key={c.id} className="shrink-0 w-[136px]">
             <button onClick={() => setOpen(c)} className="block w-full text-left">
-              <Plate c={c} night={night} />
+              <Plate c={c} night={night} cheers={cheers === c.id} />
               <span className="text-[14px] font-extrabold leading-[1.3] line-clamp-1 mt-3">{c.name}</span>
               <span className="text-[12.5px] line-clamp-1" style={{ color: soft }}>{c.sub || ' '}</span>
             </button>
-            <button onClick={() => pick(c)} disabled={busy === c.id} className="mt-2 w-full h-11 rounded-xl text-[13.5px] font-extrabold flex items-center justify-center gap-1.5"
+            <button onClick={() => pick(c)} aria-pressed={c.me} className="mt-2 w-full h-11 transition-colors rounded-xl text-[13.5px] font-extrabold flex items-center justify-center gap-1.5"
               style={c.me ? { background: C.green, color: '#fff' } : { background: C.card, color: C.ink, border: `1.5px solid ${C.border}` }}>
-              {busy === c.id ? '…' : c.me ? <><Icon name="check" size={15} /> J'y vais</> : "J'y vais"}
+              {c.me ? <><Icon name="check" size={15} /> J'y vais</> : "J'y vais"}
             </button>
           </div>
         ))}
