@@ -27,3 +27,4 @@ export const importArticles = async () => [];
 export const deleteArticle = async () => undefined;
 export type ArticleInput = any;
 export const fetchAudio = async (_id: string) => '';
+export const peekArticles = () => list.filter(a => a.status === 'published');

@@ -116,9 +116,10 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
   const ibanWa = `https://wa.me/${(loan.borrowerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(ibanText)}`;
   const dailyLate = lateRate && s.overdueAmount > 0 ? Math.round(s.overdueAmount * lateRate / 100 / 365 * 100) / 100 : 0;
 
+  const [justPaid, setJustPaid] = useState(false); // la pastille se pose comme un tampon
   const run = async (key: string, fn: () => Promise<void>, ok: string) => {
     setBusy(key);
-    try { await fn(); setToast(ok); setSheet(null); setFix(null); onChanged(); }
+    try { await fn(); setToast(ok); if (key === 'pay') setJustPaid(true); setSheet(null); setFix(null); onChanged(); }
     catch (e) { console.error(e); setToast("Ça n'a pas marché, réessaie."); }
     finally { setBusy(null); }
   };
@@ -166,7 +167,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               <Avatar name={other} size={44} />
               <div className="min-w-0">
                 <div className="text-[17px] font-extrabold truncate">{isLender ? other : `Prêt de ${other}`}</div>
-                <div className="flex flex-wrap gap-1.5 mt-1">{pills.map(([t, bg, fg]) => <span key={t} className="inline-block text-[13px] font-extrabold px-2.5 py-[3px] rounded-full" style={{ background: bg, color: fg }}>{t}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5 mt-1">{pills.map(([t, bg, fg]) => <span key={t} className={`${justPaid && t === 'Paiement à confirmer' ? 'ck-stamp ' : ''}inline-block text-[13px] font-extrabold px-2.5 py-[3px] rounded-full`} style={{ background: bg, color: fg }}>{t}</span>)}</div>
               </div>
             </div>
             {pending ? (
@@ -192,7 +193,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           // Sur la table (21/12) : le même ticket que l'ardoise de l'accueil, bordé de rouge en retard
           <div className="relative overflow-hidden px-5 pt-[max(env(safe-area-inset-top),10px)] pb-7" style={{ background: C.mango }}>
             <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />
-            <div className="relative">{back}<div className="mt-1 mr-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}><Ticket red={!pending && !done && s.isOverdue}>{sum}</Ticket></div></div>
+            <div className="relative">{back}<div className="ck-page mt-1 mr-2" style={{ filter: `drop-shadow(7px 9px 0 ${SHADOW})` }}><Ticket red={!pending && !done && s.isOverdue}>{sum}</Ticket></div></div>
           </div>
         );
       })()}

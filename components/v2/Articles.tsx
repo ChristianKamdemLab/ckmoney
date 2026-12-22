@@ -3,7 +3,7 @@ import { Article, User } from '../../types';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Avatar, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
 import { PAPER, SHADOW } from './tableLook';
 import { pressCover, CK_COVER, BrandTag } from './pressLook';
-import { listArticles, saveArticle, importArticles, deleteArticle, savePress, ArticleInput, PressInput } from '../../services/articleService';
+import { listArticles, peekArticles, saveArticle, importArticles, deleteArticle, savePress, ArticleInput, PressInput } from '../../services/articleService';
 import { parseBody, blocksToBody, readMinutes, frTypo, Block, shareUrl } from '../../utils/articleText';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { shareArticlePdf, PdfArticle } from '../../utils/articlePdf';
@@ -115,7 +115,7 @@ const ShareSheet: React.FC<{ s: Share; press?: boolean }> = ({ s, press }) => (
 );
 
 /** Sur la table, l'article est une page de journal posée sur la nappe ; sinon, à même l'écran. */
-const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => <article className="mx-3 mt-1 mb-8 px-4 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>;
+const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => <article className="ck-page mx-3 mt-1 mb-8 px-4 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>;
 
 const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () => void; onEdit: () => void }> = ({ article: a, isAuthor, onBack, onEdit }) => {
   useEffect(() => { window.scrollTo(0, 0); }, [a.id]);
@@ -419,7 +419,7 @@ const Editor: React.FC<{ initial?: Article; onBack: () => void; onSaved: (id?: s
 type Filter = 'all' | 'own' | 'press' | `src:${string}`;
 
 const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => void; initialId?: string; prefill?: Partial<PressInput> }> = ({ user, isAuthor, onBack, initialId, prefill }) => {
-  const [list, setList] = useState<Article[] | null>(null);
+  const [list, setList] = useState<Article[] | null>(peekArticles);
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<{ k: 'list' } | { k: 'read'; id: string } | { k: 'edit'; id?: string } | { k: 'press'; id?: string; prefill?: Partial<PressInput> }>(
     prefill && isAuthor ? { k: 'press', prefill } : initialId ? { k: 'read', id: initialId } : { k: 'list' });
@@ -434,7 +434,7 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
   useEffect(() => { markSeen('articles'); }, []);
   const fresh = (a: Article) => isNewSince(a.publishedAt, since);
 
-  const load = () => listArticles(user.id, isAuthor).then(l => { setList(l); setFailed(false); }).catch(() => { setFailed(true); setList([]); });
+  const load = () => listArticles(user.id, isAuthor).then(l => { setList(l); setFailed(false); }).catch(() => { setFailed(true); setList(l => l || []); });
   useEffect(() => { load(); }, [user.id, isAuthor]);
 
   const published = (list || []).filter(a => a.status === 'published');
@@ -476,7 +476,7 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
   return withToast(
     <Screen>
       <NightHeader onBack={onBack} title="Articles" accent={C.mango} desc="Les textes de Christian, signés CKLabs, et sa revue de presse. Réservés aux proches inscrits sur l'appli."
-        right={isAuthor ? <button onClick={() => setAddOpen(true)} aria-label="Ajouter un article" className="w-10 h-10 rounded-full flex items-center justify-center relative z-[1]" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={20} /></button> : undefined} />
+        right={isAuthor ? <button onClick={() => setAddOpen(true)} aria-label="Ajouter un article" className="w-11 h-11 rounded-full flex items-center justify-center relative z-[1]" style={{ background: C.mango, color: C.ink }}><Icon name="plus" size={20} /></button> : undefined} />
       {isAuthor && (
         <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Ajouter">
           <div className="flex flex-col gap-2.5">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { openPaper, closePaper, tick } from '../../utils/motion';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
 import { TableBand, Paper, CLOTH, PAPER, SHADOW } from './tableLook';
@@ -24,10 +25,10 @@ const ago = (iso: string) => {
 /** Vignette : 16:9 pour une vidéo, carrée pour un podcast ou un son. */
 // Vignette au même format pour tous (27/11) : 16/9. Une pochette carrée (podcast) est posée entière
 // sur un fond flou de la même image, au lieu d'être recadrée ou de décaler le texte.
-const Thumb: React.FC<{ item: Pick<RadioItem, 'thumbnail' | 'kind' | 'title'>; width?: number }> = ({ item, width = 116 }) => {
+const Thumb: React.FC<{ item: Pick<RadioItem, 'thumbnail' | 'kind' | 'title'>; width?: number; paper?: string }> = ({ item, width = 116, paper }) => {
   const video = item.kind === 'video';
   return (
-    <div className="relative shrink-0 rounded-xl overflow-hidden" style={{ width, height: Math.round(width * 9 / 16), background: C.ink }}>
+    <div data-paper={paper} className="relative shrink-0 rounded-xl overflow-hidden" style={{ width, height: Math.round(width * 9 / 16), background: C.ink }}>
       {item.thumbnail
         ? video
           ? <img src={item.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -82,8 +83,8 @@ const Player: React.FC<{ item: RadioItem }> = ({ item }) => {
   );
 };
 
-const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEdit: (i: RadioItem) => void; onChanged: () => void }> = ({ id, isAuthor, onBack, onEdit, onChanged }) => {
-  const [data, setData] = useState<{ item: RadioItem; comments: RadioComment[] } | null>(null);
+const Reader: React.FC<{ id: string; initial?: RadioItem; isAuthor: boolean; onBack: () => void; onEdit: (i: RadioItem) => void; onChanged: () => void }> = ({ id, initial, isAuthor, onBack, onEdit, onChanged }) => {
+  const [data, setData] = useState<{ item: RadioItem; comments: RadioComment[] } | null>(initial ? { item: initial, comments: [] } : null);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<RadioComment | null>(null);
@@ -162,14 +163,14 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
       <div className="flex items-center gap-2 text-[13px]">
         <span className="font-bold" style={{ color: C.ink }}>{c.mine ? 'Toi' : c.name}</span>
         <span style={{ color: C.mute }}>{ago(c.at)}</span>
-        {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto -my-2 -mr-2 min-h-[40px] px-3 text-[13px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
+        {c.canDelete && <button onClick={() => setRemove(c)} className="ml-auto -my-2 -mr-2 min-h-[44px] px-3 text-[13px] font-semibold" style={{ color: C.mute }}>Retirer</button>}
       </div>
       <p className="text-[15px] leading-snug mt-1 whitespace-pre-line" style={{ color: C.text2 }}>{withTags(c)}</p>
       <div className="flex items-center gap-4">
         {/* Zones tactiles de 40 px au moins, sans changer le dessin (revue UX du 30/11) */}
-        <button onClick={() => answer(c)} className="-ml-2 min-h-[40px] px-2 text-[13px] font-bold" style={{ color: C.mute }}>Répondre</button>
+        <button onClick={() => answer(c)} className="-ml-2 min-h-[44px] px-2 text-[13px] font-bold" style={{ color: C.mute }}>Répondre</button>
         {/* J'aime (30/11) : seul le nombre se voit, pas qui a aimé */}
-        <button onClick={() => like(c)} aria-label={c.liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={c.liked} className="ml-auto -mr-2 min-h-[40px] min-w-[44px] justify-end flex items-center gap-1 text-[13px] font-bold px-2" style={{ color: c.liked ? '#E0245E' : C.mute }}>
+        <button onClick={() => like(c)} aria-label={c.liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={c.liked} className="ml-auto -mr-2 min-h-[44px] min-w-[48px] justify-end flex items-center gap-1 text-[13px] font-bold px-2" style={{ color: c.liked ? '#E0245E' : C.mute }}>
           <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" fill={c.liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           {c.likes > 0 && c.likes}
         </button>
@@ -181,13 +182,13 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
     // bottomPad : dans l'onglet Podcasts, la zone de commentaire ne passe plus sous la barre du bas (27/11)
     <Screen bottomPad>
       <TopBar onBack={onBack} title="Radio CK" right={isAuthor ? <button onClick={() => onEdit(r)} className="text-[15px] font-semibold px-1" style={{ color: C.ochreText }}>Modifier</button> : undefined} />
-      <div className="px-5 pt-1"><Player item={r} /></div>
+      <div className="px-5 pt-1"><div className="ck-page rounded-2xl overflow-hidden"><Player item={r} /></div></div>
       <div className="px-5 pt-4">
         <div className="text-[12px] font-bold uppercase tracking-wide" style={{ color: C.ochreText }}>{KIND_LABEL[r.kind]} · {PLATFORM_LABEL[r.platform]}</div>
         <h1 className="text-[24px] font-extrabold leading-[1.22] mt-1.5">{r.title}</h1>
         {r.show && <div className="text-[15px] mt-1.5" style={{ color: C.text2 }}>{r.show}</div>}
         <div className="flex items-center gap-2 mt-3 flex-wrap">
-          <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 h-10 text-[14px] font-semibold mr-auto" style={{ color: C.ink }}>
+          <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 h-11 text-[14px] font-semibold mr-auto" style={{ color: C.ink }}>
             Ouvrir dans {PLATFORM_LABEL[r.platform]} <Icon name="arrow" size={16} />
           </a>
         </div>
@@ -251,7 +252,7 @@ const Reader: React.FC<{ id: string; isAuthor: boolean; onBack: () => void; onEd
             </div>
           )}
           <textarea ref={boxRef} value={text} onChange={e => onType(e.target.value)} rows={4} maxLength={MAX_COMMENT} aria-label="Ton commentaire"
-            placeholder={replyTo ? 'Ta réponse…' : comments.length ? 'Ajoute ton avis… (@ pour citer quelqu’un)' : 'Sois le premier à donner ton avis… (@ pour citer quelqu’un)'}
+            placeholder={replyTo ? 'Ta réponse…' : comments.length || r.commentCount ? 'Ajoute ton avis… (@ pour citer quelqu’un)' : 'Sois le premier à donner ton avis… (@ pour citer quelqu’un)'}
             className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} />
           {text.trim() && <Button busy={busy === 'send'} onClick={send}>Envoyer</Button>}
           {error && <Note tone="danger">{error}</Note>}
@@ -374,6 +375,7 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
   const [filter, setFilter] = useState<Filter>('all');
   const [view, setView] = useState<{ k: 'list' } | { k: 'read'; id: string } | { k: 'edit'; item?: RadioItem }>(initialId ? { k: 'read', id: initialId } : { k: 'list' });
   const [toast, setToast] = useState<string | null>(null);
+  const listY = React.useRef(0); // au retour, la liste reprend sa place
   const [since] = useState(() => seenAt('radio'));
   useEffect(() => { markSeen('radio'); }, []);
   const load = (fresh = false) => listRadio(fresh).then(r => { setList(r.items); setAuthor(r.author); setFailed(false); }).catch(() => { setFailed(true); setList([]); });
@@ -383,7 +385,7 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
 
   if (view.k === 'edit') return <Editor initial={view.item} onBack={() => go(view.item ? { k: 'read', id: view.item.id } : { k: 'list' })}
     onSaved={(id, n) => { load(true); setToast(!id ? 'Reco supprimée' : n ? `Publié · ${n} personne${n > 1 ? 's' : ''} prévenue${n > 1 ? 's' : ''}` : 'Publié'); go(id ? { k: 'read', id } : { k: 'list' }); }} />;
-  if (view.k === 'read') return withToast(<Reader key={view.id} id={view.id} isAuthor={author} onBack={() => go({ k: 'list' })} onEdit={item => go({ k: 'edit', item })} onChanged={() => load(true)} />);
+  if (view.k === 'read') return withToast(<Reader key={view.id} id={view.id} isAuthor={author} initial={list?.find(i => i.id === view.id)} onBack={() => closePaper(view.id, () => setView({ k: 'list' }), listY.current)} onEdit={item => go({ k: 'edit', item })} onChanged={() => load(true)} />);
 
   const kinds = (['podcast', 'video', 'musique'] as RadioKind[]).filter(k => (list || []).some(i => i.kind === k));
   const shown = (list || []).filter(i => filter === 'all' || i.kind === filter);
@@ -395,10 +397,10 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
         <TableBand title="Radio CK" sub="Les podcasts et vidéos que Christian a aimés. Écoute, puis dis ce que tu en penses." right={addBtn}>
           {/* Le poste de radio ; ses touches sont les filtres */}
           <div className="mt-5 rounded-[18px] p-3.5" style={{ background: C.coral, boxShadow: `9px 11px 0 ${SHADOW}` }}>
-            <RadioFace wide />
+            <RadioFace wide station={['all', ...kinds].indexOf(filter)} />
             <div className="flex gap-2 mt-3">
               {['all', ...(kinds.length > 1 ? kinds : [])].map(k => (
-                <button key={k} onClick={() => setFilter(k as Filter)} aria-pressed={filter === k} className="flex-1 h-11 rounded-lg text-[14px] font-extrabold"
+                <button key={k} onClick={() => { tick(); setFilter(k as Filter); }} aria-pressed={filter === k} className="flex-1 h-11 rounded-lg text-[14px] font-extrabold"
                   style={filter === k ? { background: C.ink, color: C.mango } : { background: PAPER, color: C.ink, boxShadow: '0 4px 0 rgba(14,21,51,.3)' }}>{k === 'all' ? 'Tout' : k === 'musique' ? 'Musique' : `${KIND_LABEL[k as RadioKind]}s`}</button>
               ))}
             </div>
@@ -417,8 +419,8 @@ const RadioScreen: React.FC<{ onBack?: () => void; initialId?: string; asTab?: b
         {shown.length > 0 && (
           <List>
             {shown.map((i, n) => (
-              <button key={i.id} onClick={() => go({ k: 'read', id: i.id })} className="w-full text-left flex items-start gap-3.5 px-4 py-3.5" style={{ borderTop: n ? `1px solid ${C.line}` : undefined }}>
-                <Thumb item={i} />
+              <button key={i.id} onClick={() => { listY.current = window.scrollY; openPaper(i.id, () => setView({ k: 'read', id: i.id })); }} className="w-full text-left flex items-start gap-3.5 px-4 py-3.5" style={{ borderTop: n ? `1px solid ${C.line}` : undefined }}>
+                <Thumb item={i} paper={i.id} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 min-w-0">{isNewSince(i.publishedAt, since) && <NewPill />}<div className="text-[12px] font-bold uppercase tracking-wide whitespace-nowrap" style={{ color: C.ochreText }}>{KIND_LABEL[i.kind]}</div></div>
                   <div className="text-[15px] font-extrabold leading-[1.3] mt-0.5 line-clamp-3">{i.title}</div>

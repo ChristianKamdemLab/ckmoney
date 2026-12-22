@@ -59,7 +59,7 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
   }, [torn]);
   useEffect(() => { if (!partial) return; const t = setTimeout(() => { setPartial(null); onChanged?.(); }, 3500); return () => clearTimeout(t); }, [partial]);
 
-  const wrap = (n: React.ReactNode) => <div className="ck-obj mt-5 mx-1" style={{ transform: 'rotate(-1deg)', filter: `drop-shadow(7px 9px 0 ${shadow})` }}>{n}</div>;
+  const wrap = (n: React.ReactNode, paper?: string) => <div data-paper={paper} className="ck-obj mt-5 mx-1" style={{ transform: 'rotate(-1deg)', filter: `drop-shadow(7px 9px 0 ${shadow})` }}>{n}</div>;
 
   if (torn) {
     const who = other(torn.loan, uid);
@@ -77,7 +77,7 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
     );
   }
   if (partial) return wrap(<Ticket><div role="status"><div className="text-[14px] font-semibold" style={{ color: C.mute }}>Il reste à {partial.who}</div><div className="flex items-baseline gap-3"><s className="text-[16px] font-bold" style={{ color: C.mute }}>{partial.before}</s><span className="text-[21px] leading-[27px] font-extrabold">{partial.after}</span></div></div></Ticket>);
-  if (sent) return wrap(<Ticket><div role="status" className="text-[16px] leading-snug font-extrabold">C'est noté. {sent} n'a plus qu'à confirmer.</div></Ticket>);
+  if (sent) return wrap(<Ticket><div role="status" className="flex items-center gap-4 text-[16px] leading-snug font-extrabold"><span className="flex-1">C'est noté. {sent} n'a plus qu'à confirmer.</span><span aria-hidden="true" className="ck-stamp display shrink-0 px-3 py-1.5 rounded-lg text-[19px]" style={{ rotate: '-9deg', color: C.green, border: `3px solid ${C.green}` }}>Payé</span></div></Ticket>);
   if (!slate) return null;
 
   if (slate.kind === 'declared') {
@@ -98,7 +98,7 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
         <button onClick={() => onOpen(loan)} className="block w-full text-left"><span className="block text-[14px] font-semibold" style={{ color: C.mute }}>{who} dit t'avoir rendu</span><span className="block text-[21px] leading-[27px] font-extrabold">{euro2(payment.amount, loan.currency)}</span></button>
         <div className="flex gap-2.5 mt-3"><Btn disabled={busy} onClick={() => answer(true)}>Reçu</Btn><Btn light disabled={busy} onClick={() => answer(false)}>Pas reçu</Btn></div>
         {failed && <div role="alert" className="mt-2 text-[13px] font-bold" style={{ color: C.red }}>Ça n'a pas marché, réessaie.</div>}
-      </Ticket>);
+      </Ticket>, loan.id);
   }
 
   const one = slate.loans.length === 1 ? slate.loans[0] : null;
@@ -133,5 +133,5 @@ export const Ardoise: React.FC<{ loans: Loan[]; uid: string; shadow: string; nig
         </button>
         {url ? <a href={url} target="_blank" rel="noopener noreferrer" onClick={start} className="h-[46px] px-[18px] rounded-xl text-[15px] font-extrabold flex items-center shrink-0" style={{ background: C.ink, color: '#fff' }}>Régler</a> : <Btn onClick={open}>{owe ? 'Régler' : 'Voir'}</Btn>}
       </div>
-    </Ticket>);
+    </Ticket>, one?.id);
 };

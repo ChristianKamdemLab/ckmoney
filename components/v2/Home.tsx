@@ -44,7 +44,7 @@ export interface Nav {
   onInfo: (scope?: InfoScope) => void;
   onEvents: (id?: string) => void;
   onMot: () => void; onJambo: () => void; onBac: () => void; onWiseman: () => void;
-  onRadio: () => void; onVendredi: () => void; onAdresses: () => void; onFilms: () => void;
+  onRadio: () => void; onVendredi: () => void; onAdresses: (id?: string) => void; onFilms: (id?: string) => void;
 }
 
 const SCOPE_DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.mango, monde: C.coral };
@@ -94,7 +94,7 @@ const Section: React.FC<{ title: string; action?: string; onAction?: () => void 
 );
 
 const Rail: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ children, wide }) => (
-  <div className={`flex overflow-x-auto px-5 ${wide ? 'gap-4 pt-1 pb-3' : 'gap-3 pb-1'}`} style={{ scrollbarWidth: 'none' }}>{children}</div>
+  <div data-rail className={`flex overflow-x-auto px-5 ${wide ? 'gap-4 pt-1 pb-3' : 'gap-3 pb-1'}`} style={{ scrollbarWidth: 'none' }}>{children}</div>
 );
 
 const motState = (): MotState => {
@@ -136,7 +136,7 @@ const Clipping: React.FC<{ a: Article; tilt: number; onClick: () => void }> = ({
   const label = 'text-[12px] font-extrabold tracking-[.06em] uppercase truncate';
   return (
     <button onClick={onClick} className="shrink-0 w-[252px] self-start text-left">
-      <span className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
+      <span data-paper={a.id} className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
         <span className="flex flex-col h-[152px] px-4 pt-4 pb-5" style={{ background: press ? PAPER : C.night, color: press ? C.ink : C.nightText, clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 99%)' }}>
           {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className={`min-w-0 ${label}`} style={{ color: C.mute }}>{pressCover(a).label}</span></span> : <span className={label} style={{ color: C.mango }}>CKLabs</span>}
           <span className="mt-2 text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
@@ -170,22 +170,22 @@ const Table: React.FC<{ name: string; avatar: string; unread: number; day?: Info
 };
 
 /** Séries et films (27/11) : l'image entière de la bande-annonce, sur l'accueil et dans Entre amis. */
-const FilmsRail: React.FC<{ films: Film[]; onOpen: () => void }> = ({ films: recos, onOpen }) => (!recos.length ? null : (
+const FilmsRail: React.FC<{ films: Film[]; onOpen: (id?: string) => void }> = ({ films: recos, onOpen }) => (!recos.length ? null : (
   <>
-    <Section title="Mes séries et films" action="Tout voir" onAction={onOpen} />
+    <Section title="Mes séries et films" action="Tout voir" onAction={() => onOpen()} />
     <Rail wide>
-      {recos.map((f, i) => <Photo key={f.id} img={f.poster || (f.trailer ? trailerImage(f.trailer, 'hq') : '') || undefined} title={f.title} sub={FILM_KIND[f.kind]} tilt={i % 2 ? 1 : -1} onClick={onOpen}
+      {recos.map((f, i) => <Photo key={f.id} img={f.poster || (f.trailer ? trailerImage(f.trailer, 'hq') : '') || undefined} title={f.title} sub={FILM_KIND[f.kind]} tilt={i % 2 ? 1 : -1} paper={f.id} onClick={() => onOpen(f.id)}
         badge={<span className="shrink-0 px-2 py-[2px] rounded-full text-[12px] font-extrabold" style={{ background: C.mango }}>{String(f.rating).replace('.', ',')}/10</span>} />)}
     </Rail>
   </>
 ));
 
 /** Mes adresses (27/11) : la photo du lieu, son nom et le budget, comme le Vendredi Show. */
-const PlacesRail: React.FC<{ places: Place[]; onOpen: () => void }> = ({ places, onOpen }) => (!places.length ? null : (
+const PlacesRail: React.FC<{ places: Place[]; onOpen: (id?: string) => void }> = ({ places, onOpen }) => (!places.length ? null : (
   <>
-    <Section title="Mes adresses" action="Tout voir" onAction={onOpen} />
+    <Section title="Mes adresses" action="Tout voir" onAction={() => onOpen()} />
     <Rail wide>
-      {places.map((p, i) => <Photo key={p.id} img={p.image || undefined} icon="pin" title={p.name} sub={p.budget || p.address} tilt={i % 2 ? -1 : 1} onClick={onOpen} />)}
+      {places.map((p, i) => <Photo key={p.id} img={p.image || undefined} icon="pin" title={p.name} sub={p.budget || p.address} tilt={i % 2 ? -1 : 1} paper={p.id} onClick={() => onOpen(p.id)} />)}
     </Rail>
   </>
 ));
@@ -305,7 +305,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
     </div>
   );
   // Sur la table, la carte est un papier ; l'actu en 3 points, une page de journal ; un texte CKLabs, du papier nuit
-  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
+  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper paper={it.points ? undefined : it.key} style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
 
   return (
     <Screen bottomPad bg={CLOTH}>
@@ -459,7 +459,7 @@ export const FriendProfile: React.FC<{
         </Paper>
         <Paper>
           <ListRow first icon="pin" title="Mes adresses" onClick={p.nav.onAdresses} />
-          <ListRow icon="glass" title="Films et séries" onClick={p.nav.onFilms} />
+          <ListRow icon="glass" title="Films et séries" onClick={() => p.nav.onFilms()} />
         </Paper>
         <div className="rounded-2xl p-4" style={{ background: C.card }}>
           <div className="text-[15px] font-bold">Toi aussi, prête à tes proches</div>

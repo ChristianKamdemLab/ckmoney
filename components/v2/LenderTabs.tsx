@@ -47,7 +47,7 @@ const LoanRow: React.FC<{ loan: Loan; onOpen: (l: Loan) => void; first?: boolean
     amount = s.nextInstallment.outstanding;
   }
   return (
-    <button onClick={() => onOpen(loan)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ borderTop: first ? undefined : `1px solid ${C.line}` }}>
+    <button data-paper={loan.id} onClick={() => onOpen(loan)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left" style={{ background: C.card, borderTop: first ? undefined : `1px solid ${C.line}` }}>
       <Avatar name={nameOf(loan)} />
       <div className="flex-1 min-w-0">
         <div className="text-[15px] font-semibold truncate">{nameOf(loan)}</div>
@@ -167,10 +167,10 @@ const LenderTabs: React.FC<Props> = (p) => {
                       <div className="text-[15px] font-semibold truncate">{l.borrowerNickname || firstName(l.borrowerName)}</div>
                       <div className="text-[13px]" style={{ color: C.mute }}>{euro2(l.amount, l.currency)} · {dateFr(l.createdAt, { day: 'numeric', month: 'short' })}</div>
                     </div>
-                    <button disabled={reopening === l.id} className="h-10 px-3.5 rounded-xl text-[14px] font-bold shrink-0 disabled:opacity-50" style={{ background: C.soft, color: C.ink }}
+                    <button disabled={reopening === l.id} className="h-11 px-3.5 rounded-xl text-[14px] font-bold shrink-0 disabled:opacity-50" style={{ background: C.soft, color: C.ink }}
                       onClick={async () => { setReopening(l.id); try { await reopenRequest(l); p.onOpenLoan({ ...l, status: 'requested' }); } catch { setToast("Ça n'a pas marché, réessaie."); } finally { setReopening(null); } }}>{reopening === l.id ? '…' : 'Reprendre'}</button>
                     {/* Retirer de la liste (27/11) : la demande reste refusée, l'ami garde son historique */}
-                    <button aria-label={`Retirer la demande de ${l.borrowerNickname || firstName(l.borrowerName)}`} disabled={reopening === l.id} className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center disabled:opacity-50" style={{ color: C.mute }}
+                    <button aria-label={`Retirer la demande de ${l.borrowerNickname || firstName(l.borrowerName)}`} disabled={reopening === l.id} className="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center disabled:opacity-50" style={{ color: C.mute }}
                       onClick={async () => { setHidden(h => [...h, l.id]); try { await hideDeclined(l); } catch { setHidden(h => h.filter(x => x !== l.id)); setToast("Ça n'a pas marché, réessaie."); } }}><Icon name="close" size={18} /></button>
                   </div>
                 ))}

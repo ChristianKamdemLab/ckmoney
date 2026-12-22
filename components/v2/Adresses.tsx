@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Screen, TopBar, Button, Card, Note, Skeleton, Field, Toast, Icon, inputClass, inputStyle, C, NightHeader } from './ui';
 import { listPlaces, savePlace, deletePlace } from '../../services/vendrediService';
 import { Place } from '../../utils/vendredi';
+import { peekPlaces } from '../../services/vendrediService';
 import { mapsUrl } from '../../utils/events';
 import { frTypo } from '../../utils/articleText';
 
@@ -36,8 +37,8 @@ const Editor: React.FC<{ initial?: Place; onBack: () => void; onSaved: (msg: str
   );
 };
 
-export const PlaceCard: React.FC<{ p: Place; onEdit?: () => void }> = ({ p, onEdit }) => (
-  <Card className="px-5 py-5 overflow-hidden">
+export const PlaceCard: React.FC<{ p: Place; onEdit?: () => void; opened?: boolean }> = ({ p, onEdit, opened }) => (
+  <div className={opened ? 'ck-page' : ''} data-scroll={opened ? '' : undefined}><Card className="px-5 py-5 overflow-hidden">
     {/* Photo du lieu (27/11), comme dans le Vendredi Show */}
     {p.image && <img src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="-mx-5 -mt-5 mb-4 w-[calc(100%+2.5rem)] max-w-none aspect-[16/9] object-cover" />}
     <div className="flex items-start justify-between gap-3">
@@ -52,7 +53,7 @@ export const PlaceCard: React.FC<{ p: Place; onEdit?: () => void }> = ({ p, onEd
     <div className="mt-4 flex flex-col gap-2 text-[13.5px]" style={{ color: C.text2 }}>
       {p.budget && <div className="flex gap-2"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="ticket" size={17} /></span>{p.budget}</div>}
       {p.hours && <div className="flex gap-2"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="clock" size={17} /></span>{p.hours}</div>}
-      {p.address && <a href={mapsUrl({ venue: p.name.split(' · ')[0], address: p.address })} target="_blank" rel="noopener noreferrer" className="flex gap-2 underline-offset-2 hover:underline"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="pin" size={17} /></span>{p.address}</a>}
+      {p.address && <a href={mapsUrl({ venue: p.name.split(' · ')[0], address: p.address })} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 min-h-[44px] -my-1 underline-offset-2 hover:underline"><span className="shrink-0" style={{ color: C.ochreText }}><Icon name="pin" size={17} /></span>{p.address}</a>}
     </div>
     {/* « Voir le lieu » : la fiche Google Maps (photos, avis, horaires), même sans site ; le site en plus s'il existe */}
     <div className={`mt-4 grid gap-2 ${p.url ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -66,16 +67,19 @@ export const PlaceCard: React.FC<{ p: Place; onEdit?: () => void }> = ({ p, onEd
         </a>
       )}
     </div>
-  </Card>
+  </Card></div>
 );
 
-const AdressesScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
-  const [data, setData] = useState<{ places: Place[]; admin: boolean } | null>(null);
+const AdressesScreen: React.FC<{ onBack: () => void; initialId?: string }> = ({ onBack, initialId }) => {
+  const [data, setData] = useState<{ places: Place[]; admin: boolean } | null>(() => { const places = peekPlaces(); return places && { places, admin: false }; });
   const [failed, setFailed] = useState(false);
   const [edit, setEdit] = useState<Place | 'new' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const load = () => listPlaces().then(d => { setData(d); setFailed(false); }).catch(() => { setFailed(true); setData({ places: [], admin: false }); });
+  const load = () => listPlaces().then(d => { setData(d); setFailed(false); }).catch(() => { setFailed(true); setData(d => d || { places: [], admin: false }); });
   useEffect(() => { window.scrollTo(0, 0); load(); }, []);
+  // Ouvert depuis une photo : on arrive sur ce lieu, une seule fois
+  const placed = useRef(false);
+  useEffect(() => { if (placed.current || !initialId || !data) return; placed.current = true; document.querySelector('.ck-page')?.scrollIntoView({ block: 'center' }); }, [data]);
   if (edit) return <Editor initial={edit === 'new' ? undefined : edit} onBack={() => setEdit(null)} onSaved={m => { setEdit(null); setToast(m); load(); }} />;
   return (
     <Screen>
@@ -86,7 +90,7 @@ const AdressesScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       <div className="px-5 flex flex-col gap-3 pb-[max(env(safe-area-inset-bottom),28px)]">
         {!data && <><Skeleton h={220} /><Skeleton h={220} /></>}
         {failed && <Note tone="warn">Les adresses n'ont pas pu être chargées. Vérifie ta connexion.</Note>}
-        {data?.places.map(p => <PlaceCard key={p.id} p={p} onEdit={data.admin ? () => setEdit(p) : undefined} />)}
+        {data?.places.map(p => <PlaceCard key={p.id} p={p} opened={p.id === initialId} onEdit={data.admin ? () => setEdit(p) : undefined} />)}
         {data && !failed && !data.places.length && <Card className="px-5 py-8 text-center"><div className="text-[15px] font-semibold">Pas encore d'adresse</div></Card>}
       </div>
       <Toast text={toast} onDone={() => setToast(null)} />

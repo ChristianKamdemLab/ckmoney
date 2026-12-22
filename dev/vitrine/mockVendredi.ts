@@ -12,6 +12,7 @@ let show: any = { date: nextFriday(), canHome: true, admin: true, choices: [
   { id: 'l_1', kind: 'place', name: 'Bar proposé', sub: 'Proposé par Inès', address: 'Paris 11e', url: '', image: '', mine: true, count: 0, going: [], me: false },
 ] };
 export const getShow = async () => show;
-export const pickShow = async (c: string | null) => { show = { ...show, choices: show.choices.map((x: any) => ({ ...x, me: x.id === c })) }; return show; };
+export const pickShow = async (c: string | null) => { show = { ...show, choices: show.choices.map((x: any) => ({ ...x, me: x.id === c, count: Math.max(0, x.count + (x.id === c ? 1 : 0) - (x.me ? 1 : 0)) })) }; return show; };
 export const addShow = async () => show;
 export const removeShow = async () => show;
+export const peekPlaces = () => [gala];

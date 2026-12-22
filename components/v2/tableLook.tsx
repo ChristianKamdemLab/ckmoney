@@ -30,8 +30,9 @@ export const TableBand: React.FC<{ title: React.ReactNode; sub?: React.ReactNode
 );
 
 /** Un papier posé bien droit : les listes et les cartes à lire. */
-export const Paper: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties }> = ({ children, className = '', style }) => (
-  <div className={`rounded-[4px] ${className}`} style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}`, ...style }}>{children}</div>
+/** `paper` : l'article que ce papier ouvre (utils/motion.ts). */
+export const Paper: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties; paper?: string }> = ({ children, className = '', style, paper }) => (
+  <div data-paper={paper} className={`rounded-[4px] ${className}`} style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}`, ...style }}>{children}</div>
 );
 
 /** Le journal plié (Actu). */
@@ -76,9 +77,9 @@ export const PlayingCard: React.FC<{ letter: string; label: string; sub?: string
 );
 
 /** Une photo tirée sur papier : un lieu, un film. */
-export const Photo: React.FC<{ img?: string; icon?: IconName; title: string; sub?: string; tilt?: number; badge?: React.ReactNode; onClick: () => void }> = ({ img, icon, title, sub, tilt = 0, badge, onClick }) => (
+export const Photo: React.FC<{ img?: string; icon?: IconName; title: string; sub?: string; tilt?: number; badge?: React.ReactNode; paper?: string; onClick: () => void }> = ({ img, icon, title, sub, tilt = 0, badge, paper, onClick }) => (
   <button onClick={onClick} className="ck-obj shrink-0 w-[216px] p-2 pb-3 text-left" style={{ background: C.card, color: C.ink, transform: `rotate(${tilt}deg)`, boxShadow: `6px 7px 0 ${SHADOW}` }}>
-    <span className="relative overflow-hidden block aspect-video" style={{ background: C.night, color: C.mango }}>
+    <span data-paper={paper} className="relative overflow-hidden block aspect-video" style={{ background: C.night, color: C.mango }}>
       <span className="absolute inset-0 flex items-center justify-center">{icon ? <Icon name={icon} size={30} /> : <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>}</span>
       {img && <img src={img} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />}
     </span>

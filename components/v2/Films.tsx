@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Screen, TopBar, NightHeader, Button, Card, Note, Skeleton, Field, Toast, Icon, inputClass, inputStyle, C, ShareBar } from './ui';
-import { listFilms, saveFilm, deleteFilm } from '../../services/filmService';
+import { openPaper, closePaper } from '../../utils/motion';
+import { peekFilms, listFilms, saveFilm, deleteFilm } from '../../services/filmService';
 import { Film, FilmKind, KIND_LABEL, ratingLabel, trailerImage, youtubeId } from '../../utils/films';
 import { frTypo } from '../../utils/articleText';
 
@@ -29,7 +30,7 @@ const Player: React.FC<{ f: Film }> = ({ f }) => {
   const [play, setPlay] = useState(false);
   if (!f.trailer) return null;
   return (
-    <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
+    <div className="ck-page relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
       {play ? (
         <iframe src={`https://www.youtube-nocookie.com/embed/${f.trailer}?autoplay=1&rel=0&playsinline=1`} title={`Bande-annonce : ${f.title}`}
           className="absolute inset-0 w-full h-full" style={{ border: 0 }} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
@@ -152,7 +153,7 @@ const Editor: React.FC<{ initial?: Film; onBack: () => void; onSaved: (msg: stri
 
 const FilmCard: React.FC<{ f: Film; onOpen: () => void }> = ({ f, onOpen }) => (
   <button onClick={onOpen} className="text-left w-full"><Card className="overflow-hidden">
-    <div className="relative w-full" style={{ aspectRatio: '16 / 9', background: C.night }}>
+    <div data-paper={f.id} className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', background: C.night }}>
       {f.trailer && <Still id={f.trailer} alt="" />}
       <span className="absolute top-3 right-3"><Rating r={f.rating} /></span>
       {f.trailer && (
@@ -170,18 +171,20 @@ const FilmCard: React.FC<{ f: Film; onOpen: () => void }> = ({ f, onOpen }) => (
 );
 
 const FilmsScreen: React.FC<{ onBack: () => void; initialId?: string }> = ({ onBack, initialId }) => {
-  const [data, setData] = useState<{ films: Film[]; admin: boolean } | null>(null);
+  const [data, setData] = useState<{ films: Film[]; admin: boolean } | null>(() => { const films = peekFilms(); return films && { films, admin: false }; });
   const [failed, setFailed] = useState(false);
-  const [view, setView] = useState<{ k: 'list' } | { k: 'read'; f: Film } | { k: 'edit'; f?: Film }>({ k: 'list' });
+  const [view, setView] = useState<{ k: 'list' } | { k: 'read'; f: Film } | { k: 'edit'; f?: Film }>(() => { const f = initialId && peekFilms()?.find(x => x.id === initialId); return f ? { k: 'read', f } : { k: 'list' }; });
+  // Ouvert depuis une photo ou un lien : « retour » ramène là-bas ; depuis la liste, à sa place dans la liste
+  const listY = useRef(0), entry = useRef(initialId);
   const [filter, setFilter] = useState<'all' | FilmKind>('all');
   const [toast, setToast] = useState<string | null>(null);
-  const load = () => listFilms().then(d => { setData(d); setFailed(false); }).catch(() => { setFailed(true); setData({ films: [], admin: false }); });
+  const load = () => listFilms().then(d => { setData(d); setFailed(false); }).catch(() => { setFailed(true); setData(d => d || { films: [], admin: false }); });
   useEffect(() => { window.scrollTo(0, 0); load(); }, []);
   // Arrivé par un lien partagé : la fiche s'ouvre directement
-  useEffect(() => { const f = initialId && data?.films.find(x => x.id === initialId); if (f) setView({ k: 'read', f }); }, [data]);
+  useEffect(() => { const f = entry.current && data?.films.find(x => x.id === entry.current); if (f) setView(v => v.k === 'edit' ? v : { k: 'read', f }); }, [data]);
 
-  if (view.k === 'read') return <Detail f={view.f} admin={!!data?.admin} onBack={() => setView({ k: 'list' })} onEdit={() => setView({ k: 'edit', f: view.f })} />;
-  if (view.k === 'edit') return <Editor initial={view.f} onBack={() => setView(view.f ? { k: 'read', f: view.f } : { k: 'list' })} onSaved={m => { setView({ k: 'list' }); setToast(m); load(); }} />;
+  if (view.k === 'read') return <Detail f={view.f} admin={!!data?.admin} onBack={() => { const id = view.f.id; if (entry.current === id) onBack(); else closePaper(id, () => setView({ k: 'list' }), listY.current); }} onEdit={() => setView({ k: 'edit', f: view.f })} />;
+  if (view.k === 'edit') return <Editor initial={view.f} onBack={() => setView(view.f ? { k: 'read', f: view.f } : { k: 'list' })} onSaved={m => { entry.current = undefined; setView({ k: 'list' }); setToast(m); load(); }} />;
 
   const list = (data?.films || []).filter(f => filter === 'all' || f.kind === filter);
   return (
@@ -198,7 +201,7 @@ const FilmsScreen: React.FC<{ onBack: () => void; initialId?: string }> = ({ onB
       <div className="px-5 flex flex-col gap-4 pb-[max(env(safe-area-inset-bottom),28px)]">
         {!data && <><Skeleton h={300} /><Skeleton h={300} /></>}
         {failed && <Note tone="warn">La liste n’a pas pu être chargée. Vérifie ta connexion.</Note>}
-        {list.map(f => <FilmCard key={f.id} f={f} onOpen={() => setView({ k: 'read', f })} />)}
+        {list.map(f => <FilmCard key={f.id} f={f} onOpen={() => { listY.current = window.scrollY; openPaper(f.id, () => setView({ k: 'read', f })); }} />)}
         {data && !failed && !list.length && <Card className="px-5 py-8 text-center"><div className="text-[15px] font-semibold">Rien pour l’instant</div></Card>}
       </div>
       <Toast text={toast} onDone={() => setToast(null)} />

@@ -7,6 +7,9 @@
 type Handler = { fn: () => void };
 const stack: Handler[] = [];
 let installed = false;
+let popped = 0;
+/** Quand le navigateur a fait le dernier geste retour (voir utils/motion.ts). */
+export const lastPopstate = () => popped;
 
 const hasSentinel = () => { try { return !!(window.history.state && window.history.state.ckBack); } catch { return false; } };
 const ensureSentinel = () => {
@@ -25,6 +28,7 @@ const install = () => {
   if (installed || typeof window === 'undefined') return;
   installed = true;
   window.addEventListener('popstate', () => {
+    popped = Date.now();
     if (goBack()) setTimeout(ensureSentinel, 50);
   });
   // Glissement depuis le bord gauche (24 px), surtout horizontal : seulement dans l'appli installée
