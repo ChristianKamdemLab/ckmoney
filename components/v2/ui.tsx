@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { registerBack } from '../../utils/backNav';
 import { avecPremier } from '../../utils/dates';
 
@@ -194,22 +194,36 @@ export const Footer: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   <div className="mt-auto px-5 pt-4 pb-[max(env(safe-area-inset-bottom),24px)] flex flex-col gap-2.5">{children}</div>
 );
 
-/** Panneau qui glisse du bas de l'écran. */
-export const Sheet: React.FC<{ open: boolean; onClose: () => void; title: string; children: React.ReactNode }> = ({ open, onClose, title, children }) => {
+/** Panneau qui glisse du bas de l'écran. On le ferme avec la croix, en le tirant vers le bas, en touchant à côté,
+ *  ou avec le geste retour (22/12). Le titre et `footer` (l'action principale) restent visibles si le texte est long. */
+export const Sheet: React.FC<{ open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode }> = ({ open, onClose, title, children, footer }) => {
+  const close = useRef(onClose); close.current = onClose;
+  const from = useRef<number | null>(null);
+  const [drag, setDrag] = useState(0);
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
+    const off = registerBack(() => close.current());
+    return () => { document.body.style.overflow = prev; off(); setDrag(0); };
   }, [open]);
   if (!open) return null;
+  const release = () => { if (drag > 90) onClose(); from.current = null; setDrag(0); };
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Fermer" className="absolute inset-0 bg-[#0E1533]/40" onClick={onClose} />
-      <div className="relative w-full max-w-[480px] rounded-t-[24px] px-5 pt-3 pb-[max(env(safe-area-inset-bottom),24px)] max-h-[90dvh] overflow-y-auto animate-[sheetIn_.22s_ease-out]" style={{ background: C.bg }}>
-        <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background: C.border }} />
-        <div className="text-[19px] font-bold mb-4">{title}</div>
-        {children}
+      <button aria-hidden="true" tabIndex={-1} className="absolute inset-0 bg-[#0E1533]/40" onClick={onClose} />
+      <div className="relative w-full max-w-[480px] rounded-t-[24px] max-h-[90dvh] flex flex-col overflow-hidden animate-[sheetIn_.22s_ease-out]"
+        style={{ background: C.bg, transform: drag ? `translateY(${drag}px)` : undefined, transition: from.current === null ? 'transform .2s' : 'none' }}>
+        <div className="shrink-0 pl-5 pr-3 pt-3 pb-3 touch-none" onTouchStart={e => { from.current = e.touches[0].clientY; }}
+          onTouchMove={e => { if (from.current !== null) setDrag(Math.max(0, e.touches[0].clientY - from.current)); }} onTouchEnd={release} onTouchCancel={release}>
+          <div className="w-10 h-1 rounded-full mx-auto mb-1.5" style={{ background: C.border }} />
+          <div className="flex items-center gap-3">
+            <div className="flex-1 min-w-0 text-[19px] font-bold leading-snug">{title}</div>
+            <button onClick={onClose} aria-label="Fermer" className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center" style={{ background: C.soft, color: C.ink }}><Icon name="close" size={20} /></button>
+          </div>
+        </div>
+        <div className={`min-h-0 overflow-y-auto overscroll-contain px-5 pt-1 ${footer ? 'pb-4' : 'pb-[max(env(safe-area-inset-bottom),24px)]'}`}>{children}</div>
+        {footer && <div className="shrink-0 px-5 pt-3 pb-[max(env(safe-area-inset-bottom),20px)]" style={{ borderTop: `1px solid ${C.border}` }}>{footer}</div>}
       </div>
     </div>
   );

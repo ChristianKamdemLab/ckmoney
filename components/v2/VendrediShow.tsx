@@ -32,10 +32,10 @@ const Glass = () => (
   </span>
 );
 
-/** Sur la table : le plan servi dans une assiette. */
+/** Sur la table : le plan, photo ronde bord à bord (sans bande blanche, demande de Christian, 22/12). */
 const Plate: React.FC<{ c: ShowChoice; night?: boolean; cheers?: boolean }> = ({ c, night, cheers }) => (
-  <span className={`relative block w-[136px] h-[136px] rounded-full p-[11px] ${cheers ? 'ck-bounce' : ''}`} style={{ background: '#fff', boxShadow: `6px 7px 0 ${night ? NIGHT_SHADOW : SHADOW}` }}>
-    <span className="relative overflow-hidden block w-full h-full rounded-full" style={{ background: c.kind === 'home' ? C.mango : C.night, color: c.kind === 'home' ? C.ink : C.mango, border: `2px solid ${C.border}` }}>
+  <span className={`relative block w-[136px] h-[136px] rounded-full ${cheers ? 'ck-bounce' : ''}`} style={{ boxShadow: `6px 7px 0 ${night ? NIGHT_SHADOW : SHADOW}` }}>
+    <span className="relative overflow-hidden block w-full h-full rounded-full" style={{ background: c.kind === 'home' ? C.mango : C.night, color: c.kind === 'home' ? C.ink : C.mango }}>
       <span className="absolute inset-0 flex items-center justify-center"><Icon name={c.kind === 'home' ? 'home' : 'pin'} size={34} /></span>
 {c.image && <img src={c.image} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />}
     </span>
@@ -114,18 +114,18 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
         </button>
       </div>
 
-      <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.name || ''}>
+      <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.name || ''}
+        footer={open && <Button busy={busy === open.id} variant={open.me ? 'secondary' : 'primary'} onClick={() => pick(open)}>{open.me ? "Je n'y vais plus" : "J'y vais"}</Button>}>
         {open && (
           <div className="flex flex-col gap-3">
             <Cover c={open} h={170} />
             {open.review && <div className="text-[14.5px] leading-relaxed" style={{ color: C.text2 }}>« {open.review} » <span style={{ color: C.mute }}>· Christian</span></div>}
             {open.sub && <div className="text-[14px] font-semibold" style={{ color: C.mute }}>{open.sub}</div>}
             {open.address
-              ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(open.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[14.5px] font-semibold" style={{ color: C.ink }}><Icon name="pin" size={18} />{open.address}</a>
+              ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(open.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 min-h-[44px] -my-1.5 text-[14.5px] font-semibold" style={{ color: C.ink }}><Icon name="pin" size={18} />{open.address}</a>
               : open.kind === 'home' && <div className="text-[13.5px]" style={{ color: C.mute }}>L'adresse s'affiche quand tu y vas.</div>}
-            {open.url && <a href={open.url} target="_blank" rel="noopener noreferrer" className="text-[14px] font-bold" style={{ color: C.ochreText }}>Voir la page du lieu</a>}
+            {open.url && <a href={open.url} target="_blank" rel="noopener noreferrer" className="min-h-[44px] -my-1.5 flex items-center text-[14px] font-bold" style={{ color: C.ochreText }}>Voir la page du lieu</a>}
             <div className="text-[14px]"><b>{open.count ? `${going(open)}${open.going.length ? ' :' : '.'}` : "Personne pour l'instant."}</b> {open.going.join(', ')}</div>
-            <Button busy={busy === open.id} variant={open.me ? 'secondary' : 'primary'} onClick={() => pick(open)}>{open.me ? "Je n'y vais plus" : "J'y vais"}</Button>
             {(open.mine || (show.admin && !open.id.startsWith('p_') && open.id !== 'home_christian')) && (
               <Button variant="danger" busy={busy === 'rm'} onClick={async () => { if (await act('rm', () => removeShow(open.id), 'Choix retiré')) setOpen(null); }}>Retirer ce choix</Button>
             )}
