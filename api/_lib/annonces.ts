@@ -27,7 +27,7 @@ export interface Announcement {
   id: string;
   sendAt: string;
   push?: { title: string; body: string; url: string };
-  pushTo?: 'author';    // notification à Christian seul (essai ou renvoi)
+  pushTo?: 'author' | 'others';    // 'author' : à Christian seul (essai ou renvoi) ; 'others' : à tous sauf lui
   email?: NewsEmail;
   emailTo?: 'all' | 'no-push' | 'author' | 'others'; // 'author' : essai à Christian seul ; 'others' : tous sauf lui
   events?: SeedEvent[]; // sorties à publier (voir salons.ts)
@@ -106,6 +106,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-12-22-notif-film-autres',
+    sendAt: '2026-12-22T19:55:00.000Z', // renvoi aux autres, demandé par Christian à 20 h 55 (il a reçu le sien)
+    pushTo: 'others',
+    push: { title: 'Nouvelle reco film', body: 'You Can See Everything, 9/10', url: '/?films=you-can-see-everything' },
+  },
   {
     id: '2026-12-22-essai-film-christian',
     sendAt: '2026-12-22T19:50:00.000Z', // personne n'a reçu l'annonce du film (acceptée 3 fois par Google) : même message, à Christian seul
@@ -661,9 +667,10 @@ export const sendDueAnnouncements = async (now = Date.now(), list = ANNOUNCEMENT
       } catch (err) { await ref.delete(); throw err; }
     }
     if (a.push) {
-      const uids = a.pushTo === 'author'
-        ? [(await adminAuth.getUserByEmail(authorEmail())).uid]
-        : (await adminDb.collection('pushTokens').get()).docs.map((d: any) => d.id);
+      const me = a.pushTo ? (await adminAuth.getUserByEmail(authorEmail())).uid : '';
+      const uids: string[] = a.pushTo === 'author'
+        ? [me]
+        : (await adminDb.collection('pushTokens').get()).docs.map((d: any) => d.id).filter((u: string) => u !== me);
       const sent = await Promise.all(uids.map((u: string) => pushToUser(u, { ...a.push!, tag: `annonce-${a.id}` }).catch(() => 0)));
       result.people = sent.filter((n: number) => n > 0).length;
       result.devices = sent.reduce((s: number, n: number) => s + n, 0);

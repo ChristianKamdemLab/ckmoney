@@ -13,7 +13,9 @@ const pushStats = async () => {
   const docs = (await adminDb.collection('pushTokens').get()).docs;
   const me = await adminAuth.getUserByEmail(authorEmail()).catch(() => null);
   const n = (d: any) => (d.data()?.tokens || []).length;
-  return { comptes: docs.filter((d: any) => n(d) > 0).length, appareils: docs.reduce((t: number, d: any) => t + n(d), 0), christian: me ? n(docs.find((d: any) => d.id === me.uid) || { data: () => ({}) }) : null,
+  // Depuis combien d'heures les autres téléphones se sont inscrits (sans dire qui) : une vieille inscription peut être périmée
+  const autresHeures = docs.filter((d: any) => d.id !== me?.uid && n(d) > 0).map((d: any) => Math.round((Date.now() - Date.parse(d.data()?.updatedAt || '')) / 3600000)).sort((x: number, y: number) => x - y);
+  return { autresHeures, comptes: docs.filter((d: any) => n(d) > 0).length, appareils: docs.reduce((t: number, d: any) => t + n(d), 0), christian: me ? n(docs.find((d: any) => d.id === me.uid) || { data: () => ({}) }) : null,
     jetonPerdu: me ? docs.find((d: any) => d.id === me.uid)?.data()?.lostAt || null : null, inscrit: me ? docs.find((d: any) => d.id === me.uid)?.data()?.updatedAt || null : null };
 };
 
