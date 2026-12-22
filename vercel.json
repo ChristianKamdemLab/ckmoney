@@ -29,6 +29,10 @@
       "destination": "/api/articles?essentiel=:date"
     },
     {
+      "source": "/f/:id",
+      "destination": "/api/events?film=:id"
+    },
+    {
       "source": "/e/:id",
       "destination": "/api/events?page=:id"
     },

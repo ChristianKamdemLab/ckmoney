@@ -67,19 +67,19 @@ const initialLinks = readLinks();
 try {
   const sp = new URLSearchParams(window.location.search);
   const ev = sp.get('evenement'), prep = sp.get('preparer'), list = sp.has('sorties'), art = sp.get('article'), presse = sp.get('presse');
-  const radio = sp.has('radio') ? sp.get('radio') || true : null, mot = sp.has('mot'), info = sp.has('info'), decryptage = sp.has('decryptage'), vendredi = sp.has('vendredi'), adresses = sp.has('adresses'), films = sp.has('films');
+  const radio = sp.has('radio') ? sp.get('radio') || true : null, mot = sp.has('mot'), info = sp.has('info'), decryptage = sp.has('decryptage'), vendredi = sp.has('vendredi'), adresses = sp.has('adresses'), films = sp.has('films') ? sp.get('films') || true : null;
   if (ev || prep || list || art || presse || radio || mot || info || decryptage || vendredi || adresses || films) {
     sessionStorage.setItem('ck_ev', JSON.stringify({ id: ev, prep, list, art, presse, radio, mot, info, decryptage, vendredi, adresses, films }));
     window.history.replaceState({}, '', '/');
   }
 } catch { /* ignore */ }
-const takeEventLink = (): { id?: string; prefill?: Partial<EventInput>; list?: boolean; article?: string; presse?: Partial<PressInput>; radio?: string | true; mot?: boolean; info?: boolean; decryptage?: boolean; vendredi?: boolean; adresses?: boolean; films?: boolean } | null => {
+const takeEventLink = (): { id?: string; prefill?: Partial<EventInput>; list?: boolean; article?: string; presse?: Partial<PressInput>; radio?: string | true; mot?: boolean; info?: boolean; decryptage?: boolean; vendredi?: boolean; adresses?: boolean; films?: string | true } | null => {
   try {
     const raw = sessionStorage.getItem('ck_ev');
     if (!raw) return null;
     sessionStorage.removeItem('ck_ev');
     const { id, prep, list, art, presse, radio, mot, info, decryptage, vendredi, adresses, films } = JSON.parse(raw);
-    if (films) return { films: true };
+    if (films) return { films: films === true ? true : String(films).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || true };
     if (vendredi) return { vendredi: true };
     if (adresses) return { adresses: true };
     if (mot) return { mot: true };
@@ -136,7 +136,7 @@ type Overlay =
   | { k: 'mot'; back?: Overlay }
   | { k: 'info'; back?: Overlay; scope?: InfoScope }
   | { k: 'adresses'; back?: Overlay }
-  | { k: 'films'; back?: Overlay }
+  | { k: 'films'; back?: Overlay; id?: string }
   | { k: 'activity' };
 
 const Splash = () => (
@@ -243,7 +243,7 @@ const App: React.FC = () => {
     else if (link?.info || link?.decryptage) setOverlay({ k: 'info' });
     else if (link?.vendredi) setTab('amis'); // Vendredi Show (26/11) : en tête de l'onglet Entre amis
     else if (link?.adresses) setOverlay({ k: 'adresses' });
-    else if (link?.films) setOverlay({ k: 'films' });
+    else if (link?.films) setOverlay({ k: 'films', id: link.films === true ? undefined : link.films });
     else if (link?.radio === true) setTab('podcasts'); // l'onglet Podcasts (27/11)
     else if (link?.radio) setOverlay({ k: 'radio', id: link.radio });
   }, [user?.id]);
@@ -362,7 +362,7 @@ const App: React.FC = () => {
         case 'jambo': return <Suspense fallback={<Splash />}><Jambo playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'bac': return <Suspense fallback={<Splash />}><Bac playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'wiseman': return <Suspense fallback={<Splash />}><Wiseman playerName={profile?.fullName || user.name} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
-        case 'films': return <Suspense fallback={<Splash />}><FilmsScreen onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
+        case 'films': return <Suspense fallback={<Splash />}><FilmsScreen initialId={overlay.id} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'adresses': return <Suspense fallback={<Splash />}><AdressesScreen onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'info': return <Suspense fallback={<Splash />}><InfoScreen initialScope={overlay.scope} onBack={() => setOverlay(overlay.back || null)} /></Suspense>;
         case 'mot': return <Suspense fallback={<Splash />}><Mot onBack={() => setOverlay(overlay.back || null)} /></Suspense>;

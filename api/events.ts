@@ -2,6 +2,7 @@ import { adminAuth, adminDb, isAdmin, pushToUser } from './_lib/admin.js';
 import { placeActions } from './_lib/vendredi.js';
 import { showActions } from './_lib/vendrediShow.js';
 import { filmActions } from './_lib/films.js';
+import { filmPage, filmImage } from './_lib/filmPage.js';
 import { cleanEvent, cleanName, escapeHtml, icsFor, isUpcoming, summary, AppEvent, KIND_LABEL } from '../utils/events.js';
 
 // /api/events — les sorties : événements (salons…), spots (« je suis au bar X ») et chills organisés
@@ -9,6 +10,7 @@ import { cleanEvent, cleanName, escapeHtml, icsFor, isUpcoming, summary, AppEven
 // (tout le monde, certaines personnes, ou personne : seulement par lien).
 //  GET  ?id=ID     fiche publique (JSON), sans compte
 //  GET  ?page=ID   la page /e/ID (voir vercel.json) avec les balises d'aperçu (WhatsApp, iMessage…)
+//  GET  ?film=ID   la page /f/ID d'un film ou d'une série (voir _lib/filmPage.ts)
 //  GET  ?ics=ID    fichier agenda (.ics)
 //  POST list                     comptes CKMoney connectés : ce que la personne a le droit de voir
 //  POST rsvp {id, going, name?, token?}  « Je viens » à un chill, avec ou sans compte
@@ -128,6 +130,16 @@ export default async function handler(req: any, res: any) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120');
         return res.status(d ? 200 : 404).send(await sharePage(originOf(req), id, d ? base(id, d) : null));
+      }
+      if (q.film !== undefined) {
+        const id = cleanId(q.film);
+        const d = id ? (await adminDb.collection('films').doc(id).get()).data() || null : null;
+        // La grande image de la bande-annonce n'existe pas toujours : sinon, la petite
+        const big = filmImage(d, 'max');
+        const has = !!big && await fetch(big, { method: 'HEAD', signal: AbortSignal.timeout(2500) }).then(r => r.ok).catch(() => false);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120');
+        return res.status(d ? 200 : 404).send(filmPage(originOf(req), id, d, has ? big : filmImage(d)));
       }
       if (q.ics !== undefined) {
         const id = cleanId(q.ics);
