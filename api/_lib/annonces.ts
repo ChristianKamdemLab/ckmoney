@@ -107,6 +107,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-22-notif-film-autres-2',
+    sendAt: '2026-12-22T20:03:00.000Z', // second renvoi aux autres, demandé par Christian à 21 h 03
+    pushTo: 'others',
+    push: { title: 'Nouvelle reco film', body: 'You Can See Everything, 9/10', url: '/?films=you-can-see-everything' },
+  },
+  {
     id: '2026-12-22-notif-film-autres',
     sendAt: '2026-12-22T19:55:00.000Z', // renvoi aux autres, demandé par Christian à 20 h 55 (il a reçu le sien)
     pushTo: 'others',
