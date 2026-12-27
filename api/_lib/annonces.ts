@@ -108,6 +108,23 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-27-email-yaounde',
+    sendAt: '2026-12-27T06:58:00.000Z', // texte et envoi à tous les comptes vérifiés validés par Christian le 27/12 à 7 h 32
+    emailTo: 'all',
+    email: {
+      subject: 'Yaoundé : une bousculade mortelle avant le concert de Tiakola', intro: '', sections: [],
+      letter: {
+        paragraphs: [
+          "L'info du jour est particulièrement triste. Hier soir à Yaoundé, un public en majorité très jeune se pressait pour entrer au concert de Tiakola quand une bousculade a éclaté au stade militaire.",
+          "La CRTV fait état d'au moins neuf victimes, des jeunes filles d'après le médecin légiste de l'hôpital central. Ce bilan est provisoire.",
+          'Nos pensées vont aux familles et aux blessés. Si tu as des proches à Yaoundé, prends de leurs nouvelles.',
+        ],
+        link: { label: "Lire l'info du jour sur CKMoney", url: `${APP}/i/2026-12-27` },
+        sign: 'Christian',
+      },
+    },
+  },
+  {
     id: '2026-12-27-harry-potter-vo',
     sendAt: '2026-12-27T06:54:00.000Z', // bande-annonce finale officielle en VO, demandée par Christian ; sans notification
     films: FILMS_2026_12_27_HARRY_POTTER,
