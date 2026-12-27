@@ -22,6 +22,7 @@ export interface NewsEmail {
   subject: string;
   intro: string;
   sections: { title: string; text: string; link?: { label: string; url: string } }[];
+  letter?: { paragraphs: string[]; link: { label: string; url: string }; sign: string }; // lettre sobre (nouvelle grave) : ni sections, ni invitation à installer l'appli
 }
 export interface Announcement {
   id: string;
@@ -106,6 +107,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-12-27-harry-potter-vostfr',
+    sendAt: '2026-12-27T06:32:00.000Z', // bande-annonce en VOSTFR, demandée par Christian ; sans notification
+    films: FILMS_2026_12_27_HARRY_POTTER,
+    filmsReplace: true,
+  },
   {
     id: '2026-12-27-notif-harry-potter',
     sendAt: '2026-12-27T06:22:00.000Z', // à tous, demandé par Christian le 27/12 à 7 h 22
@@ -529,6 +536,25 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 
 export const renderNewsEmail = (m: NewsEmail, firstName: string) => {
   const hello = firstName ? `Bonjour ${firstName},` : 'Bonjour,';
+  if (m.letter) {
+    const { paragraphs, link, sign } = m.letter;
+    const p = (t: string) => `<p style="font-size:16px;line-height:1.6;color:#22263A;margin:0 0 16px">${esc(t)}</p>`;
+    const stop = 'Tu reçois cet e-mail parce que tu as un compte CKMoney. Pour ne plus recevoir ces messages, réponds simplement « stop ».';
+    return {
+      subject: m.subject,
+      html: `<!doctype html><html><body style="margin:0;background:#F7F6F2;font-family:Figtree,Arial,sans-serif;color:#0E1533">
+  <div style="max-width:560px;margin:0 auto;padding:28px 20px">
+    <div style="font-weight:800;font-size:16px;margin-bottom:16px">CKMoney</div>
+    <div style="background:#fff;border-radius:18px;padding:24px 22px 10px">
+      ${[hello, ...paragraphs].map(p).join('')}
+      <p style="margin:0 0 16px"><a href="${esc(link.url)}" style="display:inline-block;padding:12px 0;color:#7A4A00;font-size:16px;font-weight:700">${esc(link.label)}</a></p>
+      ${p(sign)}
+    </div>
+    <p style="font-size:12px;color:#6B6F80;line-height:1.5;margin-top:16px">${stop}</p>
+  </div></body></html>`,
+      text: [hello, ...paragraphs, `${link.label} : ${link.url}`, sign, stop].join('\n\n'),
+    };
+  }
   const html = `<!doctype html><html><body style="margin:0;background:#F7F6F2;font-family:Figtree,Arial,sans-serif;color:#1C2551">
   <div style="max-width:560px;margin:0 auto;padding:28px 20px">
     <div style="display:inline-block;background:#C98A1E;color:#fff;font-weight:800;border-radius:10px;padding:8px 10px">CK</div>
@@ -670,8 +696,8 @@ export const sendDueAnnouncements = async (now = Date.now(), list = ANNOUNCEMENT
             const prev = (await ref.get()).data();
             if (prev && !a.filmsReplace) continue;
             if (prev) {
-              const { title, teaser, review, spoilerText, spoilers } = rest;
-              await ref.set({ title, teaser, review, spoilerText, spoilers }, { merge: true });
+              const { title, teaser, review, spoilerText, spoilers, trailer } = rest;
+              await ref.set({ title, teaser, review, spoilerText, spoilers, trailer }, { merge: true });
             } else {
               const at = new Date(now - i * 1000).toISOString();
               await ref.set({ ...rest, createdAt: at, updatedAt: at });
