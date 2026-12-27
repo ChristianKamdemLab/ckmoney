@@ -107,6 +107,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-27-notif-harry-potter',
+    sendAt: '2026-12-27T06:22:00.000Z', // à tous, demandé par Christian le 27/12 à 7 h 22
+    push: { title: 'Nouvelle reco série', body: 'Harry Potter sur HBO Max, 9/10', url: '/?films=harry-potter-s1' },
+  },
+  {
     id: '2026-12-27-serie-harry-potter',
     sendAt: '2026-12-27T06:21:00.000Z', // avis envoyé par Christian le 27/12 à 7 h 21 ; sans notification
     films: FILMS_2026_12_27_HARRY_POTTER,
