@@ -108,6 +108,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-27-harry-potter-vo',
+    sendAt: '2026-12-27T06:54:00.000Z', // bande-annonce finale officielle en VO, demandée par Christian ; sans notification
+    films: FILMS_2026_12_27_HARRY_POTTER,
+    filmsReplace: true,
+  },
+  {
     id: '2026-12-27-harry-potter-vostfr',
     sendAt: '2026-12-27T06:32:00.000Z', // bande-annonce en VOSTFR, demandée par Christian ; sans notification
     films: FILMS_2026_12_27_HARRY_POTTER,
