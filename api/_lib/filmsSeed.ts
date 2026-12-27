@@ -43,11 +43,11 @@ export const FILMS_2026_12_21_HOLMES: (Omit<Film, 'updatedAt'>)[] = [
 ];
 
 // Avis envoyé par Christian le 27/12 à 7 h 21, réagencé à sa demande, ses mots gardés. Faits vérifiés : HBO Max, deux premiers
-// épisodes le 25/12/2026 ; Janet McTeer (Minerva) et Johnny Flynn (Lucius) jouent dans MobLand. Bande-annonce : HBO Max (VF).
+// épisodes le 25/12/2026 ; Janet McTeer (Minerva) et Johnny Flynn (Lucius) jouent dans MobLand. Bande-annonce en VOSTFR (demande de Christian : jamais de VF).
 export const FILMS_2026_12_27_HARRY_POTTER: (Omit<Film, 'updatedAt'>)[] = [
   {
     id: 'harry-potter-s1', kind: 'serie', title: 'Harry Potter à l’école des sorciers', season: 'Saison 1', by: 'Francesca Gardiner', where: 'HBO Max', rating: 9, spoilers: false,
-    trailer: 'gckZozxZKo8', poster: '',
+    trailer: 'RSFIao_EepU', poster: '',
     teaser: 'Harry, Hermione et Ron font leur entrée à l’école des sorciers, version série HBO.',
     review: "Harry Potter version HBO, j'ai regardé les deux premiers épisodes et c'est déjà un 9/10.\n\nCe qui marche d'abord, c'est la manière dont les histoires sont amenées : celle d'Harry avec sa tante, son oncle et son cousin, celle d'Hermione, la surdouée, ou encore celle de Ron avec sa fratrie. Et que dire de l'arrivée à l'école des sorciers, avec le choix des maisons fait par le chapeau ? Les décors sont incroyables.\n\nLes acteurs sont impressionnants, que ce soit Dumbledore, Hagrid, Minerva ou Lucius Malfoy (ces deux derniers sont joués par Janet McTeer et Johnny Flynn, deux acteurs incroyables dans MobLand). On s'attend déjà à une interprétation magnifique de Lucius par Johnny Flynn. Et que dire de Severus, joué par Paapa Essiedu, talent incontesté dans Gangs of London ou The Capture ?\n\nBref, un must à regarder. HBO ne déçoit jamais, je pense que la série sera meilleure que la saga des films, et les nostalgiques vont se régaler !",
     spoilerText: '',

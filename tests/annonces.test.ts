@@ -84,6 +84,14 @@ describe('annonces', () => {
     expect(mails.map(m => m.to).sort()).toEqual(['awa@example.com', 'laura@example.com', 'pm@example.com']);
   });
 
+  it('une lettre sobre : texte et lien, sans invitation à installer', () => {
+    const m = renderNewsEmail({ subject: 's', intro: '', sections: [], letter: { paragraphs: ['Un <b>', 'Deux'], link: { label: 'Lire', url: 'https://x/i' }, sign: 'C' } }, 'Ana');
+    expect(m.html).toContain('Un &lt;b&gt;');
+    expect(m.html).toContain('Bonjour Ana,');
+    expect(m.html + m.text).not.toMatch(/install/i);
+    expect(m.text).toContain('Lire : https://x/i');
+  });
+
   it('e-mail : texte échappé, version texte complète', () => {
     const m = renderNewsEmail({ subject: 's', intro: 'a <b> & "c"', sections: [{ title: 'T', text: 'x', link: { label: 'Voir', url: 'https://x/?a=1&b=2' } }] }, 'Ana');
     expect(m.html).toContain('a &lt;b&gt; &amp; &quot;c&quot;');
