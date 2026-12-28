@@ -3,13 +3,14 @@ import { Screen, Card, Note, Skeleton, Icon, Toast, C, dateFr, NightHeader, Shar
 import { listInfo } from '../../services/infoService';
 import { InfoDay, InfoItem, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJour';
 import { frTypo } from '../../utils/articleText';
+import { ZONE_COLOR } from './pressLook';
 
 // « L'actu en 3 points » (03/12, remplace l'info du jour et le décryptage audio) : les trois sujets du
 // matin (Cameroun, Afrique, Monde) empilés, chacun avec son filet de couleur, « En bref », le texte,
 // « À retenir » et ses sources. Un partage par jour (lien public /i/AAAA-MM-JJ, avec aperçu WhatsApp).
 
 const ORIGIN = 'https://ck-money.vercel.app';
-export const SCOPE_COLOR: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.mango, monde: C.coral };
+const SCOPE_COLOR: Record<InfoScope, string> = ZONE_COLOR;
 const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 const dayName = (date: string) => (date === todayIso() ? "Aujourd'hui" : dateFr(date, { weekday: 'long', day: 'numeric', month: 'long' }));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

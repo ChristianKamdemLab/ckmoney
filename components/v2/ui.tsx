@@ -167,7 +167,7 @@ export const Field: React.FC<{ label: string; children: React.ReactNode; hint?: 
 );
 
 // block, min-w-0 et appearance-none : sur iPhone, un champ date débordait à droite de l'écran
-export const inputClass = 'block min-w-0 max-w-full appearance-none h-[52px] w-full rounded-[14px] bg-white px-4 text-base outline-none border-[1.5px] focus:border-[#0E1533]';
+export const inputClass = 'block min-w-0 max-w-full appearance-none h-[52px] w-full rounded-xl bg-white px-4 text-base outline-none border-[1.5px] focus:border-[#0E1533]';
 export const inputStyle: React.CSSProperties = { borderColor: C.border, color: C.ink };
 
 const IOS = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -183,7 +183,7 @@ export const Note: React.FC<{ children: React.ReactNode; tone?: 'info' | 'ok' | 
   const t = { info: [C.soft, C.text2, C.ink], ok: [C.greenSoft, '#145A3E', C.green], warn: [C.ochreSoft, C.ochreText, C.ochreText], danger: [C.redSoft, '#8C1D18', C.red] }[tone];
   const table = useTable(); // la note jaune se perdrait sur la nappe
   return (
-    <div className="flex gap-2.5 px-3.5 py-3 rounded-[14px] text-[13px] leading-[1.45]" style={{ background: table && tone === 'warn' ? C.card : t[0], color: t[1] }}>
+    <div className="flex gap-2.5 px-3.5 py-3 rounded-xl text-[13px] leading-[1.45]" style={{ background: table && tone === 'warn' ? C.card : t[0], color: t[1] }}>
       <span className="shrink-0 mt-px" style={{ color: t[2] }}><Icon name={icon || (tone === 'ok' ? 'check' : 'info')} size={18} /></span>
       <div>{children}</div>
     </div>

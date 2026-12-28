@@ -1,4 +1,4 @@
-import { pressCover, BrandTag, ownLabel } from './pressLook';
+import { BrandTag, ZoneTag, ZONE_COLOR, ownLabel } from './pressLook';
 import { guessZones } from '../../utils/rubrique';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Article, Loan, Notification, Profile, User } from '../../types';
@@ -47,7 +47,6 @@ export interface Nav {
   onRadio: () => void; onVendredi: () => void; onAdresses: (id?: string) => void; onFilms: (id?: string) => void;
 }
 
-const SCOPE_DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.mango, monde: C.coral };
 const parisDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
 const yesterday = () => parisDay(new Date(Date.now() - 86_400_000));
 
@@ -138,7 +137,7 @@ const Clipping: React.FC<{ a: Article; tilt: number; onClick: () => void }> = ({
     <button onClick={onClick} className="shrink-0 w-[252px] self-start text-left">
       <span data-paper={a.id} className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
         <span className="flex flex-col h-[152px] px-4 pt-4 pb-5" style={{ background: press ? PAPER : C.night, color: press ? C.ink : C.nightText, clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 99%)' }}>
-          {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className={`min-w-0 ${label}`} style={{ color: C.mute }}>{pressCover(a).label}</span></span> : <span className={label} style={{ color: C.mango }}>{ownLabel(a)}</span>}
+          {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><ZoneTag a={a} /></span> : <span className={label} style={{ color: C.mango }}>{ownLabel(a)}</span>}
           <span className="mt-2 text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
         </span>
       </span>
@@ -241,7 +240,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
       <div className="grid grid-cols-4 gap-3 px-5"><PlayingCard small letter="M" label="Mot du jour" color={C.ochreText} tilt={-2} onClick={nav.onMot} /><Games nav={nav} small /></div>
 
       <InviteCard />
-      <InstallCard slot="end" />
+      <InstallCard />
       {/* Christian seul : voir la table du vendredi soir sans attendre */}
       {canPreview && !isFridayNight() && <div className="px-5 pt-9"><Button variant="secondary" onClick={() => { setTryNight(!tryNight); window.scrollTo(0, 0); }}>{tryNight ? 'Revenir à la table du jour' : 'Voir la table du vendredi soir'}</Button></div>}
     </Screen>
@@ -299,9 +298,9 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
     </button>
   );
   const tabs = (
-    <div className="flex gap-2 overflow-x-auto px-5 -mx-5 mt-3" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
+    <div className="flex gap-2 max-[379px]:gap-1.5 overflow-x-auto px-5 -mx-5 mt-3" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
       {ZONES.map(([id, label]) => (
-        <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-3 rounded-full text-[15px]"
+        <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-3 max-[379px]:px-2.5 rounded-full text-[15px] max-[379px]:text-[14px]"
           style={zone === id ? { background: C.ink, color: C.mango, fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${C.card}`, fontWeight: 700 }}>{label}</button>
       ))}
     </div>
@@ -318,11 +317,11 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
           return (
             <React.Fragment key={it.key}>{sheet({ it, children: (
               <button onClick={it.open} className="w-full text-left px-4 pt-3.5 pb-4">
-                <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: night ? C.nightMute : C.mute }}>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12px] font-bold" style={{ color: night ? C.nightMute : C.mute }}>
                   <span className="shrink-0 whitespace-nowrap first-letter:uppercase">{dayLabel(it.at)}</span><span aria-hidden="true">·</span>
                   {/* Revue de presse : le journal dans son étiquette de couleur, comme sur l'accueil et dans
                       Articles ; il dit à lui seul que c'est de la presse (revue UX 30/11) */}
-                  {it.press ? <span className="flex min-w-0"><BrandTag a={it.press} /></span> : <>
+                  {it.press ? <><span className="flex min-w-0"><BrandTag a={it.press} /></span><ZoneTag a={it.press} className="ml-auto shrink-0" /></> : <>
                     <span className="shrink-0 whitespace-nowrap px-2 py-[2px] rounded-full" style={KIND_STYLE[it.kind]}>{it.kind}</span>
                     <span className="ml-auto truncate max-w-[40%]" style={{ color: night ? C.mango : C.ochreText }}>{it.source}</span>
                   </>}
@@ -331,7 +330,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
                   <span className="flex flex-col mt-2.5" style={{ borderTop: `3px solid ${C.ink}` }}>
                     {it.points.map((p, n) => (
                       <span key={p.scope} className="flex items-stretch gap-3 py-2.5 last:pb-0" style={{ borderTop: n ? `1px solid ${C.border}` : undefined }}>
-                        <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: SCOPE_DOT[p.scope] }} />
+                        <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: ZONE_COLOR[p.scope] }} />
                         <span className="text-[15.5px] leading-[1.35] font-extrabold">{frTypo(p.title)}</span>
                       </span>
                     ))}
@@ -463,11 +462,11 @@ export const FriendProfile: React.FC<{
           <ListRow first icon="pin" title="Mes adresses" onClick={p.nav.onAdresses} />
           <ListRow icon="glass" title="Films et séries" onClick={() => p.nav.onFilms()} />
         </Paper>
-        <div className="rounded-2xl p-4" style={{ background: C.card }}>
+        <Paper className="p-4">
           <div className="text-[15px] font-bold">Toi aussi, prête à tes proches</div>
           <div className="text-[13.5px] leading-snug mt-1" style={{ color: C.text2 }}>Contrat signé avec le doigt, rappels automatiques, suivi des remboursements.</div>
           <Button className="mt-3" onClick={p.onBecomeLender}>Prêter à mes proches</Button>
-        </div>
+        </Paper>
         <Paper>
           <ListRow first icon="file" title="Conditions d'utilisation" onClick={() => p.onLegal('cgu')} />
           <ListRow icon="lock" title="Confidentialité" onClick={() => p.onLegal('privacy')} />

@@ -213,7 +213,7 @@ const Reader: React.FC<{ id: string; initial?: RadioItem; isAuthor: boolean; onB
             const on = r.myReaction === e;
             return (
               <button key={e} onClick={() => react(e)} aria-pressed={on} aria-label={`Réagir ${e}`}
-                className="flex-1 h-12 rounded-2xl flex items-center justify-center gap-1 text-[19px] border-[1.5px]"
+                className="flex-1 h-12 rounded-xl flex items-center justify-center gap-1 text-[19px] border-[1.5px]"
                 style={{ background: on ? C.ink : C.card, borderColor: on ? C.ink : C.border, color: on ? '#fff' : C.ink }}>
                 {e}{r.reactions[e] ? <span className="text-[13px] font-bold">{r.reactions[e]}</span> : null}
               </button>
@@ -253,7 +253,7 @@ const Reader: React.FC<{ id: string; initial?: RadioItem; isAuthor: boolean; onB
           )}
           <textarea ref={boxRef} value={text} onChange={e => onType(e.target.value)} rows={4} maxLength={MAX_COMMENT} aria-label="Ton commentaire"
             placeholder={replyTo ? 'Ta réponse…' : comments.length || r.commentCount ? 'Ajoute ton avis… (@ pour citer quelqu’un)' : 'Sois le premier à donner ton avis… (@ pour citer quelqu’un)'}
-            className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} />
+            className="w-full rounded-xl bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} />
           {text.trim() && <Button busy={busy === 'send'} onClick={send}>Envoyer</Button>}
           {error && <Note tone="danger">{error}</Note>}
           <div className="text-[12px] px-1" style={{ color: C.mute }}>{isAuthor ? 'Tu vois les prénoms ; tes amis voient «\u00a0Membre\u00a01, 2…\u00a0».' : 'Tes commentaires sont anonymes\u00a0: les autres voient «\u00a0Membre\u00a01, 2…\u00a0». Pour citer quelqu’un, écris @ suivi de son prénom.'}</div>
@@ -345,7 +345,7 @@ const Editor: React.FC<{ initial?: RadioItem; onBack: () => void; onSaved: (id?:
             <Field label="Émission ou chaîne" htmlFor="rs"><input id="rs" value={f.show} onChange={set('show')} className={inputClass} style={inputStyle} /></Field>
             <Field label="Pourquoi tu le recommandes" htmlFor="rc" hint="Ce qui t'a marqué, ce qu'il faut écouter en premier…">
               <textarea id="rc" value={f.comment} onChange={set('comment')} rows={5} maxLength={MAX_RECO_COMMENT}
-                className="w-full rounded-[14px] bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533]" style={inputStyle} />
+                className="w-full rounded-xl bg-white px-4 py-3 text-[15px] leading-relaxed outline-none border-[1.5px] focus:border-[#0E1533]" style={inputStyle} />
             </Field>
             {!initial?.notified && <Toggle on={notify} onChange={setNotify} label="Prévenir par notification" sub="Tous ceux qui ont activé les notifications" />}
           </>

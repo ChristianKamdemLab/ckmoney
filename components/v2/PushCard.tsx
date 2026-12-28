@@ -14,13 +14,13 @@ const PushCard: React.FC<{ uid: string; text: string }> = ({ uid, text }) => {
   }, []);
   if (!show && !done) return null;
   if (done === 'ok') return (
-    <div className="rounded-2xl px-4 py-3 text-sm font-semibold" style={{ background: C.greenSoft, color: C.green }}>Notifications activées.</div>
+    <div className="rounded-xl px-4 py-3 text-sm font-semibold" style={{ background: C.greenSoft, color: C.green }}>Notifications activées.</div>
   );
   if (done === 'no') return (
-    <div className="rounded-2xl px-4 py-3 text-sm" style={{ background: C.soft, color: C.text2 }}>Notifications refusées. Tu pourras les activer plus tard dans les réglages de ton navigateur.</div>
+    <div className="rounded-xl px-4 py-3 text-sm" style={{ background: C.soft, color: C.text2 }}>Notifications refusées. Tu pourras les activer plus tard dans les réglages de ton navigateur.</div>
   );
   return (
-    <div className="rounded-2xl p-4 flex gap-3 items-start" style={{ background: C.ochreSoft }}>
+    <div className="rounded-xl p-4 flex gap-3 items-start" style={{ background: C.ochreSoft }}>
       <span className="mt-0.5" style={{ color: C.ochreText }}><Icon name="bell" size={22} /></span>
       <div className="flex-1">
         <div className="text-[15px] font-semibold">Activer les notifications</div>

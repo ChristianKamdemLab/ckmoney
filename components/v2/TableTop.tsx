@@ -4,12 +4,11 @@ import { InfoDay, InfoScope, SCOPE_LABEL, infoTitle } from '../../utils/infoDuJo
 import { frTypo } from '../../utils/articleText';
 import { MotState, tableLetters, feastGreeting } from '../../utils/table';
 import { SHADOW, NIGHT_SHADOW, PAPER } from './tableLook';
+import { ZONE_COLOR } from './pressLook';
 
 // « La table » (21/12, maquette F choisie par Christian) : le haut de l'accueil est une table vue d'en haut,
 // chaque rubrique est un objet à toucher. Le vendredi à partir de 14 h, la même table sous la lampe, avec le
 // Vendredi Show en premier. L'ardoise des prêts est dans Ardoise.tsx.
-
-const DOT: Record<InfoScope, string> = { cameroun: C.teal, afrique: C.ochre, monde: C.coral };
 
 /** Les objets se posent un par un à l'ouverture de l'appli, pas à chaque retour sur l'accueil. */
 let alreadySet = false;
@@ -87,7 +86,7 @@ const TableTop: React.FC<Props> = p => {
   // L'objet n° i : posé un peu après le précédent, légèrement de travers
   const obj = (i: number, tilt: number, cls = '', style: React.CSSProperties = {}) => ({
     className: `ck-obj${setting ? ' ck-set' : ''} ${cls}`,
-    style: { transform: `rotate(${tilt}deg)`, animationDelay: `${i * 0.08}s`, ...style },
+    style: { transform: `rotate(${tilt}deg)`, animationDelay: `${i * 0.05}s`, ...style },
   });
   const feast = feastGreeting();
   const night = !!p.night, shadow = night ? NIGHT_SHADOW : SHADOW;
@@ -145,7 +144,7 @@ const TableTop: React.FC<Props> = p => {
               <div className="mt-2 py-1 text-[12px] font-semibold first-letter:uppercase" style={{ borderTop: `3px solid ${C.ink}`, borderBottom: `1px solid ${C.ink}` }}>{p.dateLabel}</div>
               {p.day ? p.day.items.map((it, i) => (
                 <button key={it.scope} onClick={() => p.onInfo(it.scope)} aria-label={`${SCOPE_LABEL[it.scope]} : ${it.title}`} className="w-full min-h-[44px] py-2.5 flex items-stretch gap-3 text-left" style={{ borderTop: i ? `1px solid ${C.border}` : undefined }}>
-                  <span aria-hidden="true" className="w-2 shrink-0" style={{ background: DOT[it.scope] }} />
+                  <span aria-hidden="true" className="w-2 shrink-0" style={{ background: ZONE_COLOR[it.scope] }} />
                   <span className="min-w-0 text-[16px] leading-[21px] font-extrabold line-clamp-3">{frTypo(it.title)}</span>
                 </button>
               )) : p.ready

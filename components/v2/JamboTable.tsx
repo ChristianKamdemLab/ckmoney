@@ -185,7 +185,7 @@ export const TableView: React.FC<TableProps> = ({ m, banner, locked, secondsLeft
 
         {myClaim && (
           <div className="px-4 pb-3">
-            <button onClick={onClaim} className="w-full h-12 rounded-2xl text-[15px] font-bold flex items-center justify-center gap-2" style={{ background: C.ochre, color: C.ink }}>
+            <button onClick={onClaim} className="w-full h-12 rounded-xl text-[15px] font-bold flex items-center justify-center gap-2" style={{ background: C.ochre, color: C.ink }}>
               Annoncer : {CLAIM_LABEL[myClaim].toLowerCase()}
             </button>
           </div>

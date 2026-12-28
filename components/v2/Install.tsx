@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sheet, Button, Note, C } from './ui';
+import { Sheet, Button, Note, C, SOFT_SHADOW } from './ui';
 import {
   isStandalone, detectedPhone, iosBrowser, androidBrowser, canPromptInstall, promptInstall, onInstallChange,
   wasInstalled, safariLink, chromeIntent, appUrl,
@@ -45,7 +45,7 @@ const IPhoneGuide: React.FC = () => {
       {browser !== 'safari' && (
         <>
           <Note tone="warn">Sur iPhone, l'installation se fait depuis <b>Safari</b> (la boussole bleue). {browser === 'chrome' ? 'Tu es dans Chrome.' : 'Tu es dans une autre appli.'}</Note>
-          <a href={safariLink()} className="h-14 rounded-2xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Ouvrir dans Safari</a>
+          <a href={safariLink()} className="h-14 rounded-xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Ouvrir dans Safari</a>
           <CopyLink label="Copier le lien (à coller dans Safari)" />
           <div className="text-[13px] font-semibold pt-1" style={{ color: C.text2 }}>Ensuite, dans Safari :</div>
         </>
@@ -75,7 +75,7 @@ const AndroidGuide: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       {browser !== 'chrome' && (
         <>
           <Note tone="warn">L'installation est la plus simple dans <b>Chrome</b>.{browser === 'samsung' ? ' Tu es dans Samsung Internet.' : ''}</Note>
-          <a href={chromeIntent()} className="h-14 rounded-2xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Ouvrir dans Chrome</a>
+          <a href={chromeIntent()} className="h-14 rounded-xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Ouvrir dans Chrome</a>
           <CopyLink />
           {browser === 'samsung' && <Note>Dans Samsung Internet : menu <b>≡</b> en bas, puis <b>Ajouter la page à</b> et <b>Écran d'accueil</b>.</Note>}
           <div className="text-[13px] font-semibold pt-1" style={{ color: C.text2 }}>Ensuite, dans Chrome :</div>
@@ -119,7 +119,7 @@ export const InstallSheet: React.FC<{ open: boolean; onClose: () => void }> = ({
         <div className="flex flex-col gap-3">
           <p className="text-[15px] leading-relaxed" style={{ color: C.text2 }}>C'est gratuit et rapide : pas besoin de l'App Store ni du Play Store, l'appli s'ajoute directement à ton écran d'accueil. Quel téléphone as-tu ?</p>
           {(['iphone', 'android'] as const).map(p => (
-            <button key={p} onClick={() => setPhone(p)} className="min-h-16 py-3 rounded-2xl flex items-center gap-3 px-4 text-left"
+            <button key={p} onClick={() => setPhone(p)} className="min-h-16 py-3 rounded-xl flex items-center gap-3 px-4 text-left"
               style={{ background: C.card, border: `1.5px solid ${detected === p ? C.ink : C.border}`, color: C.ink }}>
               <PhoneIcon />
               <span className="flex-1">
@@ -148,40 +148,24 @@ export const useInstallable = () => {
 };
 
 const KEY = 'ck_install_later';
-/** Carte bien visible sur l'accueil, tant que l'appli n'est pas installée. « Plus tard » la cache 7 jours. */
-const MOVED = 'ck_install_moved';
-const readInstall = () => {
-  try {
-    const snooze = Number(localStorage.getItem(KEY) || 0);
-    // Un premier « Plus tard » (ou l'ancien report de 7 jours) : la carte quitte le haut de l'accueil
-    return { moved: localStorage.getItem(MOVED) === '1' || snooze > 0, snoozed: Date.now() < snooze };
-  } catch { return { moved: false, snoozed: false }; }
-};
+const snoozed = () => { try { return Date.now() < Number(localStorage.getItem(KEY) || 0); } catch { return false; } };
+/** La carte d'installation a-t-elle lieu d'être (pas dans l'appli installée, pas repoussée) ? */
+export const installCardDue = () => !isStandalone() && !snoozed();
 
-/** Invitation à installer l'appli. En haut de l'accueil tant qu'on ne l'a pas repoussée ; après un
- *  « Plus tard », plus discrète en bas de l'accueil (et un second « Plus tard » la cache 30 jours). */
-export const InstallCard: React.FC<{ slot?: 'top' | 'bottom' | 'end' }> = ({ slot = 'top' }) => {
+/** Invitation à installer l'appli, discrète, en bas de page ; « Plus tard » la cache 30 jours. */
+export const InstallCard: React.FC = () => {
   const installable = useInstallable();
   const [open, setOpen] = useState(false);
-  const [st, setSt] = useState(readInstall);
-  useEffect(() => {
-    const h = () => setSt(readInstall());
-    window.addEventListener('ck-install', h);
-    return () => window.removeEventListener('ck-install', h);
-  }, []);
-  // « end » (nouvel accueil, 26/11) : toujours en bas de page, discrète ; « Plus tard » la cache 30 jours
-  if (!installable || (slot === 'end' ? st.snoozed : slot === 'top' ? st.moved : !st.moved || st.snoozed)) return null;
+  const [hidden, setHidden] = useState(snoozed);
+  if (!installable || hidden) return null;
   const later = () => {
-    try {
-      if (slot === 'top') localStorage.setItem(MOVED, '1');
-      else localStorage.setItem(KEY, String(Date.now() + 30 * 86_400_000));
-    } catch { /* ignore */ }
-    window.dispatchEvent(new Event('ck-install'));
+    try { localStorage.setItem(KEY, String(Date.now() + 30 * 86_400_000)); } catch { /* ignore */ }
+    setHidden(true);
   };
   // Une seule présentation partout (revue UX 14/12) : icône CK à gauche, texte et « Plus tard » alignés, « Installer » à droite
   return (
-    <div className={`px-5 ${slot === 'top' || !slot ? 'pt-4' : 'pt-7'} no-print`}>
-      <div className="rounded-2xl px-4 py-3 flex items-center gap-3" style={{ background: C.card }}>
+    <div className="px-5 pt-7 no-print">
+      <div className="rounded-[4px] px-4 py-3 flex items-center gap-3" style={{ background: C.card, boxShadow: `5px 6px 0 ${SOFT_SHADOW}` }}>
         <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-[14px] shrink-0" style={{ background: C.ochre, color: C.ink }}>CK</div>
         <div className="flex-1 min-w-0">
           <div className="text-[14.5px] font-bold leading-tight">L'appli sur ton écran d'accueil</div>
@@ -202,7 +186,7 @@ export const InstallButton: React.FC<{ className?: string; label?: string; varia
   if (!installable) return null;
   return (
     <>
-      <button onClick={() => setOpen(true)} className={`${variant === 'link' ? 'h-12 rounded-2xl text-[15px] font-semibold flex items-center justify-center gap-2' : ''} ${className}`}
+      <button onClick={() => setOpen(true)} className={`${variant === 'link' ? 'h-12 rounded-xl text-[15px] font-semibold flex items-center justify-center gap-2' : ''} ${className}`}
         style={variant === 'link' ? { color: C.ink, background: 'transparent' } : undefined}>
         <PhoneIcon size={20} /> {label}
       </button>

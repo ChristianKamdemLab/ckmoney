@@ -268,7 +268,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
             )}
             {/* Rembourser par virement (30/11) : l'IBAN du prêteur inscrit au contrat */}
             {lenderIban && (
-              <div className="mt-3 rounded-[14px] p-3.5" style={{ background: C.soft }}>
+              <div className="mt-3 rounded-xl p-3.5" style={{ background: C.soft }}>
                 <div className="text-[13px] font-semibold" style={{ color: C.mute }}>Ou par virement{payLink ? '' : ' bancaire'}</div>
                 <div className="font-mono text-[14.5px] font-semibold mt-1 [overflow-wrap:anywhere]" style={{ color: C.ink }}>{formatIban(lenderIban.iban)}</div>
                 <div className="text-[13px] mt-0.5" style={{ color: C.text2 }}>Titulaire : {lenderIban.holder}</div>
@@ -456,7 +456,7 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
             setBusy(null);
           }}>Envoyer un rappel maintenant</Button>
           <div className="text-[13px] text-center -mt-1" style={{ color: C.mute }}>Par notification et par e-mail, avec le bouton Payer. Un par jour au plus.</div>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: C.green }}>
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: C.green }}>
             <Icon name="chat" /> Relancer sur WhatsApp
           </a>
         </div>
@@ -465,12 +465,12 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
       <Sheet open={sheet === 'more'} onClose={() => { setSheet(null); setConfirmDel(false); setFix(null); }} title="Plus">
         <div className="flex flex-col gap-2.5">
           {isLender && myIban && (
-            <a href={ibanWa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center gap-2 text-[16px] font-bold text-white" style={{ background: C.green }}>
+            <a href={ibanWa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-xl flex items-center justify-center gap-2 text-[16px] font-bold text-white" style={{ background: C.green }}>
               <Icon name="chat" size={19} /> Envoyer mon IBAN
             </a>
           )}
           {isLender && !pending && (fix === 'waive' ? (
-            <div className="rounded-2xl p-4 flex flex-col gap-2.5" style={{ background: C.ochreSoft }}>
+            <div className="rounded-xl p-4 flex flex-col gap-2.5" style={{ background: C.ochreSoft }}>
               <div className="text-[15px] font-semibold">Renoncer aux frais de retard ?</div>
               <div className="text-sm" style={{ color: C.text2 }}>{other} ne doit plus que les échéances : la pénalité et les intérêts de retard {lateFees > 0.004 ? `(${euro2(lateFees, loan.currency)} aujourd'hui) ` : ''}ne comptent plus, et n'augmenteront plus.</div>
               <div className="grid grid-cols-2 gap-2">
@@ -479,13 +479,13 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
               </div>
             </div>
           ) : fix ? (
-            <div className="rounded-2xl p-4 flex flex-col gap-2.5" style={{ background: C.redSoft }}>
+            <div className="rounded-xl p-4 flex flex-col gap-2.5" style={{ background: C.redSoft }}>
               <div className="text-[15px] font-semibold" style={{ color: C.red }}>Annuler ce paiement de {euro2(fix.amount, loan.currency)} ?</div>
               <div className="text-sm" style={{ color: C.text2 }}>{fix.method}, le {dateFr(fix.date, { day: 'numeric', month: 'long' })}. Il ne comptera plus dans les remboursements ; il reste visible dans l'historique, marqué « annulé ».</div>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" onClick={() => setFix(null)}>Retour</Button>
                 <button disabled={busy === 'cancelpay'} onClick={() => run('cancelpay', () => ok200(cancelPayment(loan.id, fix.id)), 'Paiement annulé')}
-                  className="h-14 rounded-2xl text-base font-bold text-white disabled:opacity-50" style={{ background: C.red }}>{busy === 'cancelpay' ? 'Annulation…' : 'Annuler le paiement'}</button>
+                  className="h-14 rounded-xl text-base font-bold text-white disabled:opacity-50" style={{ background: C.red }}>{busy === 'cancelpay' ? 'Annulation…' : 'Annuler le paiement'}</button>
               </div>
             </div>
           ) : (
@@ -507,13 +507,13 @@ const LoanDetail: React.FC<Props> = ({ loan, user, profile, onBack, onChanged, o
           <Button variant="secondary" onClick={() => { setSheet(null); setShowContract(true); }}>Voir ou télécharger le contrat</Button>
           {pending && (
             confirmDel ? (
-              <div className="rounded-2xl p-4 flex flex-col gap-2.5" style={{ background: C.redSoft }}>
+              <div className="rounded-xl p-4 flex flex-col gap-2.5" style={{ background: C.redSoft }}>
                 <div className="text-[15px] font-semibold" style={{ color: C.red }}>Supprimer définitivement ce contrat non signé ?</div>
                 <div className="text-sm" style={{ color: C.text2 }}>Le lien envoyé à {other} ne fonctionnera plus. Cette action est irréversible.</div>
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="secondary" onClick={() => setConfirmDel(false)}>Annuler</Button>
                   <button disabled={busy === 'del'} onClick={() => run('del', async () => { await deleteOffer(loan); onBack(); }, 'Contrat supprimé')}
-                    className="h-14 rounded-2xl text-base font-bold text-white disabled:opacity-50" style={{ background: C.red }}>{busy === 'del' ? 'Suppression…' : 'Supprimer'}</button>
+                    className="h-14 rounded-xl text-base font-bold text-white disabled:opacity-50" style={{ background: C.red }}>{busy === 'del' ? 'Suppression…' : 'Supprimer'}</button>
                 </div>
               </div>
             ) : (
