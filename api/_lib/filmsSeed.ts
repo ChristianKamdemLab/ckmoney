@@ -53,3 +53,16 @@ export const FILMS_2026_12_27_HARRY_POTTER: (Omit<Film, 'updatedAt'>)[] = [
     spoilerText: '',
   },
 ];
+
+// Avis dicté par Christian le 28/12 à 23 h 26, réagencé à sa demande et validé à 23 h 31. Faits vérifiés : sortie en France le
+// 16/12/2026 (AlloCiné) ; Edric, navigateur de la Guilde (voix de Dave Whitehead) ; Alia, Anya Taylor-Joy ; Irulan, Florence Pugh.
+// Note : celle de Hope moins un demi-point. Bande-annonce finale officielle de Warner Bros. France, en VOST.
+export const FILMS_2026_12_28_DUNE: (Omit<Film, 'updatedAt'>)[] = [
+  {
+    id: 'dune-troisieme-partie', kind: 'film', title: 'Dune : Troisième partie', season: '', by: 'Denis Villeneuve', where: 'Au cinéma', rating: 8.5, spoilers: false,
+    trailer: 'kGQj0Bq7QJI', poster: '',
+    teaser: 'Paul Atréides est empereur. Dans l’ombre, on complote pour le faire tomber.',
+    review: "Une barrière invisible, et des combattants qui doivent la transpercer coûte que coûte. Dune 3 commence à peine et on est déjà scotché à son siège, tellement c'est bien filmé. Et ce n'est que l'entrée.\n\nPrès de vingt ans ont passé. Paul Atréides règne sur l'Empire, et certains ont juré sa perte. Parmi eux, il y a Edric, enfermé dans sa capsule. On ne voit pas son visage, mais on entend sa voix, et cette voix est absolument incroyable.\n\nAutour de Paul, le casting est à la hauteur. Timothée Chalamet, Zendaya et Jason Momoa jouent très bien, tout comme Florence Pugh (oui, celle d'Avengers) en Irulan, sa femme. Et que dire d'Anya Taylor-Joy, la joueuse d'échecs du Jeu de la dame ? En Alia, la sœur de Paul, elle est d'un talent fou.\n\nEt puis il y a le ver. Quand il sort de terre, on comprend pourquoi ce film se regarde sur un très grand écran.\n\nDenis Villeneuve termine sa trilogie avec du vrai sci-fi et des images époustouflantes, un des meilleurs films du genre de ces deux dernières années. Et pour mes lecteurs qui hésitent encore devant l'affiche : « Dune 3 tabasse totalement Avengers, de long en large. »\n\nChez moi, Hope reste devant, mais d'un demi-point seulement. Un 8,5/10.",
+    spoilerText: '',
+  },
+];
