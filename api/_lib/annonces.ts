@@ -1,6 +1,6 @@
 import { adminAuth, adminDb, pushToUser, isAdmin, authorEmail } from './admin.js';
 import type { Film } from '../../utils/films.js';
-import { FILMS_2026_11_21, FILMS_2026_12_21_HOLMES, FILMS_2026_12_27_HARRY_POTTER } from './filmsSeed.js';
+import { FILMS_2026_11_21, FILMS_2026_12_21_HOLMES, FILMS_2026_12_27_HARRY_POTTER, FILMS_2026_12_28_DUNE } from './filmsSeed.js';
 import type { Place } from '../../utils/vendredi.js';
 import { sendMail } from './mail.js';
 import { importEvents, SeedEvent, SALONS_2026_2027 } from './salons.js';
@@ -107,6 +107,12 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: '2026-12-28-film-dune-3',
+    sendAt: '2026-12-28T22:31:00.000Z', // fiche et notification validées par Christian à 23 h 31, « dans la foulée » malgré l'heure
+    films: FILMS_2026_12_28_DUNE,
+    push: { title: 'Nouvelle reco film', body: 'Dune : Troisième partie, 8,5/10', url: '/?films=dune-troisieme-partie' },
+  },
   {
     id: '2026-12-28-email-hors-serie',
     sendAt: '2026-12-28T09:15:00.000Z', // texte et envoi à tous les comptes vérifiés validés par Christian le 28/12 à 10 h 15
