@@ -141,18 +141,18 @@ const Game: React.FC<{ t: WisemanTable; uid: string; card: WisemanCard | null; o
           </Note>
         </div>
       )}
-      <div className="px-5 pt-3"><div className="rounded-2xl px-4 py-3 text-[14px] font-semibold" style={{ background: C.ochreSoft, color: C.ochreText }} role="status">{phase}</div></div>
+      <div className="px-5 pt-3"><div className="rounded-xl px-4 py-3 text-[14px] font-semibold" style={{ background: C.ochreSoft, color: C.ochreText }} role="status">{phase}</div></div>
 
       {t.status === 'clues' && t.turnUid === uid && (
         <form className="px-5 pt-3 flex gap-2" onSubmit={async e => { e.preventDefault(); if (text.trim()) await act('clue', { text }); }}>
           <input value={text} onChange={e => setText(e.target.value)} maxLength={30} autoFocus placeholder="Un mot ou deux" autoComplete="off" className={inputClass} style={inputStyle} />
-          <button type="submit" disabled={busy || !text.trim()} aria-label="Envoyer l'indice" className="w-[52px] shrink-0 rounded-[14px] flex items-center justify-center disabled:opacity-40" style={{ background: C.ink, color: '#fff' }}><Icon name="arrow" /></button>
+          <button type="submit" disabled={busy || !text.trim()} aria-label="Envoyer l'indice" className="w-[52px] shrink-0 rounded-xl flex items-center justify-center disabled:opacity-40" style={{ background: C.ink, color: '#fff' }}><Icon name="arrow" /></button>
         </form>
       )}
       {t.status === 'guess' && t.turnUid === uid && (
         <form className="px-5 pt-3 flex gap-2" onSubmit={async e => { e.preventDefault(); if (text.trim()) await act('guess', { word: text }); }}>
           <input value={text} onChange={e => setText(e.target.value)} maxLength={30} autoFocus placeholder="Le mot des civils" autoComplete="off" className={inputClass} style={inputStyle} />
-          <button type="submit" disabled={busy || !text.trim()} aria-label="Proposer" className="w-[52px] shrink-0 rounded-[14px] flex items-center justify-center disabled:opacity-40" style={{ background: C.ink, color: '#fff' }}><Icon name="check" /></button>
+          <button type="submit" disabled={busy || !text.trim()} aria-label="Proposer" className="w-[52px] shrink-0 rounded-xl flex items-center justify-center disabled:opacity-40" style={{ background: C.ink, color: '#fff' }}><Icon name="check" /></button>
         </form>
       )}
 

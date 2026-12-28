@@ -192,7 +192,7 @@ export const EventDetail: React.FC<{ event: AppEvent; rsvp?: RsvpState; extra?: 
         {e.kind === 'event' && upcoming && e.url && <Button onClick={() => open(e.url)}><Icon name="ticket" size={20} /> {free ? 'Réserver ma place' : priceUnknown(e.price) ? 'Infos et billets' : 'Prendre ma place'}</Button>}
         {e.kind === 'chill' && upcoming && rsvp && (
           rsvp.going ? (
-            <div className="rounded-2xl px-4 py-3 flex items-center gap-3" style={{ background: C.greenSoft, color: C.green }}>
+            <div className="rounded-xl px-4 py-3 flex items-center gap-3" style={{ background: C.greenSoft, color: C.green }}>
               <Icon name="check" size={22} />
               <div className="flex-1 text-[15px] font-bold">Tu viens. À très vite !</div>
               <button onClick={() => rsvp.onChange(false)} disabled={rsvp.busy} className="text-[13.5px] font-semibold underline underline-offset-2 disabled:opacity-50" style={{ color: C.green }}>Je ne viens plus</button>

@@ -9,7 +9,7 @@ import { TableBand, Ticket, SHADOW, Paper, CLOTH } from './tableLook';
 import CKLogo from '../brand/CKLogo';
 import PushCard from './PushCard';
 import { InviteCard } from './Discover';
-import { InstallCard, InstallButton } from './Install';
+import { InstallCard, InstallButton, installCardDue } from './Install';
 import ReceiveFields, { receiveValid } from './ReceiveFields';
 import CityInput from '../CityInput';
 import SignaturePad from '../SignaturePad';
@@ -268,7 +268,7 @@ export const BorrowerSignFlow: React.FC<{
       ? <>{lender} a reçu une notification. Le remboursement est en retard : règle-le dès que possible.</>
       : <>{lender} a reçu une notification. Tu retrouves ton prêt, tes échéances et le contrat dans ton espace.</>}>
       {overdueFrom && payLinkUrl && (
-        <a href={payLinkUrl} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Payer {euro2(lateNow.total, loan.currency)} maintenant</a>
+        <a href={payLinkUrl} target="_blank" rel="noopener noreferrer" className="h-14 rounded-xl flex items-center justify-center text-base font-bold text-white" style={{ background: C.ink }}>Payer {euro2(lateNow.total, loan.currency)} maintenant</a>
       )}
       <Button variant={overdueFrom && payLinkUrl ? 'secondary' : 'primary'} onClick={onDone}>Voir mon espace</Button>
     </Done>
@@ -334,7 +334,7 @@ export const RequestFlow: React.FC<{
       </div>
       <div className="px-6 grid grid-cols-3 gap-1">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => (
-          <button key={k} onClick={() => press(k)} aria-label={k === '⌫' ? 'Effacer' : k} className="h-[60px] rounded-[14px] text-[26px] font-medium active:bg-black/5">{k}</button>
+          <button key={k} onClick={() => press(k)} aria-label={k === '⌫' ? 'Effacer' : k} className="h-[60px] rounded-xl text-[26px] font-medium active:bg-black/5">{k}</button>
         ))}
       </div>
       <Footer><Button disabled={amount <= 0} onClick={() => setStep('when')}>Continuer</Button></Footer>
@@ -375,7 +375,7 @@ export const RequestFlow: React.FC<{
           )}
           <ReceiveFields value={receive} onChange={setReceive} defaultHolder={profile?.fullName || user.name} />
           <Field label={`Un mot pour ${lenderFirstName} (facultatif)`} htmlFor="note">
-            <textarea id="note" rows={2} maxLength={280} value={note} onChange={e => setNote(e.target.value)} className="w-full rounded-[14px] bg-white px-4 py-3 text-base outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} placeholder="Pour quoi, par exemple" />
+            <textarea id="note" rows={2} maxLength={280} value={note} onChange={e => setNote(e.target.value)} className="w-full rounded-xl bg-white px-4 py-3 text-base outline-none border-[1.5px] focus:border-[#0E1533] resize-none" style={inputStyle} placeholder="Pour quoi, par exemple" />
           </Field>
           <Note>
             Sans intérêt. Si tu dépasses la date : intérêts de retard au taux légal ({LEGAL_INTEREST_RATE.toLocaleString('fr-FR')} % par an)
@@ -421,7 +421,7 @@ export const RequestFlow: React.FC<{
   const wa = `https://wa.me/?text=${encodeURIComponent(`Je t'ai envoyé ma demande de ${euro2(amount)} sur CKMoney : ${window.location.origin}`)}`;
   return (
     <Done title="Demande envoyée" sub={<>{lenderFirstName} la reçoit dans son appli. Tu recevras une notification dès que {lenderFirstName} répond.</>}>
-      <a href={wa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: '#1F7A55' }}>
+      <a href={wa} target="_blank" rel="noopener noreferrer" className="h-14 rounded-xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: '#1F7A55' }}>
         <Icon name="chat" /> Prévenir {lenderFirstName} sur WhatsApp
       </a>
       <Button variant="secondary" onClick={onDone}>Voir mon espace</Button>
@@ -504,6 +504,9 @@ export const BorrowerSpace: React.FC<{
   const lateFees = nextDue ? lateFeesDetail(nextDue.s.penalty, nextDue.s.lateInterest, n => euro2(n, nextDue.l.currency)) : '';
   const nextLink = nextDue ? payUrl(cards[nextDue.l.lenderUid || '']?.paymentLink || nextDue.l.lenderPaymentLink, nextAmount, nextDue.l.currency) : null;
 
+  // Un seul encart par visite sous l'essentiel (revue UX 28/12, accord de Christian) : installer l'appli d'abord
+  const [extra] = useState<'install' | 'lend' | 'invite' | null>(() => (!p.embedded && installCardDue() ? 'install' : p.onBecomeLender ? 'lend' : p.embedded ? null : 'invite'));
+
   // Rien en cours : pas de gros « 0,00 € », on met en avant ce qui change chaque jour
   const quiet = !p.loading && open.length === 0;
 
@@ -544,13 +547,12 @@ export const BorrowerSpace: React.FC<{
         </div>
       )}
 
-      {!p.embedded && <InstallCard />}
       <div className="px-5 pt-4"><PushCard uid={p.user.id} text="On te rappelle la veille de chaque échéance, et tu sais tout de suite quand ta demande est acceptée." /></div>
       {notifs.length > 0 && (
         <div className="px-5 pt-4 flex flex-col gap-2">
           {notifs.map(n => (
             <button key={n.id} onClick={() => { markNotificationAsRead(n.id); setNotifs(x => x.filter(y => y.id !== n.id)); const l = p.loans.find(x => x.id === n.loanId); if (l) p.onOpenLoan(l); }}
-              className="text-left rounded-2xl px-4 py-3 flex gap-3" style={{ background: C.card }}>
+              className="text-left rounded-[4px] px-4 py-3 flex gap-3" style={{ background: C.card }}>
               <span className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: C.ochre }} />
               <span><span className="text-[14px] font-semibold block">{n.title}</span><span className="text-[13px]" style={{ color: C.text2 }}>{n.message}</span></span>
             </button>
@@ -608,9 +610,9 @@ export const BorrowerSpace: React.FC<{
         </>
       )}
 
-      {p.onBecomeLender && !p.loading && (
+      {extra === 'lend' && !p.loading && (
         <div className="px-5 pt-6">
-          <div className="rounded-2xl p-4" style={{ background: C.card }}>
+          <Paper className="p-4">
             <div className="flex items-start gap-3">
               <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.ochre, color: C.ink }}><Icon name="users" size={20} /></span>
               <div className="flex-1 min-w-0">
@@ -619,13 +621,12 @@ export const BorrowerSpace: React.FC<{
               </div>
             </div>
             <Button className="mt-3" onClick={p.onBecomeLender}>Prêter à mes proches</Button>
-          </div>
+          </Paper>
         </div>
       )}
 
-      {!p.embedded && <InviteCard />}
-
-      {!p.embedded && <InstallCard slot="bottom" />}
+      {extra === 'invite' && <InviteCard />}
+      {extra === 'install' && <InstallCard />}
       {closed.length > 0 && (
         <>
           <div className="px-5 pt-7 pb-3 text-[18px] font-extrabold">Terminés</div>

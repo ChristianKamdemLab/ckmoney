@@ -188,7 +188,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
       </div>
       <div className="px-5 grid grid-cols-3 gap-1">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => (
-          <button key={k} onClick={() => press(k)} aria-label={k === '⌫' ? 'Effacer' : k} className="h-[60px] rounded-[14px] text-[26px] font-medium active:bg-black/5">{k}</button>
+          <button key={k} onClick={() => press(k)} aria-label={k === '⌫' ? 'Effacer' : k} className="h-[60px] rounded-xl text-[26px] font-medium active:bg-black/5">{k}</button>
         ))}
       </div>
       <Footer><Button disabled={amount <= 0} onClick={() => setStep(friend || prefill?.friend ? 3 : 2)}>Continuer</Button></Footer>
@@ -202,7 +202,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
       <H1 sub={`${euro(amount, currency)} pour`}>À qui prêtes-tu ?</H1>
       {contactsSupported() && (
         <div className="px-5 pt-5">
-          <button onClick={pickContact} className="w-full h-14 rounded-2xl px-4 flex items-center gap-3 text-base font-semibold text-left" style={{ background: C.card }}>
+          <button onClick={pickContact} className="w-full h-14 rounded-xl px-4 flex items-center gap-3 text-base font-semibold text-left" style={{ background: C.card }}>
             <Icon name="search" /><span className="flex-1">Choisir dans mes contacts</span><Icon name="chevron" size={18} />
           </button>
         </div>
@@ -227,7 +227,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
         </Field>
         <Field label="Numéro WhatsApp" htmlFor="tel" hint="Facultatif : pour lui envoyer le lien en un geste.">
           <div className="flex gap-2">
-            <select aria-label="Indicatif" value={prefix} onChange={e => setPrefix(e.target.value)} className="h-[52px] rounded-[14px] bg-white px-3 border-[1.5px] font-semibold" style={inputStyle}>
+            <select aria-label="Indicatif" value={prefix} onChange={e => setPrefix(e.target.value)} className="h-[52px] rounded-xl bg-white px-3 border-[1.5px] font-semibold" style={inputStyle}>
               {PREFIXES.map(p => <option key={p.code} value={p.code}>{p.label}</option>)}
             </select>
             <input id="tel" type="tel" inputMode="tel" value={phone} onChange={e => { setPhone(e.target.value); setFriend(null); }} placeholder="6 12 34 56 78" className={inputClass} style={inputStyle} />
@@ -402,7 +402,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
         <div className="px-5 pt-5"><Note icon="lock">Ce lien est personnel : la première personne qui l'ouvre et signe devient l'emprunteur, puis il ne fonctionne plus pour personne d'autre.</Note></div>
       )}
       <Footer>
-        <a href={wa} target="_blank" rel="noopener noreferrer" className="w-full h-14 rounded-2xl text-base font-bold flex items-center justify-center gap-2.5 text-white" style={{ background: C.green }}>
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="w-full h-14 rounded-xl text-base font-bold flex items-center justify-center gap-2.5 text-white" style={{ background: C.green }}>
           <Icon name="chat" size={20} /> Envoyer sur WhatsApp
         </a>
         <Button variant="secondary" onClick={() => { navigator.clipboard.writeText(link); setCopied(true); }}>{copied ? 'Lien copié' : 'Copier le lien'}</Button>

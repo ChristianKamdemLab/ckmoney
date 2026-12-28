@@ -70,7 +70,7 @@ const Lobby: React.FC<{ t: BacTable; uid: string; onLeave: () => void }> = ({ t,
             </div>
             <form className="flex gap-2 mt-3" onSubmit={e => { e.preventDefault(); if (custom.trim()) { config({ categories: [...t.categories, custom.trim()] }); setCustom(''); } }}>
               <input value={custom} onChange={e => setCustom(e.target.value)} maxLength={30} placeholder="Autre catégorie (ex. Plat camerounais)" className={inputClass} style={inputStyle} />
-              <button type="submit" aria-label="Ajouter la catégorie" className="w-[52px] shrink-0 rounded-[14px] flex items-center justify-center" style={{ background: C.ink, color: '#fff' }}><Icon name="plus" /></button>
+              <button type="submit" aria-label="Ajouter la catégorie" className="w-[52px] shrink-0 rounded-xl flex items-center justify-center" style={{ background: C.ink, color: '#fff' }}><Icon name="plus" /></button>
             </form>
           </>
         ) : <div className="text-[15px] leading-relaxed">{t.categories.join(' · ')}</div>}
@@ -202,7 +202,7 @@ const Writing: React.FC<{ t: BacTable; uid: string; onExit: () => void }> = ({ t
       </div>
       <div className="sticky bottom-0 mt-auto px-5 pt-3 pb-[max(env(safe-area-inset-bottom),16px)]" style={{ background: C.bg }}>
         <button onClick={stop} disabled={!full || !!t.stopAt || stopping || left <= 0}
-          className="w-full h-14 rounded-2xl text-[17px] font-extrabold tracking-wide disabled:opacity-40" style={{ background: C.ochre, color: C.ink }}>
+          className="w-full h-14 rounded-xl text-[17px] font-extrabold tracking-wide disabled:opacity-40" style={{ background: C.ochre, color: C.ink }}>
           {t.stopAt ? 'STOP annoncé' : full ? 'STOP !' : `STOP (${answers.filter(a => a.trim()).length}/${t.categories.length})`}
         </button>
       </div>

@@ -5,6 +5,7 @@ import { Screen, Card, Skeleton, Icon, Sheet, Button, Field, inputClass, inputSt
 import { EventDetail } from './components/v2/EventView';
 import CKLogo from './components/brand/CKLogo';
 import { AppEvent, cleanName } from './utils/events';
+import { detectedPhone, isStandalone } from './services/install';
 import { guestGoing, guestName, guestRsvp } from './services/guestRsvp';
 
 // Page publique d'une sortie (/e/ID, ou /evenement?id=ID) : s'ouvre sans compte et sans Firebase.
@@ -52,12 +53,30 @@ const Bridge: React.FC = () => (
           <a key={g.href} href={g.href} className="h-10 px-3.5 rounded-xl text-[14px] font-semibold flex items-center" style={{ background: 'rgba(255,255,255,.1)', color: '#fff' }}>{g.label}</a>
         ))}
       </div>
-      <a href="/" className="mt-4 h-12 rounded-2xl flex items-center justify-center gap-2 text-[15px] font-bold" style={{ background: C.ochre, color: C.ink }}>
+      <a href="/" className="mt-4 h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold" style={{ background: C.ochre, color: C.ink }}>
         Rejoindre CKMoney <Icon name="arrow" size={18} />
       </a>
     </div>
   </div>
 );
+
+/** « Ouvrir l'appli », comme sur les autres pages publiques. Sur iPhone, l'appli installée et Safari ne
+ *  partagent pas la connexion : on l'explique (voir api/_lib/openAppHint.ts). */
+const OpenApp: React.FC<{ found: boolean }> = ({ found }) => {
+  const [hint, setHint] = useState(false);
+  const href = found ? `/?evenement=${encodeURIComponent(eventId)}` : '/';
+  return (
+    <>
+      <a href={href} onClick={ev => { if (detectedPhone() === 'iphone' && !isStandalone()) { ev.preventDefault(); setHint(true); } }}
+        className="min-h-[44px] pl-3 flex items-center text-[14px] font-bold" style={{ color: C.ochreText }}>Ouvrir l'appli</a>
+      <Sheet open={hint} onClose={() => setHint(false)} title="Tu as déjà l’appli ?">
+        <p className="text-[14.5px] leading-relaxed mb-4" style={{ color: C.text2 }}>Sur iPhone, ouvre CKMoney depuis ton écran d’accueil : la sortie t’attend dans Entre amis. Ici, tu peux continuer sans compte.</p>
+        <Button onClick={() => setHint(false)}>Continuer ici</Button>
+        <a href={href} className="mt-1.5 min-h-[48px] flex items-center justify-center text-[15px] font-bold" style={{ color: C.mute }}>Me connecter dans le navigateur</a>
+      </Sheet>
+    </>
+  );
+};
 
 /** « Je viens » sans compte : on demande le prénom une fois, le navigateur s'en souvient. */
 const useGuestRsvp = (e: AppEvent | null, onPlaces: (n: number | null) => void) => {
@@ -108,7 +127,7 @@ const Page: React.FC = () => {
     <Screen>
       <div className="px-5 pt-[max(env(safe-area-inset-top),18px)] pb-4 flex items-center justify-between">
         <a href="/" aria-label="CKMoney"><CKLogo size="sm" /></a>
-        <span className="text-[12.5px] font-semibold" style={{ color: C.mute }}>Sortie</span>
+        <OpenApp found={state.k === 'ok'} />
       </div>
       {state.k === 'loading' && <div className="px-5 flex flex-col gap-3"><Skeleton h={170} /><Skeleton h={150} /><Skeleton h={56} /></div>}
       {state.k === 'ok' && <EventDetail event={state.e} rsvp={state.e.kind === 'chill' ? guest.rsvp : undefined} footer={<Bridge />} />}

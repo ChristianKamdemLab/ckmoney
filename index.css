@@ -50,9 +50,10 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 /* « La table » (accueil, 21/12) : les objets se posent un par un, le café fume. */
 .ck-obj { transition: translate .2s, scale .2s; }
 .ck-obj:active { scale: .97; }
-.ck-set { animation: ck-set .65s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+/* Courte et basse (revue UX 28/12) : plus haut, un objet passait sur l'autre et saccadait sur un petit Android. */
+.ck-set { animation: ck-set .4s cubic-bezier(.2, 1.2, .4, 1) backwards; }
 .ck-steam { animation: ck-steam 3.2s ease-in-out infinite; }
-@keyframes ck-set { from { translate: 0 -46px; scale: 1.14; } }
+@keyframes ck-set { from { translate: 0 -16px; scale: 1.04; } }
 @keyframes ck-steam { 0% { translate: 0 8px; opacity: 0; } 40% { opacity: .8; } 100% { translate: 0 -14px; opacity: 0; } }
 /* La coupure devient l'article (utils/motion.ts). Le doigt passe à travers : jamais d'attente. */
 .ck-page { view-transition-name: ck-paper; }

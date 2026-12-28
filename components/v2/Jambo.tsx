@@ -57,7 +57,7 @@ const Setup: React.FC<{ onStart: (bots: number, target: number) => void; onOnlin
           : <>
             <Button onClick={() => onStart(Number(bots), Number(target))}>Distribuer</Button>
             <a href={`https://wa.me/?text=${encodeURIComponent(shareText())}`} target="_blank" rel="noopener noreferrer"
-              className="h-12 rounded-2xl flex items-center justify-center gap-2 text-[15px] font-semibold" style={{ background: C.card, color: C.ink }}>
+              className="h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-semibold" style={{ background: C.card, color: C.ink }}>
               <Icon name="chat" size={20} /> Inviter quelqu'un à jouer
             </a>
           </>}

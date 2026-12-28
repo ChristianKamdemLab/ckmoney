@@ -98,9 +98,9 @@ const LenderTabs: React.FC<Props> = (p) => {
           <p className="text-[15px] leading-relaxed" style={{ color: C.text2 }}>
             Envoie-le une seule fois à tes proches. Quand ils ont besoin d'un dépannage, ils te font leur demande ici : montant, date de remboursement, signature. Tu n'as plus qu'à accepter.
           </p>
-          <div className="rounded-[14px] px-4 py-3 text-[13px] font-mono break-all" style={{ background: C.soft, color: C.ink }}>{p.requestLink}</div>
+          <div className="rounded-xl px-4 py-3 text-[13px] font-mono break-all" style={{ background: C.soft, color: C.ink }}>{p.requestLink}</div>
           <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer"
-            className="h-14 rounded-2xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: C.green }}>
+            className="h-14 rounded-xl flex items-center justify-center gap-2 text-base font-bold text-white" style={{ background: C.green }}>
             <Icon name="chat" /> Envoyer sur WhatsApp
           </a>
           <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(p.requestLink); setToast('Lien copié'); }}><Icon name="copy" size={20} /> Copier le lien</Button>
@@ -128,7 +128,7 @@ const LenderTabs: React.FC<Props> = (p) => {
             </div>
             <div className="grid grid-cols-2 gap-2.5 mt-7">
               <button onClick={p.onCreate} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.ink, color: '#fff' }}><Icon name="plus" size={19} /> Prêter</button>
-              <button onClick={() => setShareOpen(true)} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.card, color: C.ink }}><Icon name="chat" size={18} /> Lien de demande</button>
+              <button onClick={() => setShareOpen(true)} className="h-[52px] rounded-xl flex items-center justify-center gap-1.5 text-[15px] max-[379px]:text-[14px] whitespace-nowrap font-extrabold" style={{ background: C.card, color: C.ink }}><Icon name="chat" size={17} /> Lien de demande</button>
             </div>
           </TableBand>
         {/* Bandeau façon relevé (26/11) : le montant passe au premier plan, les ronds du wax restent dans les coins */}
@@ -138,7 +138,7 @@ const LenderTabs: React.FC<Props> = (p) => {
         )}
         {overdueCount > 0 && (
           <div className="px-5 pt-4">
-            <div className="rounded-2xl px-4 py-3 flex gap-3 items-start text-[14px] leading-snug" style={{ background: C.redSoft, color: C.red }}>
+            <div className="rounded-xl px-4 py-3 flex gap-3 items-start text-[14px] leading-snug" style={{ background: C.redSoft, color: C.red }}>
               <span className="shrink-0"><Icon name="alert" size={20} /></span><span><b>{overdueCount} remboursement{overdueCount > 1 ? 's' : ''} en retard.</b> Les relances partent seules ; tu peux aussi relancer depuis le prêt.</span>
             </div>
           </div>
