@@ -120,7 +120,7 @@ const ShareSheet: React.FC<{ s: Share; press?: boolean }> = ({ s, press }) => (
 );
 
 /** Sur la table, l'article est une page de journal posée sur la nappe ; sinon, à même l'écran. */
-const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => <article className="ck-page mx-3 mt-1 mb-8 px-4 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>;
+const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => <article className="ck-page mx-2 mt-1 mb-8 px-3 pt-6 pb-7" style={{ background: PAPER, boxShadow: `7px 9px 0 ${SHADOW}` }}>{children}</article>;
 
 const PressReader: React.FC<{ article: Article; isAuthor: boolean; onBack: () => void; onEdit: () => void }> = ({ article: a, isAuthor, onBack, onEdit }) => {
   useEffect(() => { window.scrollTo(0, 0); }, [a.id]);

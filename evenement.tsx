@@ -53,7 +53,7 @@ const Bridge: React.FC = () => (
         ))}
       </div>
       <a href="/" className="mt-4 h-12 rounded-2xl flex items-center justify-center gap-2 text-[15px] font-bold" style={{ background: C.ochre, color: C.ink }}>
-        Découvrir l'appli <Icon name="arrow" size={18} />
+        Rejoindre CKMoney <Icon name="arrow" size={18} />
       </a>
     </div>
   </div>

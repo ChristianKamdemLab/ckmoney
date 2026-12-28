@@ -71,8 +71,9 @@ export const PlayingCard: React.FC<{ letter: string; label: string; sub?: string
   <button onClick={onClick} className={`ck-obj relative rounded-[10px] w-full ${small ? 'h-[118px] px-1' : 'h-[164px] px-2'} pt-2 pb-2.5 flex flex-col items-center`} style={{ background: C.card, color: C.ink, transform: `rotate(${tilt}deg)`, boxShadow: `6px 7px 0 ${SHADOW}` }}>
     <span aria-hidden="true" className="display self-start text-[14px] leading-none pl-0.5 pt-0.5" style={{ color }}>{letter}</span>
     <span aria-hidden="true" className={`display flex-1 flex items-center ${small ? 'text-[30px]' : 'text-[38px]'} leading-none`} style={{ color }}>{letter}</span>
-    <span className="text-[13.5px] font-extrabold leading-tight text-center">{label}</span>
-    {!small && sub && <span className="text-[12px] leading-snug text-center mt-0.5" style={{ color: C.mute }}>{sub}</span>}
+    {/* Titre et sous-titre sur deux lignes réservées : les cartes restent alignées (UX 28/12) */}
+    <span className={`text-[13.5px] font-extrabold leading-tight text-center ${small ? 'min-h-[2.5em]' : ''}`}>{label}</span>
+    {!small && sub && <span className="text-[12px] leading-snug text-center mt-0.5 min-h-[2.75em]" style={{ color: C.mute }}>{sub}</span>}
   </button>
 );
 
@@ -95,7 +96,7 @@ export const Postcard: React.FC<{ url: string; text: string; onToast: (m: string
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="display text-[18px] leading-tight">Une place est libre</div>
-          <p className="text-[14px] leading-snug mt-1.5 font-semibold" style={{ color: C.text2 }}>Invite un ami sur CKMoney : l’actu, le mot du jour, les films, les sorties. Rien à voir avec un prêt.</p>
+          <p className="text-[14px] leading-snug mt-1.5 font-semibold" style={{ color: C.text2 }}>Invite un proche sur CKMoney : l’actu, le mot du jour, les films, les sorties. Rien à voir avec un prêt.</p>
         </div>
         <span aria-hidden="true" className="shrink-0 p-[4px]" style={{ border: `2px dashed ${C.border}`, transform: 'rotate(4deg)' }}>
           <span className="w-[46px] h-[54px] flex items-center justify-center display text-[15px]" style={{ background: C.coral, color: C.ink }}>CK</span>
