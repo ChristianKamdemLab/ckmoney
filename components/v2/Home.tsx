@@ -150,7 +150,7 @@ const Clipping: React.FC<{ a: Article; tilt: number; onClick: () => void }> = ({
 const Games: React.FC<{ nav: Nav; small?: boolean }> = ({ nav, small }) => <>
   <PlayingCard small={small} letter="J" label="Jambo" sub="Fap Fap, seul ou à plusieurs" color={C.ink} tilt={small ? 1.5 : -2} onClick={nav.onJambo} />
   <PlayingCard small={small} letter="B" label="Petit bac" sub="Sans feuille ni stylo" color={C.green} tilt={small ? -1 : 1.5} onClick={nav.onBac} />
-  <PlayingCard small={small} letter="W" label={small ? 'Wiseman' : 'Le Wiseman'} sub="Trouve l'intrus" color={C.red} tilt={small ? 2 : -1} onClick={nav.onWiseman} />
+  <PlayingCard small={small} letter="W" label="Le Wiseman" sub="Trouve l'intrus" color={C.red} tilt={small ? 2 : -1} onClick={nav.onWiseman} />
 </>;
 
 // ───────────────────────── Accueil ─────────────────────────
@@ -301,7 +301,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
   const tabs = (
     <div className="flex gap-2 overflow-x-auto px-5 -mx-5 mt-3" role="tablist" aria-label="Rubriques" style={{ scrollbarWidth: 'none' }}>
       {ZONES.map(([id, label]) => (
-        <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-4 rounded-full text-[15px]"
+        <button key={id} role="tab" aria-selected={zone === id} onClick={() => setZone(id)} className="shrink-0 h-11 px-3 rounded-full text-[15px]"
           style={zone === id ? { background: C.ink, color: C.mango, fontWeight: 800 } : { background: C.card, color: C.ink, border: `1px solid ${C.card}`, fontWeight: 700 }}>{label}</button>
       ))}
     </div>

@@ -233,7 +233,7 @@ const NewLoanFlow: React.FC<Props> = ({ user, profile, loans, prefill: prefillIn
             <input id="tel" type="tel" inputMode="tel" value={phone} onChange={e => { setPhone(e.target.value); setFriend(null); }} placeholder="6 12 34 56 78" className={inputClass} style={inputStyle} />
           </div>
         </Field>
-        <Note>C'est tout ce qu'il te faut. Ton proche complètera son nom, sa date de naissance et son adresse au moment de signer.</Note>
+        <Note>C'est tout ce qu'il te faut. La personne complètera son nom, sa date de naissance et son adresse au moment de signer.</Note>
       </div>
       <Footer><Button disabled={!nickname.trim()} onClick={() => setStep(3)}>Continuer</Button></Footer>
     </Screen>

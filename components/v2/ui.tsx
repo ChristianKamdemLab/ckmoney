@@ -76,7 +76,7 @@ export const NightHeader: React.FC<{ onBack?: () => void; title: string; desc?: 
       <div className={tab ? 'px-5 pt-[max(env(safe-area-inset-top),22px)]' : 'px-5 pt-3'}>
         {tab
           ? <div className="flex items-start justify-between gap-3"><h1 className="display text-[26px] leading-tight">{title}</h1>{right}</div>
-          : <h1 className={`display ${long ? 'text-[24px] pr-6' : 'text-[28px] pr-16'} leading-[1.08]`}>{title}</h1>}
+          : <h1 className={`display ${long ? 'text-[24px] pr-6' : 'text-[26px] pr-16'} leading-[1.08]`}>{title}</h1>}
         {desc && <p className="text-[14.5px] leading-relaxed mt-2 font-medium" style={{ color: table ? C.ink : C.nightMute }}>{desc}</p>}
       </div>
       {children && <div className={`px-5 pt-4 ${table ? 'ck-on-mango' : ''}`}>{children}</div>}

@@ -94,7 +94,7 @@ const InfoScreen: React.FC<{ onBack: () => void; initialScope?: InfoScope; initi
                     {d.items.map(i => (
                       <div key={i.scope} className="flex items-start gap-2 mt-1">
                         <span className="w-2 h-2 rounded-full mt-[7px] shrink-0" style={{ background: SCOPE_COLOR[i.scope] }} />
-                        <span className="text-[14px] font-semibold leading-snug line-clamp-1">{frTypo(i.title)}</span>
+                        <span className="text-[14px] font-semibold leading-snug line-clamp-2">{frTypo(i.title)}</span>
                       </div>
                     ))}
                   </div>

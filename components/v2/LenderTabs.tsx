@@ -128,7 +128,7 @@ const LenderTabs: React.FC<Props> = (p) => {
             </div>
             <div className="grid grid-cols-2 gap-2.5 mt-7">
               <button onClick={p.onCreate} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.ink, color: '#fff' }}><Icon name="plus" size={19} /> Prêter</button>
-              <button onClick={() => setShareOpen(true)} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.card, color: C.ink }}><Icon name="chat" size={18} /> Mon lien</button>
+              <button onClick={() => setShareOpen(true)} className="h-[52px] rounded-xl flex items-center justify-center gap-2 text-[16px] font-extrabold" style={{ background: C.card, color: C.ink }}><Icon name="chat" size={18} /> Lien de demande</button>
             </div>
           </TableBand>
         {/* Bandeau façon relevé (26/11) : le montant passe au premier plan, les ronds du wax restent dans les coins */}
@@ -199,7 +199,7 @@ const LenderTabs: React.FC<Props> = (p) => {
         <Paper>
           {[
             ['Mes informations pour les contrats', p.onEditProfile],
-            ['Mon lien de demande', () => setShareOpen(true)],
+            ['Lien de demande', () => setShareOpen(true)],
             ["M'envoyer un rappel de test", async () => {
               setToast('Envoi en cours…');
               try {
