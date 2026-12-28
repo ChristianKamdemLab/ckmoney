@@ -10,7 +10,7 @@ import { InviteCard, MotTile } from './Discover';
 import VendrediShow from './VendrediShow';
 import TableTop, { TableGuard } from './TableTop';
 import { TableBand, Paper, PaperRoll, Plates, PlayingCard, Photo, CLOTH, PAPER, SHADOW, NIGHT_SHADOW } from './tableLook';
-import { MotState, radioLine, isFridayNight, isBirthday, friendsComing } from '../../utils/table';
+import { MotState, radioLine, isShowNight, isBirthday, friendsComing } from '../../utils/table';
 import { slateFor } from '../../utils/ardoise';
 import { Ardoise } from './Ardoise';
 import type { Show } from '../../utils/vendrediShow';
@@ -21,7 +21,7 @@ import { listArticles } from '../../services/articleService';
 import { listInfo } from '../../services/infoService';
 import { listFilms } from '../../services/filmService';
 import { listPlaces } from '../../services/vendrediService';
-import { Place } from '../../utils/vendredi';
+import { Place, isFestive, showDate, showWhen } from '../../utils/vendredi';
 import { listEvents } from '../../services/eventService';
 import { getUserNotifications, markNotificationAsRead } from '../../services/notificationService';
 import { AppEvent, sortUpcoming, isLive, dayBlock } from '../../utils/events';
@@ -155,7 +155,7 @@ const Games: React.FC<{ nav: Nav; small?: boolean }> = ({ nav, small }) => <>
 // ───────────────────────── Accueil ─────────────────────────
 
 /** Le haut de l'accueil en « table » (21/12) : charge les recos en plus, seulement quand elle est affichée. */
-const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; nav: Nav; night: boolean; birthday: boolean; coming: number; slate?: React.ReactNode; friday?: React.ReactNode }> = ({ name, avatar, unread, day, ready, alert, nav, ...rest }) => {
+const Table: React.FC<{ name: string; avatar: string; unread: number; day?: InfoDay; ready: boolean; alert: string | null; nav: Nav; night: boolean; birthday: boolean; coming: number; when: string; snow?: boolean; slate?: React.ReactNode; friday?: React.ReactNode }> = ({ name, avatar, unread, day, ready, alert, nav, ...rest }) => {
   const [radio] = useCached(() => listRadio().then(r => r.items), [] as RadioItem[], 'radio', l => l.slice(0, 10));
   const fresh = radio.filter(r => isNewSince(r.publishedAt, seenAt('radio'))).length;
   const date = day?.date || parisDay();
@@ -204,10 +204,10 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
   const name = firstName(profile?.fullName || user.name);
   // La table : l'ardoise, le cocktail et la lampe du vendredi soir
   const [tryNight, setTryNight] = useState(!!fridayNight);
-  const night = tryNight || isFridayNight();
+  const night = tryNight || isShowNight();
   const slate = slateFor(loans, user.id);
   const [show, setShow] = useState<Show | null>(() => { try { return JSON.parse(localStorage.getItem('ck_c_show') || 'null'); } catch { return null; } });
-  const coming = show && show.date >= parisDay() ? friendsComing(show.choices) : 0;
+  const coming = show && show.date === showDate() ? friendsComing(show.choices) : 0;
 
   // Si la table casse : un haut d'accueil tout simple, jamais d'écran blanc
   const plain = <TableBand title={`Bonjour ${name}`} right={<button onClick={() => nav.onTab('profile')} aria-label="Mon profil" className="rounded-full"><Avatar name={profile?.fullName || user.name} size={44} /></button>} />;
@@ -217,7 +217,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
     <Screen bottomPad bg={CLOTH}>
       <TableGuard fallback={plain}><Table name={name} avatar={profile?.fullName || user.name} unread={unread} day={day?.items.length ? day : undefined} ready={infoReady} nav={nav}
         alert={loanAlert(loans, user.id, isLender, slate ? slate.kind === 'due' ? slate.side : 'declared' : undefined)}
-        night={night} birthday={isBirthday(profile?.birthDate)} coming={coming} friday={night ? <VendrediShow night onShow={setShow} /> : undefined}
+        night={night} birthday={isBirthday(profile?.birthDate)} coming={coming} when={showWhen(showDate())} snow={isFestive()} friday={night ? <VendrediShow night onShow={setShow} /> : undefined}
         slate={<Ardoise loans={loans} uid={user.id} night={night} shadow={night ? NIGHT_SHADOW : SHADOW} onOpen={l => onOpenLoan ? onOpenLoan(l) : nav.onTab('loans')} onAll={() => nav.onTab('loans')} onChanged={onLoansChanged} />} /></TableGuard>
 
       <div className="px-5 pt-3"><PushCard uid={user.id} text={isLender ? "Reçois les demandes de tes proches, leurs paiements et l’actu en 3 points chaque matin." : "L’actu en 3 points, le mot du jour et tes rappels d'échéance, dès qu'ils arrivent."} /></div>
@@ -233,7 +233,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
 
       <FilmsRail films={recos} onOpen={nav.onFilms} />
 
-      {/* Le vendredi soir, il est déjà en haut, sous la lampe */}
+      {/* Le soir du Show, il est déjà en haut, sous la lampe */}
       {!night && <VendrediShow onShow={setShow} />}
 
       <Section title="Jouer entre amis" action="Tout voir" onAction={() => nav.onTab('amis')} />
@@ -242,7 +242,7 @@ export const HomeTab: React.FC<{ user: User; profile: Profile | null; loans: Loa
       <InviteCard />
       <InstallCard />
       {/* Christian seul : voir la table du vendredi soir sans attendre */}
-      {canPreview && !isFridayNight() && <div className="px-5 pt-9"><Button variant="secondary" onClick={() => { setTryNight(!tryNight); window.scrollTo(0, 0); }}>{tryNight ? 'Revenir à la table du jour' : 'Voir la table du vendredi soir'}</Button></div>}
+      {canPreview && !isShowNight() && <div className="px-5 pt-9"><Button variant="secondary" onClick={() => { setTryNight(!tryNight); window.scrollTo(0, 0); }}>{tryNight ? 'Revenir à la table du jour' : 'Voir la table du vendredi soir'}</Button></div>}
     </Screen>
   );
 };

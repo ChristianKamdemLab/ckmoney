@@ -7,7 +7,7 @@ import { SHADOW, NIGHT_SHADOW, PAPER } from './tableLook';
 import { ZONE_COLOR } from './pressLook';
 
 // « La table » (21/12, maquette F choisie par Christian) : le haut de l'accueil est une table vue d'en haut,
-// chaque rubrique est un objet à toucher. Le vendredi à partir de 14 h, la même table sous la lampe, avec le
+// chaque rubrique est un objet à toucher. Le vendredi à partir de 14 h (chaque soir pendant les fêtes), la même table sous la lampe, avec le
 // Vendredi Show en premier. L'ardoise des prêts est dans Ardoise.tsx.
 
 /** Les objets se posent un par un à l'ouverture de l'appli, pas à chaque retour sur l'accueil. */
@@ -21,7 +21,7 @@ interface Props {
   radio: string;
   onActivity: () => void; onProfile: () => void; onLoans: () => void; onInfo: (s?: InfoScope) => void; onActu: () => void;
   onMot: () => void; onRadio: () => void;
-  night?: boolean; birthday?: boolean; coming: number; onFriday: () => void;
+  night?: boolean; birthday?: boolean; coming: number; when: string; snow?: boolean; onFriday: () => void;
   slate?: React.ReactNode; friday?: React.ReactNode;
 }
 
@@ -39,9 +39,24 @@ const Coffee: React.FC<{ night?: boolean }> = ({ night }) => (
   </svg>
 );
 
-/** Le cocktail (choix de Christian, 21/12) : des proches sortent vendredi. Le nombre seulement, jamais de prénom. */
-const Cocktail: React.FC<{ n: number; onClick: () => void }> = ({ n, onClick }) => (
-  <button onClick={onClick} aria-label={`${n} ${n > 1 ? 'proches viennent' : 'proche vient'} vendredi, voir le Vendredi Show`} className="ck-obj absolute z-[2] flex flex-col items-end" style={{ right: -22, bottom: -34 }}>
+/** La neige des fêtes (28/12) : derrière les objets, sans jamais prendre le doigt. Chaque flocon est au bas d'une
+ *  colonne aussi haute que la table ; seule la colonne glisse (transform), donc rien n'est recalculé. */
+const Snow = () => (
+  <span aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+    {Array.from({ length: 20 }, (_, i) => {
+      const size = [9, 14, 11, 18][i % 4], time = 11 + (i * 5) % 8;
+      return (
+        <span key={i} className="ck-flake absolute top-0 h-full flex items-end" style={{ left: `${(i * 37 + 4) % 97}%`, width: size, animationDuration: `${time}s`, animationDelay: `${-((i * 3.7) % time)}s` }}>
+          <svg width={size} height={size} viewBox="0 0 20 20" className="shrink-0" style={{ opacity: [.9, .7, .8, .6][i % 4] }}><path d="M10 1V19M2.200 5.500 17.800 14.500M17.800 5.500 2.200 14.500" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" /></svg>
+        </span>
+      );
+    })}
+  </span>
+);
+
+/** Le cocktail (choix de Christian, 21/12) : des proches sortent vendredi (ou ce soir). Le nombre seulement, jamais de prénom. */
+const Cocktail: React.FC<{ n: number; when: string; onClick: () => void }> = ({ n, when, onClick }) => (
+  <button onClick={onClick} aria-label={`${n} ${n > 1 ? 'proches viennent' : 'proche vient'} ${when}, voir le Vendredi Show`} className="ck-obj absolute z-[2] flex flex-col items-end" style={{ right: -22, bottom: -34 }}>
     <svg aria-hidden="true" width="69" height="80" viewBox="0 0 84 98" className="mr-3">
       <ellipse cx="46" cy="91" rx="24" ry="5" fill={C.night} opacity=".3" />
       <path d="M58 26 70 4" stroke={C.teal} strokeWidth="4" strokeLinecap="round" />
@@ -51,7 +66,7 @@ const Cocktail: React.FC<{ n: number; onClick: () => void }> = ({ n, onClick }) 
       <circle cx="16" cy="19" r="13" fill={C.mango} stroke={C.ink} strokeWidth="2.5" /><circle cx="16" cy="19" r="8.5" fill="#FFF1D1" /><path d="M16 10.500V27.500M8.600 14.700 23.400 23.300M8.600 23.300 23.400 14.700" stroke={C.mango} strokeWidth="2.2" />
       <circle cx="36" cy="37" r="2.500" fill="#fff" opacity=".8" /><circle cx="46" cy="42" r="2" fill="#fff" opacity=".8" />
     </svg>
-    <span className="mt-2.5 px-2.5 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{n} {n > 1 ? 'viennent' : 'vient'} vendredi</span>
+    <span className="mt-2.5 px-2.5 py-[3px] rounded-full text-[12px] font-extrabold whitespace-nowrap" style={{ background: C.ink, color: '#fff' }}>{n} {n > 1 ? 'viennent' : 'vient'} {when}</span>
   </button>
 );
 
@@ -99,6 +114,7 @@ const TableTop: React.FC<Props> = p => {
       {night ? <span aria-hidden="true" className="absolute left-1/2 top-[330px]">
         {([[660, '#151E45'], [510, '#202B5C'], [360, '#2F3C78']] as const).map(([d, bg]) => <span key={d} className={`absolute rounded-full ${d === 360 ? 'ck-lamp' : ''}`} style={{ width: d, height: d, left: -d / 2, top: -d / 2, background: bg }} />)}
       </span> : <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(155deg, #FFD06A 0 38%, transparent 38.1%)' }} />}
+      {p.snow && <Snow />}
       <div className="relative">
         <div className="flex items-start justify-between pt-[max(env(safe-area-inset-top),18px)]">
           <div className="min-w-0 pr-3">
@@ -153,7 +169,7 @@ const TableTop: React.FC<Props> = p => {
               <button onClick={() => p.day ? p.onInfo() : p.onActu()} className={`min-h-[44px] pr-4 text-[15px] font-extrabold ${p.coming ? 'mt-7' : ''}`} style={{ color: C.ochreText }}>{p.day ? 'Ouvrir le journal' : 'Voir les dernières nouvelles'}</button>
             </div>
           </div>
-          {p.coming > 0 && <Cocktail n={p.coming} onClick={p.onFriday} />}
+          {p.coming > 0 && <Cocktail n={p.coming} when={p.when} onClick={p.onFriday} />}
         </div>
 
         <div className={`${p.coming ? 'mt-12' : 'mt-8'} grid grid-cols-2 gap-x-5 gap-y-7 items-start`}>

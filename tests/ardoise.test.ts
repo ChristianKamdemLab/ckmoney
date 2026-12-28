@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { slateFor, settledSince } from '../utils/ardoise';
-import { isFridayNight, feastGreeting, isBirthday, friendsComing } from '../utils/table';
+import { isShowNight, feastGreeting, isBirthday, friendsComing } from '../utils/table';
 import { buildSchedule } from '../utils/schedule';
 
 const today = new Date(2026, 11, 21, 12);
@@ -40,11 +40,19 @@ describe("L'ardoise", () => {
 });
 
 describe('Vendredi soir, gâteau, cocktail', () => {
+  it('pendant les fêtes, la lampe s’allume chaque soir de 17 h à 5 h', () => {
+    expect(isShowNight(new Date('2026-12-28T15:59:00Z'))).toBe(false);
+    expect(isShowNight(new Date('2026-12-28T16:00:00Z'))).toBe(true);  // lundi 17 h
+    expect(isShowNight(new Date('2027-01-01T01:00:00Z'))).toBe(true);  // réveillon, 2 h du matin
+    expect(isShowNight(new Date('2027-01-01T13:00:00Z'))).toBe(true);  // le vendredi garde ses 14 h
+    expect(isShowNight(new Date('2027-01-03T20:00:00Z'))).toBe(true);  // dimanche 21 h
+    expect(isShowNight(new Date('2027-01-04T17:00:00Z'))).toBe(false); // c'est fini
+  });
   it('la lampe s’allume le vendredi à 14 h, heure de Paris', () => {
-    expect(isFridayNight(new Date('2026-12-25T12:59:00Z'))).toBe(false);
-    expect(isFridayNight(new Date('2026-12-25T13:00:00Z'))).toBe(true);
-    expect(isFridayNight(new Date('2026-12-25T23:30:00Z'))).toBe(false); // samedi 0 h 30
-    expect(isFridayNight(new Date('2026-07-03T12:00:00Z'))).toBe(true);  // heure d'été
+    expect(isShowNight(new Date('2026-12-25T12:59:00Z'))).toBe(false);
+    expect(isShowNight(new Date('2026-12-25T13:00:00Z'))).toBe(true);
+    expect(isShowNight(new Date('2026-12-25T23:30:00Z'))).toBe(false); // samedi 0 h 30
+    expect(isShowNight(new Date('2026-07-03T12:00:00Z'))).toBe(true);  // heure d'été
   });
   it('souhaite Noël et la bonne année le jour même seulement, heure de Paris', () => {
     expect(feastGreeting(new Date('2026-12-24T22:59:00Z'))).toBeNull();
