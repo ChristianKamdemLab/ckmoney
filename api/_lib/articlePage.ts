@@ -1,4 +1,4 @@
-import { parseBody, frTypo, Block, shareUrl } from '../../utils/articleText.js';
+import { parseBody, frTypo, Block, shareUrl, inlineParts } from '../../utils/articleText.js';
 import { escapeHtml } from '../../utils/events.js';
 import { OPEN_APP_HINT } from './openAppHint.js';
 
@@ -28,6 +28,8 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
   const date = ok ? dayFr(d.publishedAt || d.updatedAt) : '';
   const e = escapeHtml;
   const press = ok && d.kind === 'press';
+  const special = ok && d.special === 'hors-serie';
+  const inline = (s: string) => inlineParts(s).map(p => p.t === 'a' ? `<a href="${e(p.url!)}" rel="noopener noreferrer">${e(frTypo(p.text))}</a>` : p.t === 'b' ? `<strong>${e(frTypo(p.text))}</strong>` : e(frTypo(p.text))).join('');
   const host = (() => { try { return new URL(String(d?.sourceUrl || '')).hostname.replace(/^www\./, ''); } catch { return ''; } })();
   const blocks: Block[] = !ok ? [] : press
     ? String(d.summary || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(text => ({ t: 'p', text } as Block))
@@ -35,7 +37,7 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
   // Les puces qui se suivent forment une liste
   const html: string[] = [];
   blocks.forEach((b, i) => {
-    const t = e(frTypo(b.text));
+    const t = special ? inline(b.text) : e(frTypo(b.text));
     if (b.t === 'li') {
       if (blocks[i - 1]?.t !== 'li') html.push('<ul>');
       html.push(`<li>${t}</li>`);
@@ -47,7 +49,7 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${e(title)} · ${press ? 'CKMoney' : 'CKLabs'}</title>
+<title>${e(title)} · ${press || special ? 'CKMoney' : 'CKLabs'}</title>
 <meta name="description" content="${e(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CKMoney · CKLabs">
@@ -80,6 +82,9 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
   .text > p:first-child { font-size:18px; line-height:1.65; }
   .text h2 { font-size:19px; line-height:1.35; color:var(--ink); margin:34px 0 12px; }
   .text ul { margin:0 0 18px; padding:0; list-style:none; }
+  .text a { color:var(--ochreText); font-weight:600; text-underline-offset:3px; }
+  .text strong { color:var(--ink); }
+  .by { line-height:1.6; }
   .text li { position:relative; padding-left:22px; margin:0 0 14px; }
   .text li::before { content:''; position:absolute; left:4px; top:.72em; width:6px; height:6px; border-radius:50%; background:var(--ochre); }
   .end { display:flex; justify-content:center; padding:8px 0 30px; }
@@ -98,11 +103,11 @@ export const articlePage = (origin: string, id: string, d: any | null): string =
 <body>
 <div class="wrap">
   <div class="brand"><b>CK<i>·</i>MONEY</b><a id="open-app" href="${ok ? e(`/?article=${encodeURIComponent(id)}`) : '/'}">Ouvrir l'appli</a></div>
-  <div class="kicker">${press ? `Revue de presse · ${e(String(d.source || ''))}` : 'CKLabs'}</div>
+  <div class="kicker">${press ? `Revue de presse · ${e(String(d.source || ''))}` : special ? 'Hors-série' : 'CKLabs'}</div>
   <h1>${e(title)}</h1>
   ${!ok ? `<div class="by">${e(desc)}</div>`
     : press ? `<div class="by">${date ? e(date) : ''}${d.sourceAuthor ? ` · ${e(String(d.sourceAuthor))}` : ''}</div>`
-    : `<div class="by"><strong>${e(author)}</strong>${date ? ` · ${e(date)}` : ''}${d.readMinutes ? ` · ${Number(d.readMinutes)} min de lecture` : ''}</div>`}
+    : `<div class="by"><strong>${e(author)}</strong>${date ? ` · ${e(date)}` : ''}${d.readMinutes ? ` · ${Number(d.readMinutes)} min de lecture` : ''}${special && d.infoNote ? `<br>${e(frTypo(String(d.infoNote)))}` : ''}</div>`}
   ${press && d.excerpt ? `<p class="lead">${e(frTypo(String(d.excerpt)))}</p>` : ''}
   ${press && html.length ? '<div class="label">L’essentiel</div>' : ''}
   ${ok ? `<article class="text">${html.join('')}</article>` : '<div style="height:28px"></div>'}

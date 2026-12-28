@@ -6,7 +6,7 @@ import { Block, frTypo } from './articleText';
 export interface PdfArticle {
   title: string; authorName: string; date: string; blocks: Block[];
   /** Fiche de revue de presse : « Revue de presse · Le Monde », l'accroche, et la source en fin de texte */
-  kicker?: string; lead?: string; label?: string; sourceNote?: string;
+  footer?: string; kicker?: string; lead?: string; label?: string; sourceNote?: string;
 }
 
 /** Les polices standard du PDF ne connaissent pas l'espace fine insécable : espace insécable à la place. */
@@ -58,7 +58,7 @@ export const buildArticlePdf = async (a: PdfArticle): Promise<Blob> => {
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTE);
-    doc.text(pdfText(`${a.kicker ? 'Revue de presse' : 'CKLabs'} · lu sur CKMoney, ck-money.vercel.app`), M, H - 12);
+    doc.text(pdfText(`${a.footer ? a.footer : a.kicker ? 'Revue de presse' : 'CKLabs'} · lu sur CKMoney, ck-money.vercel.app`), M, H - 12);
     doc.text(`${p} / ${pages}`, W - M, H - 12, { align: 'right' });
   }
   return doc.output('blob');

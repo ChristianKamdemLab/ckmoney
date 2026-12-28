@@ -28,6 +28,9 @@ export const pressCover = (a: Article) => {
 export const CK_COVER = { bg: C.night, fg: '#F7F3EA', tag: C.mango, dot: C.mango, label: 'CKLabs',
   deco: <span aria-hidden="true" className="absolute rounded-full" style={{ width: 64, height: 64, background: C.mango, top: -22, right: -18 }} /> };
 
+/** Étiquette d'un texte de la maison : « CKLabs » (Christian) ou « Hors-série » (rédaction CKMoney). */
+export const ownLabel = (a: Pick<Article, 'special'>) => (a.special ? 'Hors-série' : 'CKLabs');
+
 /** Le nom du journal dans une étiquette à sa couleur (voir utils/pressBrand.ts). Il passe avant la rubrique :
  *  sur un petit écran, c'est la rubrique qui se raccourcit (revue UX 30/11). */
 export const BrandTag: React.FC<{ a: Article }> = ({ a }) => {

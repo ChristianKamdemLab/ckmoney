@@ -26,4 +26,15 @@ describe('page publique d’un article', () => {
     expect(isShareable({ ...art, status: 'draft' })).toBe(false);
     expect(articlePage('https://x.test', 'abc', null)).toContain('Article introuvable');
   });
+  it('hors-série : gras et sources cliquables, signé CKMoney ; ailleurs, le texte reste tel quel', () => {
+    const body = '**Un <i>exemple</i>.** Suite.\n- [Journal d’essai](https://example.com/a?b=1&c=2)\n- [Piège](javascript:alert(1))';
+    const h = articlePage('https://x.test', 'abc', { ...art, special: 'hors-serie', infoNote: 'État au 3 mars', authorName: 'CKMoney', body });
+    expect(h).toContain('<strong>Un &lt;i&gt;exemple&lt;/i&gt;.</strong> Suite.');
+    expect(h).toContain('<a href="https://example.com/a?b=1&amp;c=2" rel="noopener noreferrer">Journal d’essai</a>');
+    expect(h).not.toContain('href="javascript');
+    expect(h).toContain('<div class="kicker">Hors-série</div>');
+    expect(h).toContain('État au 3 mars');
+    expect(h).not.toContain('· CKLabs</title>');
+    expect(articlePage('https://x.test', 'abc', { ...art, body })).toContain('**Un');
+  });
 });

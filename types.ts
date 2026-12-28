@@ -232,5 +232,7 @@ export interface Article {
   sourceSection?: string;  // rubrique (« Grande enquête », « Cameroun · Énergies »…)
   summary?: string;        // presse : « L'essentiel », synthèse écrite avec nos mots (jamais le texte du journal)
   audio?: boolean;         // presse : « L'essentiel » lu (voix de Christian, ElevenLabs)
+  special?: 'hors-serie';  // dossier de la rédaction CKMoney, avec ses sources (pas un texte de Christian)
+  infoNote?: string;       // hors-série : « État des informations au … »
   zones?: ('cameroun' | 'afrique' | 'monde' | 'eco')[]; // presse : rubriques du fil Actu, écrites par l'agent
 }
