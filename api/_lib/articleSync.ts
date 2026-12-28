@@ -4,7 +4,7 @@ import { infoDate } from '../../utils/infoDuJour.js';
 import { DriveFile } from './drive.js';
 import { classify, readDocx, readPdf, readText, isIssueName, findDate, norm, MEDIA, Ingested, Hints } from './articleIngest.js';
 import { PdfTooLong } from '../../utils/pdfLines.js';
-import { excerptOf, readMinutes } from '../../utils/articleText.js';
+import { excerptOf, readMinutes, parseBody, plainInline } from '../../utils/articleText.js';
 import { knownBrand, themeColorIn } from '../../utils/pressBrand.js';
 
 // Agent Articles : chaque fichier nouveau ou modifié du dossier Drive devient un article.
@@ -161,6 +161,31 @@ const readEssentiel = async (f: DriveFile, deps: SyncDeps) => {
   return parseEssentiel(c.text ?? new TextDecoder().decode(c.data!));
 };
 
+// ---------- « Hors-série · Sujet » (28/12) : un dossier de la rédaction, avec ses sources
+
+export const isSpecialDoc = (f: DriveFile) => /^hors[- ]s[ée]rie\s*[·.–-]\s*\S/i.test(f.name.normalize('NFC').trim()) && ['gdoc', 'txt'].includes(TYPES[f.mimeType]);
+/** Identifiant fixe, tiré du nom du document : le lien ne change pas quand le dossier est mis à jour. */
+export const specialId = (name: string) => baseName(name).normalize('NFC').replace(/^hors[- ]s[ée]rie\s*[·.–-]\s*/i, '')
+  .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+/** En tête : « Titre : », « Accroche : », « État : » (sous le titre), « Notification : », « Rubrique : » ; puis le texte. */
+export const parseSpecial = (raw: string) => {
+  const lines = raw.replace(/^\ufeff/, '').split(/\r?\n/).map(l => l.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim()).filter(l => l && !/^-{3,}$/.test(l));
+  const head: Record<string, string> = {};
+  while (lines.length) {
+    const m = lines[0].match(/^(titre|accroche|[ée]tat|notification|rubrique)\s*:\s*(.+)$/i);
+    if (!m) break;
+    head[m[1].toLowerCase().replace('é', 'e')] = m[2];
+    lines.shift();
+  }
+  const body = lines.join('\n\n').trim();
+  if (!head.titre || !body) return null;
+  const plain = parseBody(body).map(b => (b.t === 'h' ? `## ${b.text}` : plainInline(b.text))).join('\n');
+  return {
+    title: head.titre.slice(0, 200), body, excerpt: (head.accroche || excerptOf(plain)).slice(0, 200), readMinutes: readMinutes(plain),
+    infoNote: (head.etat || '').slice(0, 120), notification: (head.notification || head.titre).slice(0, 170), zones: parseRubrique(head.rubrique || ''),
+  };
+};
+
 export const syncArticles = async (deps: SyncDeps, now = new Date(), opts: { dry?: boolean; budgetMs?: number; recentDays?: number } = {}) => {
   const iso = now.toISOString();
   const t0 = Date.now();
@@ -182,6 +207,26 @@ export const syncArticles = async (deps: SyncDeps, now = new Date(), opts: { dry
     // Fichier ni déposé ni modifié depuis recentDays jours : déjà lu (ou effacé au bout de 7 jours), pas de lecture inutile
     if (opts.recentDays && f.modifiedTime && Date.parse(f.modifiedTime) < now.getTime() - opts.recentDays * 86400_000) continue;
     const state = (await imports.doc(f.id).get()).data();
+    if (isSpecialDoc(f)) {
+      if (state?.modifiedTime === f.modifiedTime) continue;
+      handled++;
+      const c = await deps.download(f).catch(() => null);
+      const sp = c && parseSpecial(c.text ?? new TextDecoder().decode(c.data!));
+      done[f.name] = sp ? 'hors-serie' : 'erreur';
+      if (!sp || opts.dry) continue; // incomplet : rien n'est publié, on relira au prochain passage
+      me = me || await author();
+      const { notification, zones, ...fields } = sp;
+      const ref = articles.doc(specialId(f.name));
+      const prev = (await ref.get()).data();
+      await ref.set({
+        ...fields, ...(zones?.length ? { zones } : {}), kind: 'own', special: 'hors-serie', authorUid: me.uid, authorName: 'CKMoney', importedFrom: f.id,
+        status: 'published', source: '', sourceUrl: '', sourceSection: '', publishedAt: prev?.publishedAt || iso, updatedAt: iso, ...(prev ? {} : { createdAt: iso }),
+      }, { merge: true });
+      await imports.doc(f.id).set({ name: f.name, modifiedTime: f.modifiedTime, status: 'hors-serie', at: iso, v: CLASSIFIER, articleId: ref.id });
+      const n = await notifyNewArticle(ref.id, { title: notification, alert: 'Hors-série' });
+      if (n >= 0) notifs.push(n);
+      continue;
+    }
     // Fiche de presse effacée après 7 jours (api/_lib/retention.ts) : jamais réimportée
     if (state?.status === 'expired') continue;
     const ess = essentiels.get(keyOf(f.name));

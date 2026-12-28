@@ -1,4 +1,4 @@
-import { pressCover, BrandTag } from './pressLook';
+import { pressCover, BrandTag, ownLabel } from './pressLook';
 import { guessZones } from '../../utils/rubrique';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Article, Loan, Notification, Profile, User } from '../../types';
@@ -77,7 +77,7 @@ const useCached = <T,>(f: () => Promise<T>, init: T, key?: string, slim?: (v: T)
   }, []);
   return [v, ready];
 };
-const slimArticles = (l: Article[]) => l.filter(a => a.status === 'published').map(a => ({ id: a.id, kind: a.kind, status: a.status, title: a.title, readMinutes: a.readMinutes, publishedAt: a.publishedAt, updatedAt: a.updatedAt, source: a.source, excerpt: '', body: '', summary: '' } as any));
+const slimArticles = (l: Article[]) => l.filter(a => a.status === 'published').map(a => ({ id: a.id, kind: a.kind, special: a.special, status: a.status, title: a.title, readMinutes: a.readMinutes, publishedAt: a.publishedAt, updatedAt: a.updatedAt, source: a.source, excerpt: '', body: '', summary: '' } as any));
 
 const useUnread = (uid: string) => {
   const [n, setN] = useState(0);
@@ -138,7 +138,7 @@ const Clipping: React.FC<{ a: Article; tilt: number; onClick: () => void }> = ({
     <button onClick={onClick} className="shrink-0 w-[252px] self-start text-left">
       <span data-paper={a.id} className="ck-obj block" style={{ transform: `rotate(${tilt}deg)`, filter: `drop-shadow(6px 7px 0 ${SHADOW})` }}>
         <span className="flex flex-col h-[152px] px-4 pt-4 pb-5" style={{ background: press ? PAPER : C.night, color: press ? C.ink : C.nightText, clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 99%)' }}>
-          {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className={`min-w-0 ${label}`} style={{ color: C.mute }}>{pressCover(a).label}</span></span> : <span className={label} style={{ color: C.mango }}>CKLabs</span>}
+          {press ? <span className="flex items-center gap-2 min-w-0"><BrandTag a={a} /><span className={`min-w-0 ${label}`} style={{ color: C.mute }}>{pressCover(a).label}</span></span> : <span className={label} style={{ color: C.mango }}>{ownLabel(a)}</span>}
           <span className="mt-2 text-[15px] font-extrabold leading-[1.3] line-clamp-4">{frTypo(a.title)}</span>
         </span>
       </span>
@@ -254,11 +254,12 @@ type Zone = RZone | 'cklabs';
 const ZONES: [Zone | 'tout', string][] = [['tout', 'Tout'], ['cameroun', 'Cameroun'], ['afrique', 'Afrique'], ['monde', 'Monde'], ['eco', 'Éco'], ['cklabs', 'CKLabs']];
 const zonesOf = (text: string, source = ''): Zone[] => guessZones(text, source);
 
-interface FeedItem { key: string; at: string; kind: 'L’actu en 3 points' | 'Revue de presse' | 'CKLabs'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; press?: Article; points?: InfoItem[] }
+interface FeedItem { key: string; at: string; kind: 'L’actu en 3 points' | 'Revue de presse' | 'CKLabs' | 'Hors-série'; source: string; title: string; zones: Zone[]; top: boolean; open: () => void; press?: Article; points?: InfoItem[] }
 const KIND_STYLE: Record<FeedItem['kind'], React.CSSProperties> = {
   'L’actu en 3 points': { background: C.night, color: C.mango },
   'Revue de presse': { background: C.soft, color: C.text2 },
   'CKLabs': { background: C.ochreSoft, color: C.ochreText },
+  'Hors-série': { background: C.ochreSoft, color: C.ochreText },
 };
 
 export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
@@ -282,6 +283,7 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
       if (a.status !== 'published') continue;
       const at = a.publishedAt || a.updatedAt;
       if (a.kind === 'press') out.push({ key: a.id, at, kind: 'Revue de presse', source: a.source || '', title: a.title, zones: a.zones?.length ? a.zones : zonesOf(`${a.title} ${a.sourceSection || ''} ${a.excerpt}`, a.source), top: at >= recent, open: () => nav.onArticles(a.id), press: a });
+      else if (a.special) out.push({ key: a.id, at, kind: 'Hors-série', source: 'CKMoney', title: a.title, zones: a.zones?.length ? a.zones : zonesOf(`${a.title} ${a.excerpt}`), top: true, open: () => nav.onArticles(a.id) });
       else out.push({ key: a.id, at, kind: 'CKLabs', source: 'Christian', title: a.title, zones: ['cklabs', ...zonesOf(`${a.title} ${a.excerpt}`).filter(z => z === 'eco')], top: true, open: () => nav.onArticles(a.id) });
     }
     return out.sort((a, b) => b.at.localeCompare(a.at));
@@ -305,14 +307,14 @@ export const ActuTab: React.FC<{ user: User; nav: Nav }> = ({ user, nav }) => {
     </div>
   );
   // Sur la table, la carte est un papier ; l'actu en 3 points, une page de journal ; un texte CKLabs, du papier nuit
-  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper paper={it.points ? undefined : it.key} style={it.kind === 'CKLabs' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
+  const sheet = ({ it, children }: { it: FeedItem; children: React.ReactNode }) => <Paper paper={it.points ? undefined : it.key} style={it.kind === 'CKLabs' || it.kind === 'Hors-série' ? { background: C.night, color: C.nightText } : it.points ? { background: PAPER } : undefined}>{children}</Paper>;
 
   return (
     <Screen bottomPad bg={CLOTH}>
       <TableBand title="Actu" object={<PaperRoll />}><div className="-mt-9 w-fit">{switchBtn}</div>{tabs}</TableBand>
       <div className="px-5 flex flex-col gap-4">
         {shown.map(it => {
-          const night = it.kind === 'CKLabs';
+          const night = it.kind === 'CKLabs' || it.kind === 'Hors-série';
           return (
             <React.Fragment key={it.key}>{sheet({ it, children: (
               <button onClick={it.open} className="w-full text-left px-4 pt-3.5 pb-4">

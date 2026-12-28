@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Article, User } from '../../types';
 import { Screen, TopBar, Button, Card, Note, Sheet, Toast, Skeleton, Avatar, Chips, Field, inputClass, inputStyle, Icon, C, dateFr, NewPill, NightHeader, ShareBar } from './ui';
 import { PAPER, SHADOW } from './tableLook';
-import { pressCover, CK_COVER, BrandTag } from './pressLook';
+import { pressCover, CK_COVER, BrandTag, ownLabel } from './pressLook';
 import { listArticles, peekArticles, saveArticle, importArticles, deleteArticle, savePress, ArticleInput, PressInput } from '../../services/articleService';
-import { parseBody, blocksToBody, readMinutes, frTypo, Block, shareUrl } from '../../utils/articleText';
+import { parseBody, blocksToBody, readMinutes, frTypo, Block, shareUrl, inlineParts, plainInline } from '../../utils/articleText';
 import { seenAt, markSeen, isNewSince } from '../../utils/seen';
 import { shareArticlePdf, PdfArticle } from '../../utils/articlePdf';
 
@@ -24,21 +24,26 @@ const hostOf = (u?: string) => { try { return new URL(u || '').hostname.replace(
  *  qu'il tienne en quelques lignes et laisse voir le début de l'article sur l'écran d'un téléphone. */
 const titleCls = (t: string) => `${t.length > 90 ? 'text-[21px]' : t.length > 55 ? 'text-[23px]' : 'text-[25px]'} leading-[1.28] font-extrabold tracking-[-0.2px]`;
 
-const Blocks: React.FC<{ blocks: Block[] }> = ({ blocks }) => (
+/** Hors-série : gras et liens vers les sources dans le texte. */
+const Rich: React.FC<{ text: string }> = ({ text }) => <>{inlineParts(text).map((p, i) => p.t === 'a'
+  ? <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-[3px]" style={{ color: C.ochreText }}>{frTypo(p.text)}</a>
+  : p.t === 'b' ? <b key={i} className="font-bold" style={{ color: C.ink }}>{frTypo(p.text)}</b> : <React.Fragment key={i}>{frTypo(p.text)}</React.Fragment>)}</>;
+
+const Blocks: React.FC<{ blocks: Block[]; rich?: boolean }> = ({ blocks, rich }) => (
   <div className="text-[17px] leading-[1.7]" style={{ color: '#22263A' }}>
     {blocks.map((b, i) => {
       if (b.t === 'h') return <h2 key={i} className="text-[19px] font-bold leading-snug mt-9 mb-3" style={{ color: C.ink }}>{frTypo(b.text)}</h2>;
       if (b.t === 'li') return (
         <div key={i} className="flex gap-3 mb-4 pl-1">
           <span className="w-1.5 h-1.5 rounded-full shrink-0 mt-[12px]" style={{ background: C.ochre }} />
-          <p>{(() => {
+          <p className="min-w-0">{rich ? <Rich text={b.text} /> : (() => {
             // Puce « Intitulé : explication » : l'intitulé en gras, pour se repérer d'un coup d'œil
             const t = frTypo(b.text), k = t.indexOf('\u00a0:');
             return k > 0 && k < 70 ? <><b className="font-semibold" style={{ color: C.ink }}>{t.slice(0, k)}</b>{t.slice(k)}</> : t;
           })()}</p>
         </div>
       );
-      return <p key={i} className={i === 0 ? 'text-[18px] leading-[1.65] mb-5' : 'mb-5'}>{frTypo(b.text)}</p>;
+      return <p key={i} className={i === 0 ? 'text-[18px] leading-[1.65] mb-5' : 'mb-5'}>{rich ? <Rich text={b.text} /> : frTypo(b.text)}</p>;
     })}
   </div>
 );
@@ -229,7 +234,8 @@ const Reader: React.FC<{ article: Article; next?: Article; isAuthor: boolean; on
   const blocks = useMemo(() => parseBody(article.body), [article.body]);
   useEffect(() => { window.scrollTo(0, 0); }, [article.id]);
   const canPdf = article.status !== 'draft' && !isPress(article);
-  const share = useShare(article, () => ({ title: article.title, authorName: article.authorName, date: day(article), blocks }));
+  const share = useShare(article, () => ({ title: article.title, authorName: article.authorName, date: day(article),
+    ...(article.special ? { kicker: 'Hors-série', footer: 'CKMoney · Hors-série', blocks: blocks.map(b => ({ ...b, text: plainInline(b.text, true) })) } : { blocks }) }));
   const right = (canPdf || isAuthor) ? (
     <div className="flex items-center gap-1">
       {canPdf && <ShareIcon s={share} />}
@@ -242,7 +248,7 @@ const Reader: React.FC<{ article: Article; next?: Article; isAuthor: boolean; on
       <TopBar onBack={onBack} right={right} />
       <Page>
         <div className="text-[13px] font-semibold" style={{ color: C.ochreText }}>
-          {article.status === 'draft' ? 'Brouillon · visible par toi uniquement' : 'CKLabs'}
+          {article.status === 'draft' ? 'Brouillon · visible par toi uniquement' : ownLabel(article)}
         </div>
         <h1 className={`${titleCls(article.title)} mt-2`}>{frTypo(article.title)}</h1>
         <div className="flex items-center gap-3 mt-5 pb-6" style={{ borderBottom: `1px solid ${C.line}` }}>
@@ -250,9 +256,10 @@ const Reader: React.FC<{ article: Article; next?: Article; isAuthor: boolean; on
           <div>
             <div className="text-[15px] font-semibold">{article.authorName}</div>
             <div className="text-[13px]" style={{ color: C.mute }}>{meta(article)}</div>
+            {article.infoNote && <div className="text-[13px]" style={{ color: C.mute }}>{frTypo(article.infoNote)}</div>}
           </div>
         </div>
-        <div className="pt-7"><Blocks blocks={blocks} /></div>
+        <div className="pt-7"><Blocks blocks={blocks} rich={!!article.special} /></div>
         <div className="flex justify-center pt-4" aria-hidden="true"><div className="w-10 h-[3px] rounded-full" style={{ background: C.ochre }} /></div>
         {canPdf && <ShareCard s={share} />}
       </Page>
@@ -378,7 +385,7 @@ const Editor: React.FC<{ initial?: Article; onBack: () => void; onSaved: (id?: s
           <Card className="px-5 py-6">
             <h1 className={titleCls(d.title || '')}>{frTypo(d.title) || 'Sans titre'}</h1>
             <div className="text-[13px] mt-2 mb-5" style={{ color: C.mute }}>{readMinutes(d.body)} min de lecture</div>
-            {blocks.length ? <Blocks blocks={blocks} /> : <div className="text-sm" style={{ color: C.mute }}>Le texte apparaîtra ici.</div>}
+            {blocks.length ? <Blocks blocks={blocks} rich={!!initial?.special} /> : <div className="text-sm" style={{ color: C.mute }}>Le texte apparaîtra ici.</div>}
           </Card>
         )}
         {error && <Note tone="danger">{error}</Note>}
@@ -469,7 +476,7 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
   }
 
   const sources = [...new Set(published.filter(isPress).map(a => a.source || ''))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'));
-  const shown = published.filter(a => filter === 'all' || (filter === 'own' ? !isPress(a) : filter === 'press' ? isPress(a) : isPress(a) && `src:${a.source}` === filter));
+  const shown = published.filter(a => filter === 'all' || (filter === 'own' ? !isPress(a) && !a.special : filter === 'press' ? isPress(a) : isPress(a) && `src:${a.source}` === filter));
   const [first, ...rest] = shown;
   const drafts = (list || []).filter(a => a.status === 'draft');
   const hasPress = sources.length > 0;
@@ -516,7 +523,7 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
               {/* « Nouveau » passe à la ligne sur les petits écrans, la rubrique reste entière (revue UX 21/12) */}
               <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1.5 pr-10 min-w-0">
                 {isPress(first) ? <><BrandTag a={first} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>{c.label}</span></>
-                  : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>CKLabs</span>}
+                  : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: c.tag }}>{ownLabel(first)}</span>}
                 {fresh(first) && <span><NewPill dark={c.fg !== C.ink} /></span>}
               </div>
               <div className="relative text-[22px] font-extrabold leading-[1.22] mt-3">{frTypo(first.title)}</div>
@@ -533,7 +540,7 @@ const ArticlesScreen: React.FC<{ user: User; isAuthor: boolean; onBack: () => vo
                 <span aria-hidden="true" className="absolute left-0 top-4 bottom-4 w-[4px] rounded-r" style={{ background: (isPress(a) ? pressCover(a) : CK_COVER).bg }} />
                 <div className="flex items-center gap-2 min-w-0">
                   {isPress(a) ? <><BrandTag a={a} /><span className="min-w-0 truncate text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.mute }}>{pressCover(a).label}</span></>
-                    : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.ochreText }}>CKLabs</span>}
+                    : <span className="text-[12px] font-extrabold tracking-[.06em] uppercase" style={{ color: C.ochreText }}>{ownLabel(a)}</span>}
                   {fresh(a) && <span className="ml-auto"><NewPill /></span>}
                 </div>
                 <div className="text-[17px] font-extrabold leading-[1.3] mt-1.5">{frTypo(a.title)}</div>

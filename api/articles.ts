@@ -118,7 +118,7 @@ export default async function handler(req: any, res: any) {
       await ref.set({
         title: input.title, body: input.body, status: input.status,
         excerpt: excerptOf(input.body), readMinutes: readMinutes(input.body),
-        publishedAt, updatedAt: now, authorUid: caller.uid, authorName,
+        publishedAt, updatedAt: now, authorUid: caller.uid, authorName: prev?.special ? prev.authorName : authorName, // un hors-série reste signé CKMoney
         ...(prev ? {} : { createdAt: now }),
       }, { merge: true });
       return ref.id;

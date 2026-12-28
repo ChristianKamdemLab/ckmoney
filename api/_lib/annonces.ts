@@ -22,7 +22,7 @@ export interface NewsEmail {
   subject: string;
   intro: string;
   sections: { title: string; text: string; link?: { label: string; url: string } }[];
-  letter?: { paragraphs: string[]; link: { label: string; url: string }; sign: string }; // lettre sobre (nouvelle grave) : ni sections, ni invitation à installer l'appli
+  letter?: { paragraphs: string[]; link: { label: string; url: string }; sign: string; after?: string[]; app?: { label: string; url: string } }; // lettre sobre (nouvelle grave) ; after : après le lien ; app : lien discret vers l'installation
 }
 export interface Announcement {
   id: string;
@@ -565,7 +565,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 export const renderNewsEmail = (m: NewsEmail, firstName: string) => {
   const hello = firstName ? `Bonjour ${firstName},` : 'Bonjour,';
   if (m.letter) {
-    const { paragraphs, link, sign } = m.letter;
+    const { paragraphs, link, sign, after = [], app } = m.letter;
+    const a = (l: { label: string; url: string }) => `<p style="margin:0 0 16px"><a href="${esc(l.url)}" style="display:inline-block;padding:12px 0;color:#7A4A00;font-size:16px;font-weight:700">${esc(l.label)}</a></p>`;
     const p = (t: string) => `<p style="font-size:16px;line-height:1.6;color:#22263A;margin:0 0 16px">${esc(t)}</p>`;
     const stop = 'Tu reçois cet e-mail parce que tu as un compte CKMoney. Pour ne plus recevoir ces messages, réponds simplement « stop ».';
     return {
@@ -575,12 +576,13 @@ export const renderNewsEmail = (m: NewsEmail, firstName: string) => {
     <div style="font-weight:800;font-size:16px;margin-bottom:16px">CKMoney</div>
     <div style="background:#fff;border-radius:18px;padding:24px 22px 10px">
       ${[hello, ...paragraphs].map(p).join('')}
-      <p style="margin:0 0 16px"><a href="${esc(link.url)}" style="display:inline-block;padding:12px 0;color:#7A4A00;font-size:16px;font-weight:700">${esc(link.label)}</a></p>
+      ${a(link)}
+      ${after.map(p).join('')}${app ? a(app) : ''}
       ${p(sign)}
     </div>
     <p style="font-size:12px;color:#6B6F80;line-height:1.5;margin-top:16px">${stop}</p>
   </div></body></html>`,
-      text: [hello, ...paragraphs, `${link.label} : ${link.url}`, sign, stop].join('\n\n'),
+      text: [hello, ...paragraphs, `${link.label} : ${link.url}`, ...after, ...(app ? [`${app.label} : ${app.url}`] : []), sign, stop].join('\n\n'),
     };
   }
   const html = `<!doctype html><html><body style="margin:0;background:#F7F6F2;font-family:Figtree,Arial,sans-serif;color:#1C2551">

@@ -13,6 +13,25 @@ export const parseBody = (body: string): Block[] =>
     return { t: 'p' as const, text: l };
   });
 
+// Hors-série (28/12) : dans une ligne, « **gras** » et « [intitulé](https://…) » (sources vérifiables).
+export type Inline = { t: 'text' | 'b' | 'a'; text: string; url?: string };
+export const inlineParts = (line: string): Inline[] => {
+  const out: Inline[] = [];
+  let last = 0;
+  for (const m of line.matchAll(/\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\((https:\/\/[^\s()"'<>]+)\)/g)) {
+    if (m.index! > last) out.push({ t: 'text', text: line.slice(last, m.index) });
+    out.push(m[1] ? { t: 'b', text: m[1] } : { t: 'a', text: m[2], url: m[3] });
+    last = m.index! + m[0].length;
+  }
+  if (last < line.length) out.push({ t: 'text', text: line.slice(last) });
+  return out;
+};
+/** Sans balises : pour l'accroche, la durée de lecture et le PDF (avec le site de chaque source). */
+export const plainInline = (line: string, hosts = false) => inlineParts(line).map(p => {
+  if (p.t !== 'a' || !hosts) return p.text;
+  try { return `${p.text} (${new URL(p.url!).hostname.replace(/^www\./, '')})`; } catch { return p.text; }
+}).join('');
+
 export const blocksToBody = (blocks: Block[]) =>
   blocks.map(b => (b.t === 'h' ? `## ${b.text}` : b.t === 'li' ? `- ${b.text}` : b.text)).join('\n\n');
 

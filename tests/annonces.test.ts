@@ -90,6 +90,10 @@ describe('annonces', () => {
     expect(m.html).toContain('Bonjour Ana,');
     expect(m.html + m.text).not.toMatch(/install/i);
     expect(m.text).toContain('Lire : https://x/i');
+    const n = renderNewsEmail({ subject: 's', intro: '', sections: [], letter: { paragraphs: ['Un'], link: { label: 'Lire', url: 'https://x/i' }, after: ['La suite'], app: { label: 'Obtenir', url: 'https://x/app' }, sign: 'C' } }, 'Ana');
+    expect(n.text.indexOf('Lire :')).toBeLessThan(n.text.indexOf('La suite'));
+    expect(n.text).toContain('Obtenir : https://x/app');
+    expect(n.html).toContain('href="https://x/app"');
   });
 
   it('e-mail : texte échappé, version texte complète', () => {

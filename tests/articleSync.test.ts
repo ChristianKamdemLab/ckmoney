@@ -24,7 +24,7 @@ vi.mock('../api/_lib/admin.js', () => ({
   pushToUser: async (uid: string, msg: any) => { pushed.push({ uid, msg }); return 1; },
 }));
 
-const { syncArticles, CLASSIFIER, parseEssentiel, isSettingsDoc } = await import('../api/_lib/articleSync');
+const { syncArticles, CLASSIFIER, parseEssentiel, isSettingsDoc, isSpecialDoc, specialId } = await import('../api/_lib/articleSync');
 const PDF = 'application/pdf', DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const GDOC = 'application/vnd.google-apps.document';
 type F = { id: string; name: string; mimeType: string; modifiedTime: string; fixture?: string; size?: string; text?: string };
@@ -268,5 +268,34 @@ describe('agent Articles : le document des prononciations', () => {
     ];
     const r = await syncArticles(drive(files), new Date('2026-11-30T09:00:00Z'), { recentDays: 10 });
     expect(Object.keys(r.done)).toEqual(['ja.pdf']);
+  });
+});
+
+describe('hors-série', () => {
+  const NAME = 'Hors-série · Sujet inventé 3 mars';
+  const text = "\ufeffTitre : Un dossier inventé\r\nÉtat : État des informations au 3 mars 2030\r\nNotification : Texte de la notification\r\nRubrique : Cameroun\r\n\r\nPremier **paragraphe** inventé.\r\n## Sources\r\n---\r\n- [Journal inventé](https://example.com/a)\r\n";
+  it('publié au nom de CKMoney, notifié une fois, mis à jour à la même adresse sans nouvelle notification', async () => {
+    const files: F[] = [{ id: 'h1', name: NAME, mimeType: GDOC, modifiedTime: '2030-03-03T09:00:00Z', text }];
+    const r: any = await syncArticles(drive(files), new Date('2030-03-03T10:00:00Z'));
+    expect(r.done).toEqual({ [NAME]: 'hors-serie' });
+    const id = specialId(NAME);
+    expect(id).toBe('sujet-invente-3-mars');
+    expect(store.get(`articles/${id}`)).toMatchObject({ kind: 'own', special: 'hors-serie', authorName: 'CKMoney', status: 'published', title: 'Un dossier inventé', excerpt: 'Premier paragraphe inventé.', infoNote: 'État des informations au 3 mars 2030', zones: ['cameroun', 'afrique'], publishedAt: '2030-03-03T10:00:00.000Z' });
+    expect(store.get(`articles/${id}`).body).toBe('Premier **paragraphe** inventé.\n\n## Sources\n\n- [Journal inventé](https://example.com/a)');
+    expect(pushed.map(p => [p.uid, p.msg.title, p.msg.body, p.msg.url])).toEqual(['chris', 'pm'].map(u => [u, 'Hors-série', 'Texte de la notification', `/?article=${id}`]));
+    pushed.length = 0;
+    expect((await syncArticles(drive(files))).done).toEqual({});
+    files[0] = { ...files[0], modifiedTime: '2030-03-05T09:00:00Z', text: text.replace('au 3 mars', 'au 5 mars') };
+    await syncArticles(drive(files), new Date('2030-03-05T10:00:00Z'));
+    expect(store.get(`articles/${id}`)).toMatchObject({ infoNote: 'État des informations au 5 mars 2030', publishedAt: '2030-03-03T10:00:00.000Z' });
+    expect(pushed).toEqual([]);
+  });
+  it('sans titre ou en essai : rien n’est publié', async () => {
+    const f: F = { id: 'h2', name: 'Hors-série · vide', mimeType: GDOC, modifiedTime: '2030-03-03T09:00:00Z', text: 'Un texte sans titre' };
+    await syncArticles(drive([f]));
+    await syncArticles(drive([{ ...f, text }]), new Date(), { dry: true });
+    expect([...store.keys()].filter(k => k.startsWith('articles/'))).toEqual([]);
+    expect(pushed).toEqual([]);
+    expect(isSpecialDoc({ name: 'Mon hors-série', mimeType: GDOC } as any)).toBe(false);
   });
 });
