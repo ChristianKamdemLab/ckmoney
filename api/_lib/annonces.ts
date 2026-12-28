@@ -108,6 +108,24 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-28-email-hors-serie',
+    sendAt: '2026-12-28T09:15:00.000Z', // texte et envoi à tous les comptes vérifiés validés par Christian le 28/12 à 10 h 15
+    emailTo: 'all',
+    email: {
+      subject: "Drame de Yaoundé : ce qu'on sait, ce qu'on ignore", intro: '', sections: [],
+      letter: {
+        paragraphs: [
+          'Après le drame de samedi à Yaoundé, beaucoup se posent les mêmes questions : qui organisait, qui a autorisé, qui aidera les familles ?',
+          "CKMoney publie un hors-série qui rassemble les informations de la presse camerounaise et internationale. Il sépare ce qui est établi, ce qui est affirmé et ce qu'on ne sait pas encore.",
+        ],
+        link: { label: 'Lire le hors-série', url: `${APP}/a/yaounde-26-decembre-2026` },
+        after: ["L'enquête continue. Pour suivre la suite et retrouver toute l'actualité de CKMoney, télécharge l'appli."],
+        app: { label: "Télécharger l'appli", url: `${APP}/?installer` },
+        sign: 'Christian',
+      },
+    },
+  },
+  {
     id: '2026-12-28-flash-cuba',
     sendAt: '2026-12-28T08:18:00.000Z', // à tous, demandé par Christian le 28/12 à 9 h 15
     push: { title: 'Dernière minute', body: 'Les États-Unis ont frappé Cuba, annonce Donald Trump', url: '/?info' },
