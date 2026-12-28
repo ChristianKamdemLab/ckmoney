@@ -108,6 +108,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-28-flash-cuba',
+    sendAt: '2026-12-28T08:18:00.000Z', // à tous, demandé par Christian le 28/12 à 9 h 15
+    push: { title: 'Dernière minute', body: 'Les États-Unis ont frappé Cuba, annonce Donald Trump', url: '/?info' },
+  },
+  {
     id: '2026-12-27-email-yaounde',
     sendAt: '2026-12-27T06:58:00.000Z', // texte et envoi à tous les comptes vérifiés validés par Christian le 27/12 à 7 h 32
     emailTo: 'all',
