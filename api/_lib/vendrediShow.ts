@@ -1,10 +1,10 @@
 import { adminAuth, adminDb, authorEmail, pushToUser } from './admin.js';
 import { pageImage } from './radioMeta.js';
-import { nextFriday, cleanId } from '../../utils/vendredi.js';
+import { showDate, showWhen, cleanId } from '../../utils/vendredi.js';
 import { cleanShowInput, ShowChoice } from '../../utils/vendrediShow.js';
 
 // Actions « show.* » de /api/events : Vendredi Show (voir utils/vendrediShow.ts).
-// Firestore : vendrediShow/{date du vendredi} = { choices: [ajouts de la semaine], picks: { uid: choix } }.
+// Firestore : vendrediShow/{date du vendredi, ou du soir pendant les fêtes} = { choices: [ajouts], picks: { uid: choix } }.
 
 const shows = () => adminDb.collection('vendrediShow');
 const MAX_ADDED = 15;
@@ -31,7 +31,7 @@ export const placeImage = async (ref: any, p: any) => {
 };
 
 const build = async (uid: string, admin: boolean) => {
-  const date = nextFriday();
+  const date = showDate();
   const ref = shows().doc(date);
   const d = (await ref.get()).data() || { choices: [], picks: {}, names: {} };
   const picks: Record<string, string> = d.picks || {};
@@ -80,7 +80,7 @@ export const showActions = async (body: any, who: { uid: string; name?: string }
     });
     // Seul l'hôte d'un chill à domicile est prévenu, une fois par venue
     if (target?.kind === 'home' && target.hostUid && target.hostUid !== who.uid && prev !== id) {
-      await pushToUser(target.hostUid, { title: 'Vendredi Show', body: `${me} vient chill chez toi vendredi soir.`, url: '/?vendredi', tag: `show-${show.date}-${who.uid}` }).catch(() => 0);
+      await pushToUser(target.hostUid, { title: 'Vendredi Show', body: `${me} vient chill chez toi ${showWhen(show.date) === 'ce soir' ? 'ce soir' : 'vendredi soir'}.`, url: '/?vendredi', tag: `show-${show.date}-${who.uid}` }).catch(() => 0);
     }
     return { status: 200, json: { show: (await build(who.uid, admin)).show } };
   }
@@ -116,7 +116,7 @@ export const showActions = async (body: any, who: { uid: string; name?: string }
     went.forEach(u => delete picks[u]);
     await ref.set({ choices: (d.choices || []).filter((x: any) => x.id !== id), picks, updatedAt: now }, { merge: true });
     if (c.kind === 'home') {
-      await Promise.all(went.filter(u => u !== who.uid).map(u => pushToUser(u, { title: 'Vendredi Show', body: `${c.name} est annulé. Choisis un autre plan pour vendredi.`, url: '/?vendredi', tag: `show-${show.date}-off` }).catch(() => 0)));
+      await Promise.all(went.filter(u => u !== who.uid).map(u => pushToUser(u, { title: 'Vendredi Show', body: `${c.name} est annulé. Choisis un autre plan pour ${showWhen(show.date)}.`, url: '/?vendredi', tag: `show-${show.date}-off` }).catch(() => 0)));
     }
     return { status: 200, json: { show: (await build(who.uid, admin)).show } };
   }

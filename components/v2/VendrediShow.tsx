@@ -4,9 +4,10 @@ import { SHADOW, NIGHT_SHADOW } from './tableLook';
 import { getShow, pickShow, addShow, removeShow } from '../../services/vendrediService';
 import { tick } from '../../utils/motion';
 import type { Show, ShowChoice } from '../../utils/vendrediShow';
+import { showDate, showWhen } from '../../utils/vendredi';
 
 // « Vendredi Show » (26/11) : la rangée des plans pour vendredi soir, sans vote. Chacun touche « J'y vais »
-// sur le choix qui lui plaît ; l'hôte d'un chill à domicile est prévenu à chaque venue.
+// sur le choix qui lui plaît. Pendant les fêtes, il a lieu tous les soirs (utils/vendredi.ts) ; l'hôte d'un chill à domicile est prévenu à chaque venue.
 
 const going = (c: ShowChoice) => c.count ? `${c.count} y ${c.count > 1 ? 'vont' : 'va'}` : '';
 
@@ -46,7 +47,7 @@ const Plate: React.FC<{ c: ShowChoice; night?: boolean; cheers?: boolean }> = ({
 
 const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (s: Show) => void }> = ({ standalone, night, onShow }) => {
   // Dernière version gardée sur le téléphone : la rangée s'affiche tout de suite à sa place (27/11)
-  const [show, setShowState] = useState<Show | null>(() => { try { return JSON.parse(localStorage.getItem('ck_c_show') || 'null'); } catch { return null; } });
+  const [show, setShowState] = useState<Show | null>(() => { try { const s = JSON.parse(localStorage.getItem('ck_c_show') || 'null'); return s?.date === showDate() ? s : null; } catch { return null; } });
   const setShow = (s: Show) => { setShowState(s); onShow?.(s); try { localStorage.setItem('ck_c_show', JSON.stringify(s)); } catch { /* rien */ } };
   const [open, setOpen] = useState<ShowChoice | null>(null);
   const [adding, setAdding] = useState(false);
@@ -64,10 +65,11 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
     </div>
   );
 
+  const when = showWhen(show.date);
   const act = async (key: string, f: () => Promise<Show>, ok?: string) => {
     setBusy(key);
     try { const s = await f(); setShow(s); if (open) setOpen(s.choices.find(c => c.id === open.id) || null); if (ok) setToast(ok); return true; }
-    catch (e: any) { setToast(e?.message === 'deja' ? 'Ton chill est déjà dans la liste.' : e?.message === 'complet' ? 'La liste de la semaine est pleine.' : "Ça n'a pas marché, réessaie."); return false; }
+    catch (e: any) { setToast(e?.message === 'deja' ? 'Ton chill est déjà dans la liste.' : e?.message === 'complet' ? 'La liste est pleine.' : "Ça n'a pas marché, réessaie."); return false; }
     finally { setBusy(''); }
   };
   // La réponse s'affiche sous le doigt, sans attendre le réseau ; en cas d'échec, tout revient comme avant
@@ -78,20 +80,20 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
     setShowState({ ...before, choices: before.choices.map(x => { const me = on && x.id === c.id; return { ...x, me, count: Math.max(0, x.count + (me ? 1 : 0) - (x.me ? 1 : 0)) }; }) });
     if (!await send(c)) { setCheers(''); setShowState(before); }
   };
-  const send = (c: ShowChoice) => act(c.id, () => pickShow(c.me ? null : c.id), c.me ? undefined : c.kind === 'home' ? `C'est noté, on prévient ${c.name.replace(/^Chill chez /, '')}` : "C'est noté, à vendredi !");
+  const send = (c: ShowChoice) => act(c.id, () => pickShow(c.me ? null : c.id), c.me ? undefined : c.kind === 'home' ? `C'est noté, on prévient ${c.name.replace(/^Chill chez /, '')}` : `C'est noté, à ${when} !`);
   const submit = async () => {
     const ok = await act('add', () => addShow(kind === 'home' ? { kind, address: form.address } : { kind, ...form }), kind === 'home' ? 'Ton chill est proposé' : 'Lieu ajouté');
     if (ok) { setAdding(false); setForm({ name: '', address: '', url: '' }); }
   };
   const soft = night ? C.nightMute : C.mute;
-  const friday = dateFr(show.date, { weekday: 'long', day: 'numeric', month: 'long' });
+  const friday = `${when === 'ce soir' ? 'Ce soir, ' : ''}${dateFr(show.date, { weekday: 'long', day: 'numeric', month: 'long' })}`;
 
   return (
     <>
       <div className={`px-5 ${standalone ? 'pt-2' : 'pt-7'} pb-3 flex items-end justify-between`}>
         <div>
           <h2 className="text-[18px] font-extrabold">Vendredi Show</h2>
-          <div className="text-[12.5px] first-letter:uppercase" style={{ color: soft }}>{friday} · touche « J'y vais »</div>
+          <div className="text-[12.5px] first-letter:uppercase" style={{ color: soft }}>{friday}{when === 'ce soir' ? '' : " · touche « J'y vais »"}</div>
         </div>
         <button onClick={() => setAdding(true)} className="text-[14px] font-bold min-h-[44px] -my-3 pl-3 flex items-center" style={{ color: night ? C.mango : C.ochreText }}>Proposer</button>
       </div>
@@ -133,7 +135,7 @@ const VendrediShow: React.FC<{ standalone?: boolean; night?: boolean; onShow?: (
         )}
       </Sheet>
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title="Proposer un plan pour vendredi">
+      <Sheet open={adding} onClose={() => setAdding(false)} title={`Proposer un plan pour ${when}`}>
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl" style={{ background: C.soft }}>
             {([['place', 'Un lieu'], ['home', 'Chill chez moi']] as const).map(([k, l]) => (

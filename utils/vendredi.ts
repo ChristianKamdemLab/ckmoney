@@ -33,3 +33,13 @@ export const nextFriday = (now = Date.now()) => {
   d.setUTCDate(d.getUTCDate() + ((5 - d.getUTCDay() + 7) % 7));
   return d.toISOString().slice(0, 10);
 };
+
+/** Fêtes (idée de Christian, 28/12) : pendant ces dates comprises, le Vendredi Show a lieu tous les soirs. */
+export const FESTIVE = [{ from: '2026-12-28', to: '2027-01-03' }];
+/** La soirée en cours : elle dure jusqu'à 5 h du matin. */
+const eveningDay = (now: number) => parisDay(now - 5 * 3_600_000);
+export const isFestive = (now = Date.now()) => { const d = eveningDay(now); return FESTIVE.some(f => d >= f.from && d <= f.to); };
+/** La date du prochain Vendredi Show : ce soir pendant les fêtes, sinon le vendredi qui vient. */
+export const showDate = (now = Date.now()) => (isFestive(now) ? eveningDay(now) : nextFriday(now));
+/** « ce soir » le jour même, sinon « vendredi ». */
+export const showWhen = (date: string, now = Date.now()) => (date === eveningDay(now) ? 'ce soir' : 'vendredi');

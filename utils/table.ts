@@ -1,3 +1,5 @@
+import { isFestive } from './vendredi';
+
 // « La table » (accueil, 21/12) : ce que disent les objets posés dessus. Sans dépendance, testé à part.
 
 /** Où en est le mot du jour : pas commencé, en cours, trouvé, raté. */
@@ -14,8 +16,11 @@ export const radioLine = (fresh: number): string =>
 const paris = (now: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
   .formatToParts(now).map(p => [p.type, p.value]));
 
-/** La table du vendredi soir : le vendredi à partir de 14 h, heure de Paris. */
-export const isFridayNight = (now: Date = new Date()): boolean => { const p = paris(now); return p.weekday === 'Fri' && Number(p.hour) >= 14; };
+/** La table du soir : le vendredi à partir de 14 h, heure de Paris ; pendant les fêtes, chaque soir de 17 h à 5 h. */
+export const isShowNight = (now: Date = new Date()): boolean => {
+  const p = paris(now), h = Number(p.hour);
+  return (p.weekday === 'Fri' && h >= 14) || (isFestive(now.getTime()) && (h >= 17 || h < 5));
+};
 
 /** Les jours de fête, à Paris : ce vœu remplace le bonjour. */
 export const feastGreeting = (now: Date = new Date()): string | null => {
@@ -32,6 +37,6 @@ export const isBirthday = (birthDate: string | undefined, now: Date = new Date()
   return today === day || (day === '02-29' && !leap && today === '02-28');
 };
 
-/** Le cocktail : combien de proches viennent vendredi, sans me compter. */
+/** Le cocktail : combien de proches viennent au Vendredi Show, sans me compter. */
 export const friendsComing = (choices: { count: number; me: boolean }[]): number =>
   choices.reduce((n, c) => n + Math.max(0, c.count - (c.me ? 1 : 0)), 0);
