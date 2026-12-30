@@ -108,6 +108,11 @@ export const NEWS_2026_11_21_FILMS: NewsEmail = {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: '2026-12-30-hors-serie-maj',
+    sendAt: '2026-12-30T08:45:00.000Z', // mise à jour du hors-série et notification seule (sans e-mail) validées par Christian à 9 h 45
+    push: { title: 'Hors-série mis à jour', body: 'Yaoundé, 26 décembre : qui devait empêcher ça ?', url: '/?article=yaounde-26-decembre-2026' },
+  },
+  {
     id: '2026-12-28-film-dune-3',
     sendAt: '2026-12-28T22:31:00.000Z', // fiche et notification validées par Christian à 23 h 31, « dans la foulée » malgré l'heure
     films: FILMS_2026_12_28_DUNE,
